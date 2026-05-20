@@ -1,11 +1,11 @@
 ---
-id: SRS-ISSUE-001
-document: Software Requirements Specification
+id: s01-srs
+document: Software Requirements Specification (SRS)
 version: 1.0
 status: Draft
-author: Claude Code
-created: 2026-05-15
-updated: 2026-05-15
+author: Spark Tsai
+created: 2026-05-17
+updated: 2026-05-17
 ---
 
 # Software Requirements Specification (SRS)
@@ -14,9 +14,9 @@ updated: 2026-05-15
 
 ## Change History
 
-| Version | Date       | Author      | Description                             |
-| ------- | ---------- | ----------- | --------------------------------------- |
-| 1.0     | 2026-05-15 | Claude Code | Initial SRS for Issue Management System |
+| Version | Date       | Author     | Description                  |
+| ------- | ---------- | ---------- | ---------------------------- |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial SRS for Issue System |
 
 ---
 
@@ -24,50 +24,46 @@ updated: 2026-05-15
 
 ### 1.1 Purpose
 
-This Software Requirements Specification (SRS) document describes the requirements for a minimum viable Issue Management System. This system serves as a sample project for Contract Coding Skill, demonstrating a complete software development lifecycle from requirements specification through implementation and testing.
-
-The purpose of this system is to provide basic issue tracking capabilities including issue management, user authentication, and comment functionality. The system will enable teams to create, track, and manage issues through a web-based interface.
+This Software Requirements Specification (SRS) document describes the requirements for the Issue Management System, a minimum viable product designed as a sample project for comparing different development paradigms. The system enables users to track, manage, and collaborate on issues through a web-based interface.
 
 ### 1.2 Scope
 
 The Issue Management System includes:
+- Issue management capabilities (Create, Read, Update, Delete)
+- User authentication with session-based security
+- Comment system for issue collaboration
+- Issue listing with filtering and search functionality
 
-- **Issue Management**: Complete CRUD operations for issues including creation, editing, deletion, and viewing
-- **User Authentication**: Session-based authentication with username/password login and registration
-- **Comment System**: Ability to add and display comments on issues
-- **Issue Listing**: Display all issues with filtering by status and searching by title
-
-The system is designed as a web application with separate frontend and backend components that can be deployed independently.
+The system follows a separated frontend/backend architecture with independent deployment capabilities.
 
 ### 1.3 Definitions, Acronyms, Abbreviations
 
-| Term | Description                                          |
-| ---- | ---------------------------------------------------- |
-| CRUD | Create, Read, Update, Delete - basic data operations |
-| SRS  | Software Requirements Specification                  |
-| FR   | Functional Requirement                               |
-| NFR  | Non-Functional Requirement                           |
-| CON  | Constraint                                           |
-| API  | Application Programming Interface                    |
-| UI   | User Interface                                       |
+| Term | Description                                      |
+| ---- | ------------------------------------------------ |
+| CRUD | Create, Read, Update, Delete operations          |
+| SRS  | Software Requirements Specification              |
+| FR   | Functional Requirement                           |
+| NFR  | Non-Functional Requirement                       |
+| API  | Application Programming Interface                |
+| SPA  | Single Page Application                          |
+| JWT  | JSON Web Token (not used; session-based instead) |
 
 ### 1.4 References
 
-- Contract Coding Skill Documentation
-- FastAPI Documentation: https://fastapi.tiangolo.com/
-- React Documentation: https://react.dev/
-- SQLAlchemy Documentation: https://docs.sqlalchemy.org/
+| Document               | Location                           |
+| ---------------------- | ---------------------------------- |
+| Project Initialization | docs/01-init.md                    |
+| Configuration          | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
 
 This document is organized into six main sections:
-
-1. **Introduction**: Overview of the system purpose, scope, and definitions
-2. **Overall Description**: Product perspective, functions, user characteristics, and constraints
-3. **Functional Requirements**: Detailed functional requirements organized by module
-4. **Non-Functional Requirements**: Performance, security, reliability, and other quality attributes
-5. **Business Rules**: Business logic and validation rules
-6. **Interface Requirements**: User interface, API, and data interface specifications
+1. Introduction - Purpose, scope, and overview
+2. Overall Description - Product perspective, functions, and user classes
+3. Functional Requirements - Detailed functional requirements with Trace IDs
+4. Non-Functional Requirements - Performance, security, reliability, etc.
+5. Business Rules - System behavior constraints
+6. Interface Requirements - UI, API, and data interface specifications
 
 ---
 
@@ -75,78 +71,65 @@ This document is organized into six main sections:
 
 ### 2.1 Product Perspective
 
-The Issue Management System is a standalone web application consisting of:
+The Issue Management System is a web-based application following a separated frontend/backend architecture:
 
-- **Frontend Application**: React.js + TypeScript single-page application
-- **Backend API**: FastAPI REST API server
-- **Database**: SQLite database for development (configurable for production)
+- **Frontend**: React.js with TypeScript, providing a single-page application experience
+- **Backend**: Python FastAPI, serving RESTful APIs
+- **Database**: SQLite for development (configurable for production)
 
-The system follows a client-server architecture where the frontend communicates with the backend through RESTful APIs. The frontend and backend are designed to be deployed independently, allowing for flexible deployment strategies.
+The frontend and backend are designed for independent deployment and scaling.
 
 ### 2.2 Product Functions
 
 The system provides the following core functions:
-
-1. **User Management**: Registration, login, logout, and session management
-2. **Issue Management**: Create, view, edit, and delete issues
-3. **Issue Tracking**: Track issue status (Open, In Progress, Done) and priority levels
-4. **Comment Management**: Add and view comments associated with issues
-5. **Issue Discovery**: List, filter, and search issues
+1. **Issue Management**: Full CRUD operations for issues
+2. **User Authentication**: Registration, login, session management, and logout
+3. **Comment System**: Add and view comments on issues
+4. **Issue Discovery**: List, filter, and search issues
 
 ### 2.3 User Classes and Characteristics
 
-| User Class      | Description                                          | Permissions                                                      |
-| --------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| Unauthenticated | Users who have not logged in                         | Can view login/registration pages only                           |
-| Authenticated   | Users who have successfully logged in                | Full access to issue management, comments, and personal settings |
-| Administrators  | (Future enhancement) Users with elevated permissions | Additional administrative functions                              |
+| User Class           | Description                    | Privileges                                       |
+| -------------------- | ------------------------------ | ------------------------------------------------ |
+| Unauthenticated User | Visitors without valid session | View login/register pages only                   |
+| Authenticated User   | Users with valid session       | Create/view/edit/delete own issues, add comments |
 
 ### 2.4 Operating Environment
 
-**Frontend Environment**:
+**Frontend**:
 - Modern web browser (Chrome, Firefox, Safari, Edge)
 - JavaScript enabled
-- Internet connection for API communication
+- Internet connection
 
-**Backend Environment**:
+**Backend**:
 - Python 3.8+ runtime
-- FastAPI framework
-- SQLAlchemy ORM
-- SQLite database (development) or PostgreSQL/MySQL (production)
-
-**Development Environment**:
-- Node.js 16+ for frontend development
-- Vite for frontend build tooling
-- Tailwind CSS for styling
+- SQLite database
+- HTTP server
 
 ### 2.5 Design and Implementation Constraints
 
-**Technical Constraints**:
-- Frontend must be built with React.js + TypeScript
-- Backend must be built with Python FastAPI
-- Database access must use SQLAlchemy ORM
-- Development database must use SQLite
-- Authentication must be session-based
+**Technology Constraints**:
+- Frontend: React.js + TypeScript, Tailwind CSS, Vite
+- Backend: Python FastAPI, SQLAlchemy
+- Authentication: Session-based (no JWT)
 
-**Development Constraints**:
-- System must support independent deployment of frontend and backend
-- Code must follow contract coding principles with traceable requirements
-- All requirements must be traceable through Trace IDs
+**Architecture Constraints**:
+- Frontend and backend must be independently deployable
+- RESTful API design for backend services
+- Stateless backend design (except session management)
 
 ### 2.6 Assumptions and Dependencies
 
 **Assumptions**:
-- Users have modern web browsers with JavaScript enabled
-- Network connectivity is available for client-server communication
-- System will be used by small to medium-sized teams (scalability for future releases)
-- Users have basic familiarity with issue tracking systems
+- Users have modern web browsers
+- Network connectivity is stable
+- Single-tenant deployment (no multi-tenancy required)
 
 **Dependencies**:
-- FastAPI framework and related Python packages
-- React.js ecosystem and TypeScript
+- React.js ecosystem
+- FastAPI framework
 - SQLAlchemy ORM
-- SQLite database engine
-- Web browser with ES6+ support
+- SQLite database library
 
 ---
 
@@ -154,88 +137,7 @@ The system provides the following core functions:
 
 > Each functional requirement MUST be uniquely identifiable, traceable, and testable.
 
-### 3.1 User Authentication Module
-
-#### FR-AUTH-001
-
-**TITLE**
-User Registration
-
-**DESCRIPTION**
-The system shall provide a user registration function that allows new users to create an account by providing a username and password. The username must be unique across the system.
-
-**RATIONALE**
-Users need a way to create accounts to access the issue management system. Unique usernames ensure proper user identification.
-
-**ACCEPTANCE_CRITERIA**
-- Registration page is accessible to unauthenticated users
-- System validates username uniqueness before creating account
-- Password is stored securely (hashed, not plain text)
-- Upon successful registration, user is automatically logged in
-- Error messages are displayed for invalid input or duplicate usernames
-
----
-
-#### FR-AUTH-002
-
-**TITLE**
-User Login
-
-**DESCRIPTION**
-The system shall provide a login function that allows registered users to authenticate using their username and password. Successful authentication creates a session for the user.
-
-**RATIONALE**
-Users need a secure way to access their accounts and the system's features.
-
-**ACCEPTANCE_CRITERIA**
-- Login page is accessible to unauthenticated users
-- System validates username and password credentials
-- Successful login creates a session and redirects to the main application
-- Failed login displays appropriate error message
-- Session is maintained across API requests
-
----
-
-#### FR-AUTH-003
-
-**TITLE**
-Session Management
-
-**DESCRIPTION**
-The system shall maintain user sessions using session-based authentication. The session shall persist user authentication state across requests.
-
-**RATIONALE**
-Session-based authentication provides a secure way to maintain user login state without repeatedly sending credentials.
-
-**ACCEPTANCE_CRITERIA**
-- Session is created upon successful login
-- Session is validated on each authenticated API request
-- Session includes user identification information
-- Session expires after a configured period of inactivity
-- Session is destroyed on logout
-
----
-
-#### FR-AUTH-004
-
-**TITLE**
-User Logout
-
-**DESCRIPTION**
-The system shall provide a logout function that terminates the user's session and redirects to the login page.
-
-**RATIONALE**
-Users need a secure way to end their session and prevent unauthorized access.
-
-**ACCEPTANCE_CRITERIA**
-- Logout function is accessible from the application interface
-- Session is properly destroyed on logout
-- User is redirected to login page after logout
-- Subsequent API requests after logout are rejected
-
----
-
-### 3.2 Issue Management Module
+### 3.1 Issue Management Module
 
 #### FR-ISSUE-001
 
@@ -243,20 +145,24 @@ Users need a secure way to end their session and prevent unauthorized access.
 Create Issue
 
 **DESCRIPTION**
-The system shall provide a function for authenticated users to create new issues with the following fields: title, description, status, priority, assignee, and reporter.
+The system SHALL allow authenticated users to create new issues with the following fields:
+- Title (required, max length 200)
+- Description (optional, text)
+- Status (default: Open)
+- Priority (default: Medium)
+- Assignee (optional, references existing users)
+- Reporter (auto-set to current user)
 
 **RATIONALE**
-Users need the ability to create new issues to track work items and bugs.
+Users need the ability to report and track issues in the system.
 
 **ACCEPTANCE_CRITERIA**
-- Create issue interface is accessible to authenticated users
-- Title field is required and must not be empty
-- Description field supports multi-line text input
-- Status defaults to "Open" if not specified
-- Priority can be set from predefined options
-- Assignee can be selected from registered users
-- Reporter is automatically set to the current user
-- Newly created issue appears in the issue list
+- Given an authenticated user
+- When the user navigates to the issue creation page
+- And fills in required fields
+- Then a new issue is created
+- And the user is redirected to the issue detail page
+- And the issue appears in the issue list
 
 ---
 
@@ -266,17 +172,17 @@ Users need the ability to create new issues to track work items and bugs.
 View Issue Details
 
 **DESCRIPTION**
-The system shall provide a function to view detailed information about a specific issue, including all issue fields and associated comments.
+The system SHALL allow authenticated users to view detailed information of a specific issue including all fields and associated comments.
 
 **RATIONALE**
-Users need to view complete issue information to understand and address issues.
+Users need to view complete issue information to understand and manage issues.
 
 **ACCEPTANCE_CRITERIA**
-- Issue detail view displays all issue fields
-- Issue detail view shows all associated comments
-- Only authenticated users can view issue details
-- 404 error is returned for non-existent issue IDs
-- Comments are displayed in chronological order
+- Given an authenticated user
+- When the user navigates to an issue detail page
+- Then all issue fields are displayed
+- And all comments associated with the issue are displayed
+- In chronological order
 
 ---
 
@@ -286,18 +192,18 @@ Users need to view complete issue information to understand and address issues.
 Edit Issue
 
 **DESCRIPTION**
-The system shall provide a function for authenticated users to edit existing issues. Users can modify any field except the reporter field.
+The system SHALL allow authenticated users to edit issues they created or are assigned to, with all fields modifiable except Reporter.
 
 **RATIONALE**
-Issues need to be updated as work progresses or requirements change.
+Users need to update issue information as status and circumstances change.
 
 **ACCEPTANCE_CRITERIA**
-- Edit function is accessible to authenticated users
-- All fields except reporter are editable
-- Changes are persisted to the database
-- Edit timestamp is recorded
-- Other users see updated issue information
-- Validation rules apply (e.g., title cannot be empty)
+- Given an authenticated user who is the reporter or assignee
+- When the user edits an issue
+- And submits valid changes
+- Then the issue is updated
+- And the modification timestamp is recorded
+- And changes are visible to all users
 
 ---
 
@@ -307,17 +213,17 @@ Issues need to be updated as work progresses or requirements change.
 Delete Issue
 
 **DESCRIPTION**
-The system shall provide a function for authenticated users to delete issues. Deleted issues are permanently removed from the system.
+The system SHALL allow authenticated users to delete issues they created.
 
 **RATIONALE**
-Users need the ability to remove irrelevant or duplicate issues.
+Users need the ability to remove issues that were created in error or are no longer relevant.
 
 **ACCEPTANCE_CRITERIA**
-- Delete function is accessible to authenticated users
-- Confirmation prompt is shown before deletion
-- Issue and all associated comments are deleted
-- Deleted issue no longer appears in issue lists
-- Deletion is immediate and permanent
+- Given an authenticated user who is the issue reporter
+- When the user deletes an issue
+- Then the issue is marked as deleted or removed from the database
+- And the issue no longer appears in listings
+- And associated comments are also deleted
 
 ---
 
@@ -327,106 +233,188 @@ Users need the ability to remove irrelevant or duplicate issues.
 List All Issues
 
 **DESCRIPTION**
-The system shall provide a function to display a list of all issues in the system. The list shall show summary information for each issue.
+The system SHALL display a list of all issues in the system to authenticated users.
 
 **RATIONALE**
-Users need to see all issues to get an overview of work items and navigate to specific issues.
+Users need to see all issues to understand project status and workload.
 
 **ACCEPTANCE_CRITERIA**
-- Issue list is accessible to authenticated users
-- List displays issues in a table or card format
-- Each issue shows: title, status, priority, assignee
-- Issues are sorted by creation date (newest first)
-- Each item is clickable to view issue details
-- List supports pagination if more than 50 issues
+- Given an authenticated user
+- When the user navigates to the issue list page
+- Then all active issues are displayed
+- With title, status, priority, assignee, and reporter visible
+- Paginated if more than 20 issues
 
 ---
 
-### 3.3 Comment Management Module
+#### FR-ISSUE-006
+
+**TITLE**
+Filter Issues by Status
+
+**DESCRIPTION**
+The system SHALL allow users to filter the issue list by status (Open, In Progress, Done).
+
+**RATIONALE**
+Users need to focus on issues in specific states to manage workflow effectively.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user viewing the issue list
+- When the user selects a status filter
+- Then only issues with the selected status are displayed
+- And the filter indication is visible
+- And the filter can be cleared
+
+---
+
+#### FR-ISSUE-007
+
+**TITLE**
+Search Issues by Title
+
+**DESCRIPTION**
+The system SHALL allow users to search for issues by title using partial string matching.
+
+**RATIONALE**
+Users need to quickly locate specific issues by title.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user viewing the issue list
+- When the user enters a search term
+- Then issues with titles containing the search term are displayed
+- And the search is case-insensitive
+- And results update as the user types (debounced 300ms)
+
+---
+
+### 3.2 Authentication Module
+
+#### FR-AUTH-001
+
+**TITLE**
+User Registration
+
+**DESCRIPTION**
+The system SHALL allow unauthenticated users to register a new account with a username and password.
+
+**RATIONALE**
+New users need to create accounts to access the system.
+
+**ACCEPTANCE_CRITERIA**
+- Given an unauthenticated user
+- When the user navigates to the registration page
+- And provides a unique username (3-50 characters)
+- And provides a password (min 8 characters)
+- Then a new user account is created
+- And the user is automatically logged in
+- And redirected to the issue list
+
+---
+
+#### FR-AUTH-002
+
+**TITLE**
+User Login
+
+**DESCRIPTION**
+The system SHALL allow unauthenticated users to log in with existing username and password credentials.
+
+**RATIONALE**
+Registered users need to authenticate to access the system.
+
+**ACCEPTANCE_CRITERIA**
+- Given an unauthenticated user
+- When the user navigates to the login page
+- And provides valid username and password
+- Then a session is created
+- And the user is authenticated
+- And redirected to the issue list
+- And session cookie is set
+
+---
+
+#### FR-AUTH-003
+
+**TITLE**
+Session Validation
+
+**DESCRIPTION**
+The system SHALL validate user sessions on each authenticated request and reject requests with invalid or expired sessions.
+
+**RATIONALE**
+Session validation ensures that only authenticated users can access protected resources.
+
+**ACCEPTANCE_CRITERIA**
+- Given a user with an active session
+- When the user makes an authenticated request
+- Then the session is validated
+- And the request proceeds if valid
+- Or returns 401 Unauthorized if invalid/expired
+
+---
+
+#### FR-AUTH-004
+
+**TITLE**
+User Logout
+
+**DESCRIPTION**
+The system SHALL allow authenticated users to log out, terminating their session.
+
+**RATIONALE**
+Users need the ability to securely end their session.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user
+- When the user clicks logout
+- Then the session is terminated
+- And the session cookie is cleared
+- And the user is redirected to the login page
+
+---
+
+### 3.3 Comment Module
 
 #### FR-COMMENT-001
 
 **TITLE**
-Add Comment
+Add Comment to Issue
 
 **DESCRIPTION**
-The system shall provide a function for authenticated users to add comments to issues. Comments include the comment text, author, and timestamp.
+The system SHALL allow authenticated users to add text comments to any issue.
 
 **RATIONALE**
 Comments enable collaboration and discussion around issues.
 
 **ACCEPTANCE_CRITERIA**
-- Add comment function is accessible on issue detail pages
-- Comment text field supports multi-line input
-- Comment text is required and must not be empty
-- Author is automatically set to the current user
-- Timestamp is automatically set to current time
-- New comments appear immediately in the comment list
-- Comments are displayed with author username and timestamp
+- Given an authenticated user viewing an issue
+- When the user enters comment text and submits
+- Then a new comment is created
+- Linked to the issue
+- With author set to the current user
+- And timestamp recorded
+- And the comment appears in the issue's comment list
 
 ---
 
 #### FR-COMMENT-002
 
 **TITLE**
-View Comments
+Display Comments
 
 **DESCRIPTION**
-The system shall display all comments associated with an issue in chronological order.
+The system SHALL display all comments for an issue showing author username and creation timestamp.
 
 **RATIONALE**
-Users need to see the discussion history for each issue.
+Users need to see the conversation history related to an issue.
 
 **ACCEPTANCE_CRITERIA**
-- Comments are displayed on the issue detail page
-- Comments are sorted from oldest to newest
-- Each comment shows: text, author username, timestamp
-- All comments for an issue are visible
-- Unauthenticated users cannot view comments
-
----
-
-### 3.4 Issue Discovery Module
-
-#### FR-LIST-001
-
-**TITLE**
-Filter Issues by Status
-
-**DESCRIPTION**
-The system shall provide a function to filter the issue list by status (Open, In Progress, Done).
-
-**RATIONALE**
-Users need to focus on specific issue states to manage work effectively.
-
-**ACCEPTANCE_CRITERIA**
-- Filter control is accessible on the issue list page
-- Filter can be set to: All, Open, In Progress, Done
-- Applying filter updates the displayed issue list
-- Multiple filters can be active simultaneously
-- Filter state is reflected in the UI
-- Filter can be reset to show all issues
-
----
-
-#### FR-LIST-002
-
-**TITLE**
-Search Issues by Title
-
-**DESCRIPTION**
-The system shall provide a search function to find issues by title. The search shall support partial text matching.
-
-**RATIONALE**
-Users need to quickly locate specific issues without browsing through all issues.
-
-**ACCEPTANCE_CRITERIA**
-- Search input field is accessible on the issue list page
-- Search executes as user types or on submit
-- Search matches partial text in issue titles
-- Search is case-insensitive
-- Search results update the issue list display
-- Search can be cleared to show all issues
+- Given an authenticated user viewing an issue
+- When the issue detail page loads
+- Then all comments are displayed
+- In chronological order (oldest first)
+- Each showing author username and creation timestamp
+- With comment body text
 
 ---
 
@@ -440,30 +428,27 @@ Users need to quickly locate specific issues without browsing through all issues
 API Response Time
 
 **DESCRIPTION**
-The system shall respond to API requests within acceptable time limits to ensure good user experience.
+The system SHALL respond to API requests within 500ms for 95% of requests under normal load.
 
 **ACCEPTANCE_CRITERIA**
-- 95% of API requests respond within 500ms
-- Issue list page loads within 1 second
-- Issue detail page loads within 1 second
-- Search/filter operations complete within 500ms
-- Comment submission completes within 500ms
+- API endpoint response time < 500ms for 95th percentile
+- Measured under 100 concurrent users
+- Excluding database migrations and bulk operations
 
 ---
 
 #### NFR-PERF-002
 
 **TITLE**
-Concurrent User Support
+Page Load Time
 
 **DESCRIPTION**
-The system shall support multiple concurrent users without significant performance degradation.
+The frontend application SHALL load the initial page within 2 seconds on standard broadband connection.
 
 **ACCEPTANCE_CRITERIA**
-- System supports at least 50 concurrent users
-- Response time remains within acceptable limits under normal load
-- No data corruption occurs under concurrent access
-- Database handles concurrent transactions correctly
+- First Contentful Paint < 1 second
+- Time to Interactive < 2 seconds
+- Measured on 3G connection simulation
 
 ---
 
@@ -472,48 +457,48 @@ The system shall support multiple concurrent users without significant performan
 #### NFR-SEC-001
 
 **TITLE**
-Password Security
+Password Storage
 
 **DESCRIPTION**
-The system shall store passwords securely using strong hashing algorithms.
+The system SHALL store user passwords using a secure hashing algorithm (bcrypt, Argon2, or similar) with appropriate salt.
 
 **ACCEPTANCE_CRITERIA**
-- Passwords are hashed using a secure algorithm (e.g., bcrypt)
-- Plain-text passwords are never stored in the database
-- Passwords are never logged or exposed in error messages
-- Hashing includes a unique salt for each password
+- Passwords are hashed before storage
+- Hashing algorithm uses salt
+- Plaintext passwords are never stored
+- Hashing algorithm is industry-standard
 
 ---
 
 #### NFR-SEC-002
 
 **TITLE**
-Session Security
+Session Management
 
 **DESCRIPTION**
-The system shall implement secure session management to prevent unauthorized access.
+The system SHALL implement secure session management with HttpOnly cookies and CSRF protection.
 
 **ACCEPTANCE_CRITERIA**
-- Session IDs are cryptographically secure and unpredictable
-- Sessions expire after a period of inactivity (configurable, default 24 hours)
-- Session data is stored securely on the server
-- HTTPS is used in production for session communication
+- Session cookies are HttpOnly
+- Session cookies have Secure flag in production
+- CSRF tokens are validated for state-changing operations
+- Sessions expire after reasonable inactivity period
 
 ---
 
 #### NFR-SEC-003
 
 **TITLE**
-Input Validation
+Authorization Enforcement
 
 **DESCRIPTION**
-The system shall validate and sanitize all user inputs to prevent injection attacks.
+The system SHALL enforce authorization rules on all API endpoints, preventing unauthorized access.
 
 **ACCEPTANCE_CRITERIA**
-- All input fields are validated for type and length
-- SQL injection attacks are prevented through parameterized queries
-- XSS attacks are prevented through output encoding
-- CSRF protection is implemented for state-changing operations
+- Unauthenticated requests to protected endpoints return 401
+- Unauthorized actions return 403
+- Users can only edit/delete their own issues
+- Session validation occurs on every protected request
 
 ---
 
@@ -522,190 +507,161 @@ The system shall validate and sanitize all user inputs to prevent injection atta
 #### NFR-REL-001
 
 **TITLE**
-Data Persistence
+System Availability
 
 **DESCRIPTION**
-The system shall reliably persist all data to the database.
+The system SHALL maintain 99% uptime during business hours for the development environment.
 
 **ACCEPTANCE_CRITERIA**
-- All data changes are immediately persisted
-- No data loss occurs under normal operation
-- Database transactions ensure data consistency
-- System recovers gracefully from temporary failures
+- System is accessible 99% of monitored time
+- Graceful handling of database connection failures
+- Automatic recovery from transient failures
 
 ---
 
 #### NFR-REL-002
 
 **TITLE**
-Error Handling
+Data Integrity
 
 **DESCRIPTION**
-The system shall handle errors gracefully without crashing or exposing sensitive information.
+The system SHALL maintain data integrity through database transactions and validation.
 
 **ACCEPTANCE_CRITERIA**
-- All errors are caught and logged appropriately
-- User-friendly error messages are displayed
-- Sensitive information is not exposed in error messages
-- System remains operational after non-critical errors
-- Critical errors are reported to administrators
+- Related operations are wrapped in transactions
+- Failed operations roll back completely
+- No orphaned records (e.g., comments without valid issue)
+- Referential integrity enforced
 
 ---
 
 ### 4.4 Usability
 
-#### NFR-USA-001
+#### NFR-USB-001
 
 **TITLE**
-User Interface Responsiveness
+User Interface Clarity
 
 **DESCRIPTION**
-The system shall provide a responsive user interface that works across different screen sizes.
+The system SHALL provide a clear and intuitive interface with visible action buttons and form fields.
 
 **ACCEPTANCE_CRITERIA**
-- UI is usable on desktop screens (1280px and above)
-- UI is usable on tablet screens (768px - 1279px)
-- UI is usable on mobile screens (320px - 767px)
-- Touch interactions work on mobile devices
-- Layout adapts appropriately to screen size
+- All actions have clearly labeled buttons
+- Required fields are marked
+- Error messages are descriptive
+- Success actions provide feedback
 
 ---
 
-#### NFR-USA-002
+#### NFR-USB-002
 
 **TITLE**
-Ease of Use
+Responsive Design
 
 **DESCRIPTION**
-The system shall be intuitive and easy to use for users familiar with web applications.
+The system SHALL be usable on desktop and tablet screen sizes (1024px and above).
 
 **ACCEPTANCE_CRITERIA**
-- Navigation is clear and consistent
-- Common tasks require minimal clicks
-- Help text is available for complex operations
-- Error messages are clear and actionable
-- Loading states are indicated for async operations
+- Layout is functional at 1024px width
+- No horizontal scrolling at minimum width
+- Touch targets are at least 44x44 pixels
 
 ---
 
 ### 4.5 Maintainability
 
-#### NFR-MAI-001
+#### NFR-MAINT-001
 
 **TITLE**
-Code Quality
+Code Organization
 
 **DESCRIPTION**
-The system shall be written following best practices to ensure maintainability.
+The codebase SHALL follow modular architecture with clear separation of concerns.
 
 **ACCEPTANCE_CRITERIA**
-- Code follows consistent style guidelines
-- Functions are small and focused on single responsibility
-- Code is well-documented where necessary
-- Requirements are traceable through Trace IDs
-- No code duplication exceeding acceptable levels
-
----
-
-#### NFR-MAI-002
-
-**TITLE**
-Test Coverage
-
-**DESCRIPTION**
-The system shall have adequate test coverage to ensure reliability and facilitate maintenance.
-
-**ACCEPTANCE_CRITERIA**
-- Unit test coverage is at least 80% for source code
-- Integration tests cover critical user flows
-- Tests are automated and can run on demand
-- Tests are documented and easy to understand
+- Frontend components are modular and reusable
+- Backend follows MVC or similar pattern
+- Business logic is separated from presentation
+- Clear naming conventions throughout
 
 ---
 
 ### 4.6 Portability
 
-#### NFR-POR-001
+#### NFR-PORT-001
 
 **TITLE**
-Browser Compatibility
+Independent Deployment
 
 **DESCRIPTION**
-The system shall work across major modern web browsers.
+The frontend and backend SHALL be deployable independently on different hosts/ports.
 
 **ACCEPTANCE_CRITERIA**
-- System works on latest Chrome
-- System works on latest Firefox
-- System works on latest Safari
-- System works on latest Edge
-- Graceful degradation for older browsers
-
----
-
-#### NFR-POR-002
-
-**TITLE**
-Deployment Independence
-
-**DESCRIPTION**
-The frontend and backend shall be deployable independently.
-
-**ACCEPTANCE_CRITERIA**
-- Frontend can be deployed separately from backend
-- Backend API can be accessed from different domains (CORS configured)
-- Configuration allows specifying backend API URL
-- Each component has its own deployment process
+- Frontend can be served from static file server
+- Backend API is accessible via CORS configuration
+- API base URL is configurable
+- No hardcoded localhost dependencies
 
 ---
 
 ## 5. Business Rules
 
-#### BR-001
+#### BR-ISSUE-001
 
 **DESCRIPTION**
-Issue status transitions follow a defined workflow: Open → In Progress → Done.
+Issue status transitions follow this pattern: Open → In Progress → Done. Reverse transitions are also allowed.
 
 **ACCEPTANCE_CRITERIA**
-- Users can manually set any status
-- System does not enforce strict status transitions
-- Status changes are recorded in issue history
+- Status can be changed to any valid value
+- Status transitions are not restricted by workflow
+- All status values are always available
 
 ---
 
-#### BR-002
+#### BR-ISSUE-002
 
 **DESCRIPTION**
-Issue priority levels are: Low, Medium, High, Critical.
+Only the issue reporter can delete an issue.
 
 **ACCEPTANCE_CRITERIA**
-- Priority is a required field when creating an issue
-- Priority can be changed when editing an issue
-- Default priority is "Medium" if not specified
+- Delete action is only available to the reporter
+- Assignees cannot delete issues
+- Unauthenticated users cannot delete
 
 ---
 
-#### BR-003
+#### BR-ISSUE-003
 
 **DESCRIPTION**
-An issue must have at least a title to be created.
+Issue priority levels are: Low, Medium, High. Medium is the default.
 
 **ACCEPTANCE_CRITERIA**
-- Title field is required
-- Title cannot be empty or whitespace only
-- Title length is limited to 200 characters
-- Validation error is shown if title is missing
+- Priority field accepts only these three values
+- Default value is Medium when not specified
+- Priority is displayed with appropriate visual indicators
 
 ---
 
-#### BR-004
+#### BR-AUTH-001
 
 **DESCRIPTION**
-Only authenticated users can create, edit, delete issues and add comments.
+Usernames must be unique and between 3-50 characters.
 
 **ACCEPTANCE_CRITERIA**
-- Unauthenticated requests are redirected to login
-- API endpoints return 401 Unauthorized for unauthenticated requests
-- Session is validated on each request
+- Registration with duplicate username fails with error
+- Username length is validated
+- Alphanumeric characters allowed
+
+---
+
+#### BR-AUTH-002
+
+**DESCRIPTION**
+Passwords must be at least 8 characters long.
+
+**ACCEPTANCE_CRITERIA**
+- Registration fails if password < 8 characters
+- Error message indicates minimum length requirement
 
 ---
 
@@ -713,219 +669,187 @@ Only authenticated users can create, edit, delete issues and add comments.
 
 ### 6.1. User Interface
 
-#### UI-001
+#### UI-ISSUE-001
 
 **DESCRIPTION**
-The system shall provide a web-based user interface with the following main pages.
+The issue list page displays issues in a table or card format with title, status, priority, assignee, and reporter columns.
 
 **ACCEPTANCE_CRITERIA**
-- Login/Registration page
-- Issue list page
-- Issue detail page
-- Create/edit issue page
-- User profile/logout functionality
+- All specified fields are visible
+- Status is color-coded
+- Rows are clickable to view details
+- Filter and search controls are prominent
 
 ---
 
-#### UI-002
+#### UI-ISSUE-002
 
 **DESCRIPTION**
-The user interface shall use Tailwind CSS for styling.
+The issue detail page displays all issue fields and an associated comments section.
 
 **ACCEPTANCE_CRITERIA**
-- UI uses Tailwind CSS utility classes
-- Design is consistent across all pages
-- Responsive design is implemented using Tailwind breakpoints
-- Custom styles are minimized in favor of utility classes
+- All issue fields are displayed
+- Edit and Delete buttons are visible for authorized users
+- Comments section is below issue details
+- Add comment form is at bottom of comments section
+
+---
+
+#### UI-AUTH-001
+
+**DESCRIPTION**
+The login page provides username and password fields with a link to registration.
+
+**ACCEPTANCE_CRITERIA**
+- Username and password fields are present
+- Login button submits the form
+- Link to registration page is visible
+- Validation errors are displayed inline
+
+---
+
+#### UI-AUTH-002
+
+**DESCRIPTION**
+The registration page provides username, password, and confirm password fields.
+
+**ACCEPTANCE_CRITERIA**
+- All required fields are present
+- Password confirmation matching is validated
+- Submit button creates the account
+- Link to login page is visible
 
 ---
 
 ### 6.2 API Interfaces
 
-#### API-001
+#### API-AUTH-001
 
 **DESCRIPTION**
-The system shall provide RESTful APIs for all operations.
-
-**ACCEPTANCE_CRITERIA**
-- API endpoints follow REST conventions
-- HTTP methods are used correctly (GET, POST, PUT, DELETE)
-- API uses appropriate status codes (200, 201, 400, 401, 404, 500)
-- API returns JSON responses
-
----
-
-#### API-002
-
-**DESCRIPTION**
-Authentication API endpoints for user management.
+Authentication endpoints for user registration, login, and logout.
 
 **ENDPOINTS**
-- POST /api/auth/register - Register new user
-- POST /api/auth/login - Login user
-- POST /api/auth/logout - Logout user
+- POST /api/auth/register - Create new user account
+- POST /api/auth/login - Authenticate and create session
+- POST /api/auth/logout - Terminate session
 - GET /api/auth/me - Get current user info
 
+**DATA_FORMAT**
+JSON request/response bodies
+
+**ERROR_HANDLING**
+- 400 Bad Request for validation errors
+- 401 Unauthorized for invalid credentials
+- 409 Conflict for duplicate username
+
 ---
 
-#### API-003
+#### API-ISSUE-001
 
 **DESCRIPTION**
-Issue management API endpoints.
+Issue CRUD endpoints for managing issues.
 
 **ENDPOINTS**
-- GET /api/issues - List all issues
+- GET /api/issues - List all issues with optional filtering
 - GET /api/issues/{id} - Get issue details
 - POST /api/issues - Create new issue
 - PUT /api/issues/{id} - Update issue
 - DELETE /api/issues/{id} - Delete issue
 
----
-
-#### API-004
-
-**DESCRIPTION**
-Comment management API endpoints.
-
-**ENDPOINTS**
-- GET /api/issues/{id}/comments - Get comments for issue
-- POST /api/issues/{id}/comments - Add comment to issue
-
----
-
 **DATA_FORMAT**
-API request/response format uses JSON:
-
-**Request Example**:
-```json
-{
-  "title": "Issue title",
-  "description": "Issue description",
-  "status": "Open",
-  "priority": "Medium"
-}
-```
-
-**Response Example**:
-```json
-{
-  "id": 1,
-  "title": "Issue title",
-  "description": "Issue description",
-  "status": "Open",
-  "priority": "Medium",
-  "created_at": "2026-05-15T10:00:00Z",
-  "updated_at": "2026-05-15T10:00:00Z"
-}
-```
-
----
+JSON request/response bodies
 
 **ERROR_HANDLING**
-API errors return appropriate HTTP status codes and error messages:
+- 400 Bad Request for validation errors
+- 401 Unauthorized for missing/invalid session
+- 403 Forbidden for unauthorized operations
+- 404 Not Found for non-existent issue
 
-**Error Response Format**:
-```json
-{
-  "error": "Error message",
-  "details": "Additional error details"
-}
-```
+---
 
-**Status Codes**:
-- 200 OK - Successful GET, PUT
-- 201 Created - Successful POST
-- 400 Bad Request - Invalid input
-- 401 Unauthorized - Not authenticated
-- 404 Not Found - Resource not found
-- 500 Internal Server Error - Server error
+#### API-COMMENT-001
+
+**DESCRIPTION**
+Comment endpoints for adding and retrieving comments.
+
+**ENDPOINTS**
+- GET /api/issues/{id}/comments - Get comments for an issue
+- POST /api/issues/{id}/comments - Add comment to issue
+
+**DATA_FORMAT**
+JSON request/response bodies
+
+**ERROR_HANDLING**
+- 400 Bad Request for validation errors
+- 401 Unauthorized for missing/invalid session
+- 404 Not Found for non-existent issue
 
 ---
 
 ### 6.3 Data Interfaces
 
-#### DB-001
+#### DATA-ISSUE-001
 
 **DESCRIPTION**
-Database schema for issues table.
+Issue data schema for storage and API transfer.
 
 **DATA_SCHEMA**
-```sql
-CREATE TABLE issues (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title VARCHAR(200) NOT NULL,
-    description TEXT,
-    status VARCHAR(50) NOT NULL DEFAULT 'Open',
-    priority VARCHAR(50) NOT NULL DEFAULT 'Medium',
-    assignee_id INTEGER,
-    reporter_id INTEGER NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (assignee_id) REFERENCES users(id),
-    FOREIGN KEY (reporter_id) REFERENCES users(id)
-);
+```json
+{
+  "id": "integer (auto-generated)",
+  "title": "string (required, max 200)",
+  "description": "string (optional, text)",
+  "status": "enum (Open, In Progress, Done)",
+  "priority": "enum (Low, Medium, High)",
+  "assignee_id": "integer (optional, foreign key)",
+  "reporter_id": "integer (required, foreign key)",
+  "created_at": "datetime (auto-generated)",
+  "updated_at": "datetime (auto-updated)"
+}
 ```
-
----
-
-#### DB-002
-
-**DESCRIPTION**
-Database schema for users table.
-
-**DATA_SCHEMA**
-```sql
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username VARCHAR(100) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
----
-
-#### DB-003
-
-**DESCRIPTION**
-Database schema for comments table.
-
-**DATA_SCHEMA**
-```sql
-CREATE TABLE comments (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    issue_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
-    comment_text TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (issue_id) REFERENCES issues(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
-);
-```
-
----
-
-#### DB-004
-
-**DESCRIPTION**
-Database schema for sessions table.
-
-**DATA_SCHEMA**
-```sql
-CREATE TABLE sessions (
-    id VARCHAR(255) PRIMARY KEY,
-    user_id INTEGER NOT NULL,
-    expires_at TIMESTAMP NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id)
-);
-```
-
----
 
 **DIRECTION**
-- SQLAlchemy ORM maps these tables to Python classes
-- All database operations go through SQLAlchemy
-- Migrations can be used to manage schema changes
+Bidirectional (API ↔ Database)
+
+---
+
+#### DATA-USER-001
+
+**DESCRIPTION**
+User data schema for authentication and ownership.
+
+**DATA_SCHEMA**
+```json
+{
+  "id": "integer (auto-generated)",
+  "username": "string (unique, 3-50 chars)",
+  "password_hash": "string (bcrypt hash)",
+  "created_at": "datetime (auto-generated)"
+}
+```
+
+**DIRECTION**
+Write-only for password (API → Database only), read for other fields
+
+---
+
+#### DATA-COMMENT-001
+
+**DESCRIPTION**
+Comment data schema for issue comments.
+
+**DATA_SCHEMA**
+```json
+{
+  "id": "integer (auto-generated)",
+  "issue_id": "integer (required, foreign key)",
+  "author_id": "integer (required, foreign key)",
+  "content": "string (required, text)",
+  "created_at": "datetime (auto-generated)"
+}
+```
+
+**DIRECTION**
+Bidirectional (API ↔ Database)
 
 ---

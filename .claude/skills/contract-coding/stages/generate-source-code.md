@@ -45,12 +45,48 @@ Analyze specifications and test code, generate/modify source code based on user 
 ### 2.4 Configuration
 
 **From config.yaml**:
-- `project.paths.source_dir`: Source output (default: "src")
-- `project.paths.specs_dir`: Specs path (default: "specs")
-- `project.paths.tests_dir`: Tests path (default: "tests")
-- `project.language.source`: Language (typescript, javascript, python, go)
 
-Resolution: `{project.paths.source_dir}/*.*` → `src/*.*`
+**Project Type**:
+```yaml
+project:
+  mode:
+    type: "fullstack"  # fullstack | frontend | backend | separated
+```
+
+**Target Parameter**:
+```yaml
+target: "full"  # full | frontend | backend
+```
+
+**Paths**:
+- `project.mode.single.source.path`: Source output (for fullstack/frontend/backend modes)
+- `project.mode.frontend.source.path`: Frontend source (for separated mode)
+- `project.mode.backend.source.path`: Backend source (for separated mode)
+- `specs.path`: Specs path (default: "specs")
+- `project.mode.single.tests.path`: Tests path (for fullstack/frontend/backend modes)
+- `project.mode.frontend.tests.path`: Frontend tests (for separated mode)
+- `project.mode.backend.tests.path`: Backend tests (for separated mode)
+
+**Path Resolution by Mode**:
+```yaml
+IF mode IN ["fullstack", "frontend", "backend"]:
+  source_dir = config.project.mode.single.source.path
+  source_language = config.project.mode.single.source.language
+  tests_dir = config.project.mode.single.tests.path
+  tests_language = config.project.mode.single.tests.language
+
+IF mode == "separated":
+  IF target == "frontend" OR target == "full":
+    frontend_source_dir = config.project.mode.frontend.source.path
+    frontend_language = config.project.mode.frontend.source.language
+    frontend_tests_dir = config.project.mode.frontend.tests.path
+    frontend_tests_language = config.project.mode.frontend.tests.language
+  IF target == "backend" OR target == "full":
+    backend_source_dir = config.project.mode.backend.source.path
+    backend_language = config.project.mode.backend.source.language
+    backend_tests_dir = config.project.mode.backend.tests.path
+    backend_tests_language = config.project.mode.backend.tests.language
+```
 
 ---
 
@@ -79,13 +115,50 @@ Comply with `rules/base.md` (BD, CN, TR, AR) and `rules/source_code.md` (TI).
 ### Step 1: Pre-flight Check
 
 **Actions**:
-1. Read config.yaml
+1. Read config.yaml for project type, paths, language
 2. Resolve paths: task.md, boundary.md, source_dir, specs_dir, tests_dir
 3. Verify files exist
 4. Parse source_dir and source language
 5. Verify test code exists
+6. Validate target parameter
 
-**Validation**: Config valid, paths resolved, language determined, tests exist
+**MUST EXECUTE: Target Parameter Validation**:
+```yaml
+mode = config.project.mode.type
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+
+# Resolve scope
+IF target == "full":
+  IF mode == "fullstack" OR mode == "separated":
+    scope = ["frontend", "backend"]
+  ELSE IF mode == "frontend":
+    scope = ["frontend"]
+  ELSE IF mode == "backend":
+    scope = ["backend"]
+ELSE:
+  scope = [target]
+```
+
+**Validation**: Config valid, paths resolved, language determined, tests exist, target validated
 
 **Auto-continue**
 

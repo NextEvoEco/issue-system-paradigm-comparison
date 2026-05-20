@@ -47,16 +47,14 @@ Analyze and adjust Conceptual Implementation Specification (CIS) based on user g
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
-project:
-  paths:
-    specs_dir: "specs"
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
 ```
 
-**Language Configuration**: Document language is determined by `project.language.specs` in config.yaml (e.g., en, zh-TW, zh-CN, ja, etc.).
+**Language Configuration**: Document language is determined by `specs.language` in config.yaml (any language code is supported).
 
-Resolution: `{project.paths.specs_dir}/cis.md` → `specs/cis.md`
+Resolution: `{specs.path}/cis.md` → `specs/cis.md`
 
 ---
 
@@ -153,7 +151,7 @@ Comply with:
 1. Load cis_template.md
 2. Organize decisions by category
 3. Assign IDs: DC-<MODULE>-<NNN>
-4. **CRITICAL**: Read language from `project.language.specs` in config.yaml and generate all content in that language
+4. **CRITICAL**: Read language from `specs.language` in config.yaml and generate all content in that language
 5. Fill sections: Introduction, Conceptual Model Overview, Decision Structure using the determined language
 6. For each decision: title, description, rationale, tradeoffs, alternatives, impact
 7. Write to specs/cis.md
@@ -218,10 +216,10 @@ Declarative Nature: PASSED
 
 ### 5.1 Files Created
 
-| Type | Config Path                        | Resolved Path      | Description          |
-| ---- | ---------------------------------- | ------------------ | -------------------- |
-| spec | `{project.paths.specs_dir}/cis.md` | `specs/cis.md`     | CIS document         |
-| task | `task/{task_id}/boundary.md`       | `task/boundary.md` | Actual Scope updated |
+| Type | Config Path                  | Resolved Path      | Description          |
+| ---- | ---------------------------- | ------------------ | -------------------- |
+| spec | `{specs.path}/cis.md`        | `specs/cis.md`     | CIS document         |
+| task | `task/{task_id}/boundary.md` | `task/boundary.md` | Actual Scope updated |
 
 ### 5.2 Trace ID Summary
 
@@ -277,8 +275,8 @@ Declarative Nature: PASSED
 
 - Handles new CIS generation and existing CIS adjustment
 - Paths from config.yaml, no hardcoding
-- **Language Enforcement**: Output language MUST match `project.language.specs` in config.yaml (any language code is supported)
-- Path: project.paths.specs_dir
+- **Language Enforcement**: Output language MUST match `specs.language` in config.yaml (any language code is supported)
+- Path: specs.path
 - Auto-continue after steps, confirm after completion
 - Decision ID format: DC-<MODULE>-<NNN>
 - Comply with boundary.md Scope, update Actual Scope

@@ -41,16 +41,17 @@ Stage 6: refactor-code → src/*.* (refactored source)
 ### 2.1 Syntax
 
 ```bash
-/stage refactor-code --task-id <task-id> [--file <path>] [--prompt <text>]
+/stage refactor-code --task-id <task-id> [--target=<target>] [--file <path>] [--prompt <text>]
 ```
 
 ### 2.2 Parameters
 
-| Parameter   | Type   | Required | Default | Description                      |
-| ----------- | ------ | -------- | ------- | -------------------------------- |
-| `--task-id` | string | Yes      | -       | Task identifier                  |
-| `--file`    | string | No       | -       | Existing source file to refactor |
-| `--prompt`  | string | No       | -       | User prompt/goal description     |
+| Parameter   | Type   | Required | Default | Description                                |
+| ----------- | ------ | -------- | ------- | ------------------------------------------ |
+| `--task-id` | string | Yes      | -       | Task identifier                            |
+| `--target`  | enum   | No       | full    | Execution target (full, frontend, backend) |
+| `--file`    | string | No       | -       | Existing source file to refactor           |
+| `--prompt`  | string | No       | -       | User prompt/goal description               |
 
 ### 2.3 Preconditions
 
@@ -63,12 +64,18 @@ Stage 6: refactor-code → src/*.* (refactored source)
 ### 2.4 Configuration
 
 **From config.yaml**:
-- `project.paths.source_dir`: Source path (default: "src")
-- `project.paths.specs_dir`: Specs path (default: "specs")
-- `project.paths.tests_dir`: Tests path (default: "tests")
-- `project.language.source`: Language (typescript, javascript, python, go)
+- `project.mode.single.source.path`: Source path for fullstack/frontend/backend (default: "src")
+- `project.mode.frontend.source.path`: Frontend source path for separated mode
+- `project.mode.backend.source.path`: Backend source path for separated mode
+- `specs.path`: Specs path (default: "specs")
+- `project.mode.single.tests.path`: Tests path for fullstack/frontend/backend (default: "tests")
+- `project.mode.frontend.tests.path`: Frontend tests path for separated mode
+- `project.mode.backend.tests.path`: Backend tests path for separated mode
+- `project.mode.single.source.language`: Language for fullstack/frontend/backend (typescript, javascript, python, go)
+- `project.mode.frontend.source.language`: Frontend language for separated mode
+- `project.mode.backend.source.language`: Backend language for separated mode
 
-Resolution: `{project.paths.source_dir}/*.*` → `src/*.*`
+Resolution: `{project.mode.single.source.path}/*.*` → `src/*.*` (for fullstack/frontend/backend modes)
 
 ---
 
@@ -104,8 +111,45 @@ Comply with `rules/base.md` (BD, CN, TR, AR), `rules/spec.md`, and `rules/refact
 3. Verify files exist
 4. Parse source_dir and source language
 5. Verify source and test code exist
+6. Validate target parameter
 
-**Validation**: Config valid, paths resolved, language determined, source and tests exist
+**MUST EXECUTE: Target Parameter Validation**:
+```yaml
+mode = config.project.mode.type
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+
+# Resolve scope
+IF target == "full":
+  IF mode == "fullstack" OR mode == "separated":
+    scope = ["frontend", "backend"]
+  ELSE IF mode == "frontend":
+    scope = ["frontend"]
+  ELSE IF mode == "backend":
+    scope = ["backend"]
+ELSE:
+  scope = [target]
+```
+
+**Validation**: Config valid, paths resolved, language determined, source and tests exist, target validated
 
 **Auto-continue**
 

@@ -7,6 +7,17 @@ aliases: ["refactor-code", "code-refactor", "improve-code"]
 est_execution_time: 480
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-sds-spec
+  - generate-cas-spec
+  - generate-cis-spec
+  - generate-css-spec
+  - refactor-code
+rules:
+  - base
+  - spec
+  - refactor
 ---
 
 # Refactor Command
@@ -57,7 +68,7 @@ command_stages.refactor.rules:
 ## 3. SYNTAX
 
 ```bash
-/refactor [arguments]
+/refactor [--target=<target>] [options]
 ```
 
 **Prompt mode**: `refactor source code`, `improve code architecture`, `apply design patterns`
@@ -66,11 +77,53 @@ command_stages.refactor.rules:
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                      |
-| ------------ | ------ | ------- | -------------------------------- |
-| `--file`     | string | -       | Existing source file to refactor |
-| `--prompt`   | string | -       | User prompt/goal description     |
-| `--language` | enum   | auto    | Source code programming language |
+| Parameter  | Type   | Default | Description                                |
+| ---------- | ------ | ------- | ------------------------------------------ |
+| `--target` | enum   | full    | Execution target (full, frontend, backend) |
+| `--file`   | string | -       | Existing source file to refactor           |
+| `--prompt` | string | -       | User prompt/goal description               |
+
+### 4.1 Target Parameter
+
+**Values**:
+- `full` (default): Execute based on config mode
+- `frontend`: Process only frontend (must be compatible with mode)
+- `backend`: Process only backend (must be compatible with mode)
+
+**Validation Rules**:
+```yaml
+# MUST EXECUTE: Target Parameter Validation
+
+mode = config.project.mode.type  # fullstack | frontend | backend | separated
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+```
+
+**Examples**:
+```bash
+/refactor                           # Use config mode
+/refactor --target=frontend        # Only frontend refactoring
+/refactor --target=backend         # Only backend refactoring
+/refactor --target=frontend --file=src/app.tsx  # Refactor specific file
+```
 
 ---
 

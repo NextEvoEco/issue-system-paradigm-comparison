@@ -7,6 +7,17 @@ aliases: ["spec", "generate-specs", "run-spec-pipeline"]
 est_execution_time: 300
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-srs-spec
+  - generate-sds-spec
+  - generate-sts-spec
+  - generate-cas-spec
+  - generate-cis-spec
+  - generate-css-spec
+rules:
+  - base
+  - spec
 ---
 
 # Spec Pipeline
@@ -24,7 +35,7 @@ Execute complete specification document generation pipeline to sequentially prod
 
 ## 2. STAGE FLOW
 
-**Stages from config.yaml** (`command_stages.spec-pipeline.stages`):
+**Stages from Command Frontmatter**:
 ```
 build-context → generate-srs-spec → generate-sds-spec → generate-sts-spec → generate-cas-spec → generate-cis-spec → generate-css-spec
 ```
@@ -54,11 +65,10 @@ build-context → generate-srs-spec → generate-sds-spec → generate-sts-spec 
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                      |
-| ------------ | ------ | ------- | -------------------------------- |
-| `--file`     | string | -       | Requirement source file path     |
-| `--language` | enum   | `en`    | Spec language (en, zh-TW, zh-CN) |
-| `--output`   | string | auto    | Output directory                 |
+| Parameter  | Type   | Default | Description                  |
+| ---------- | ------ | ------- | ---------------------------- |
+| `--file`   | string | -       | Requirement source file path |
+| `--output` | string | auto    | Output directory             |
 
 ---
 
@@ -185,5 +195,4 @@ Completed: 2/7 stages
 - File paths resolved from config.yaml, no hardcoding
 - Rule path: `skills/contract-coding/rules/`
 - Sequential specs: SRS (requirements) → SDS (design) → STS (testing) → CAS (compliance) → CIS (implementation) → CSS (style)
-- Supported languages: en, zh-TW, zh-CN
 - Each spec includes Trace ID system for traceability

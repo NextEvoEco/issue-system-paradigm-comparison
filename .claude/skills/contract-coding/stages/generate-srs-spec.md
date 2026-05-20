@@ -46,16 +46,14 @@ Analyze and adjust Software Requirements Specification (SRS) based on user goal 
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
-project:
-  paths:
-    specs_dir: "specs"
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
 ```
 
-**Language Configuration**: Document language is determined by `project.language.specs` in config.yaml (e.g., en, zh-TW, zh-CN, ja, etc.).
+**Language Configuration**: Document language is determined by `specs.language` in config.yaml (any language code is supported).
 
-Resolution: `{project.paths.specs_dir}/srs.md` → `specs/srs.md`
+Resolution: `{specs.path}/srs.md` → `specs/srs.md`
 
 ---
 
@@ -145,7 +143,7 @@ Comply with:
 1. Load srs_template.md
 2. Organize requirements by category
 3. Assign Trace IDs: <TYPE>-<MODULE>-<NNN>
-4. **CRITICAL**: Read language from `project.language.specs` in config.yaml and generate all content in that language
+4. **CRITICAL**: Read language from `specs.language` in config.yaml and generate all content in that language
 5. Fill sections: Introduction, Overall Description, FR, NFR, Constraints using the determined language
 6. Write to specs/srs.md
 7. Verify output language matches config setting
@@ -210,10 +208,10 @@ Boundary Compliance: PASSED
 
 ### 5.1 Files Created
 
-| Type | Config Path                        | Resolved Path      | Description          |
-| ---- | ---------------------------------- | ------------------ | -------------------- |
-| spec | `{project.paths.specs_dir}/srs.md` | `specs/srs.md`     | SRS document         |
-| task | `task/{task_id}/boundary.md`       | `task/boundary.md` | Actual Scope updated |
+| Type | Config Path                  | Resolved Path      | Description          |
+| ---- | ---------------------------- | ------------------ | -------------------- |
+| spec | `{specs.path}/srs.md`        | `specs/srs.md`     | SRS document         |
+| task | `task/{task_id}/boundary.md` | `task/boundary.md` | Actual Scope updated |
 
 ### 5.2 Trace ID Summary
 
@@ -264,8 +262,8 @@ Boundary Compliance: PASSED
 
 - Handles new SRS generation and existing SRS adjustment
 - Paths from config.yaml, no hardcoding
-- **Language Enforcement**: Output language MUST match `project.language.specs` in config.yaml (any language code is supported)
-- Path: project.paths.specs_dir
+- **Language Enforcement**: Output language MUST match `specs.language` in config.yaml (any language code is supported)
+- Path: specs.path
 - Auto-continue after steps, confirm after completion
 - Trace ID format: <TYPE>-<MODULE>-<NNN>
 - Comply with boundary.md Scope, update Actual Scope

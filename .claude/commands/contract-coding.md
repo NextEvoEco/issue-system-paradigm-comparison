@@ -7,6 +7,22 @@ aliases: ["contract", "full-pipeline", "generate-all", "run-full-pipeline"]
 est_execution_time: 900
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-srs-spec
+  - generate-sds-spec
+  - generate-sts-spec
+  - generate-cas-spec
+  - generate-cis-spec
+  - generate-css-spec
+  - generate-test-code
+  - generate-source-code
+  - run-tests
+rules:
+  - base
+  - spec
+  - test_code
+  - source_code
 ---
 
 # Contract Coding
@@ -25,10 +41,10 @@ Execute complete Contract-Driven Development pipeline: generate all specificatio
 
 ## 2. STAGE FLOW
 
-### 2.1 Stages from config.yaml
+### 2.1 Stages from Command Frontmatter
 
 ```yaml
-command_stages.contract-coding.stages:
+stages:
   - build-context          # produce task.md, boundary.md
   - generate-srs-spec      # produce specs/srs.md
   - generate-sds-spec      # produce specs/sds.md
@@ -39,8 +55,11 @@ command_stages.contract-coding.stages:
   - generate-test-code     # produce tests/
   - generate-source-code   # produce src/
   - run-tests              # execute tests, fix issues, generate report
-command_stages.contract-coding.rules:
-  - base, spec, test_code, source_code
+rules:
+  - base
+  - spec
+  - test_code
+  - source_code
 ```
 
 ### 2.2 Execution Sequence
@@ -72,14 +91,12 @@ command_stages.contract-coding.rules:
 
 ## 4. PARAMETERS
 
-| Parameter          | Type   | Default | Description                                               |
-| ------------------ | ------ | ------- | --------------------------------------------------------- |
-| `--requirement`    | string | -       | Requirement description file path or direct input         |
-| `--spec-dir`       | string | auto    | Spec directory to skip spec generation                    |
-| `--language`       | enum   | `en`    | Spec document language (en, zh-TW, zh-CN)                 |
-| `--code-lang`      | enum   | auto    | Programming language (typescript, javascript, python, go) |
-| `--test-framework` | enum   | auto    | Test framework (jest, pytest, go-test, auto)              |
-| `--max-fixes`      | number | 3       | Maximum iterations for fixing source code issues          |
+| Parameter          | Type   | Default | Description                                       |
+| ------------------ | ------ | ------- | ------------------------------------------------- |
+| `--requirement`    | string | -       | Requirement description file path or direct input |
+| `--spec-dir`       | string | auto    | Spec directory to skip spec generation            |
+| `--test-framework` | enum   | auto    | Test framework (jest, pytest, go-test, auto)      |
+| `--max-fixes`      | number | 3       | Maximum iterations for fixing source code issues  |
 
 ---
 
@@ -221,7 +238,6 @@ Completed: <N>/10 stages
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
 - Spec documents: SRS (requirements), SDS (design), STS (test strategy), CAS (compliance), CIS (implementation), CSS (style)
-- Supported languages: en, zh-TW, zh-CN (specs); typescript, javascript, python, go (code)
 - Test framework auto-detection: typescript/javascript → jest, python → pytest, go → go test
 - Test report: `test_report-{task_id}.md`
 - Source code fixing: up to `--max-fixes` iterations (default: 3)

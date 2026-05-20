@@ -7,6 +7,12 @@ aliases: ["css", "generate-css", "coding-structure"]
 est_execution_time: 120
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-css-spec
+rules:
+  - base
+  - spec
 ---
 
 # Generate CSS Specification Command
@@ -19,7 +25,7 @@ Execute build-context and generate-css-spec stages to produce or update Coding S
 - build-context → generate-css-spec (2 stages)
 - Extract structural elements from prompt or file
 - Assign unique structural element IDs (PK-*, CL-*, FN-*, FL-*)
-- Support multiple languages (en, zh-TW, zh-CN)
+- Support multiple languages
 - Define structural responsibility structures (not behaviors or logic)
 
 ---
@@ -57,19 +63,17 @@ command_stages.css-spec.rules:
 ```bash
 /css-spec --prompt "Define module structure for user management"
 /css-spec --file "existing_css.md" --prompt "Add API package structure"
-/css-spec --language zh-TW
 ```
 
 ---
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                     |
-| ------------ | ------ | ------- | ------------------------------- |
-| `--prompt`   | string | -       | User goal/description           |
-| `--file`     | string | -       | Existing CSS to analyze/update  |
-| `--language` | enum   | `en`    | CSS language (en, zh-TW, zh-CN) |
-| `--output`   | string | auto    | Output dir (overrides config)   |
+| Parameter  | Type   | Default | Description                    |
+| ---------- | ------ | ------- | ------------------------------ |
+| `--prompt` | string | -       | User goal/description          |
+| `--file`   | string | -       | Existing CSS to analyze/update |
+| `--output` | string | auto    | Output dir (overrides config)  |
 
 **Note**: If both `--prompt` and `--file` provided, analyze file and apply modifications from prompt.
 
@@ -203,8 +207,8 @@ Completed: <N>/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Document language from `project.language.specs`
-- Document path from `project.paths.specs_dir`
+- Document language from `specs.language`
+- Document path from `specs.path`
 - Depends on upstream SDS and CAS documents
 - Structural element ID formats:
   - Packages: `PK-<MODULE>-<NNN>` (e.g., PK-AUTH-001)

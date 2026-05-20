@@ -45,17 +45,45 @@ Analyze specifications and test code, generate/update tests across three levels 
 
 ### 2.4 Configuration
 
-**Test Hierarchy** (hardcoded):
-- Unit: `tests/unit/*.unit.test.*`, `TEST-UNIT-*` (mocked, fast)
-- Integration: `tests/integration/*.integration.test.*`, `TEST-INT-*` (real/test deps, moderate)
-- E2E: `tests/e2e/*.e2e.test.*`, `TEST-E2E-*` (production-like, slow)
-
 **From config.yaml**:
+
+**Project Type**:
 ```yaml
 project:
-  language:
-    test: "auto"  # auto, jest, pytest, go test, junit
+  mode:
+    type: "fullstack"  # fullstack | frontend | backend | separated
 ```
+
+**Target Parameter**:
+```yaml
+target: "full"  # full | frontend | backend
+```
+
+**Mock Structure** (MUST READ):
+```yaml
+# Determine Mock structure based on mode
+IF mode IN ["fullstack", "frontend", "backend"]:
+  mock_dir = config.mock.single.directory
+  mock_files = config.mock.single.files
+
+IF mode == "separated":
+  frontend_mock_dir = config.mock.frontend.directory
+  backend_mock_dir = config.mock.backend.directory
+  frontend_mock_files = config.mock.frontend.files
+  backend_mock_files = config.mock.backend.files
+```
+
+**Test Retry Config** (MUST READ):
+```yaml
+retry_config = config.test.retry
+# Reference retry configuration during test execution
+```
+
+**Test Hierarchy**:
+- Unit: `tests/unit/*.unit.test.*` (mocked, fast)
+- Integration: `tests/integration/*.integration.test.*` (real/test deps, moderate)
+- E2E: `tests/e2e/*.e2e.test.*` (production-like, slow)
+- Trace ID prefix determined by base_format.prefix
 
 ---
 
@@ -88,11 +116,47 @@ Comply with `rules/base.md` (BD, CN, TR, AR) and `rules/test_code.md` (TI).
 ### Step 1: Pre-flight Check
 
 **Actions**:
-1. Read config.yaml for test framework
+1. Read config.yaml for project type, test framework, mock structure
 2. Verify files exist (task.md, boundary.md, specs)
-3. Use hardcoded hierarchy: unit, integration, e2e
+3. Validate target parameter
 
-**Validation**: Config valid, files exist, framework determined
+**MUST EXECUTE: Target Parameter Validation**:
+```yaml
+mode = config.project.mode.type
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+
+# Resolve scope
+IF target == "full":
+  IF mode == "fullstack" OR mode == "separated":
+    scope = ["frontend", "backend"]
+  ELSE IF mode == "frontend":
+    scope = ["frontend"]
+  ELSE IF mode == "backend":
+    scope = ["backend"]
+ELSE:
+  scope = [target]
+```
+
+**Validation**: Config valid, files exist, framework determined, target validated
 
 **Auto-continue**
 
@@ -174,27 +238,49 @@ Generate comprehensive mock implementations in `tests/mocks/` directory:
 
 ### Step 5: Generate Test Code
 
+**MUST EXECUTE: Trace ID Generation**:
+
+Generate Trace IDs for test cases using standard format:
+
+- **Unit Tests**: `TEST-UNIT-{sequence}` (e.g., TEST-UNIT-001, TEST-UNIT-002)
+- **Integration Tests**: `TEST-INT-{sequence}` (e.g., TEST-INT-001, TEST-INT-002)
+- **E2E Tests**: `TEST-E2E-{sequence}` (e.g., TEST-E2E-001, TEST-E2E-002)
+
+**Example Output**:
+```
+# Single language project
+TEST-UNIT-001
+TEST-INT-001
+TEST-E2E-001
+
+# Separated project
+TEST-FE-UNIT-001
+TEST-FE-INT-001
+TEST-BE-UNIT-001
+TEST-BE-INT-001
+```
+
 **Actions**:
 
 **Unit Tests** (tests/unit/*.unit.test.*):
 - Import mocks from `tests/mocks/` using language-specific import syntax
 - Test individual functions in isolation
 - Fast execution (milliseconds)
-- Trace IDs: TEST-UNIT-*
+- Trace IDs: generated using format_template
 - Reference SDS design elements
 
 **Integration Tests** (tests/integration/*.integration.test.*):
 - Import mock app and database from `tests/mocks/` using language-specific import syntax
 - Test component interactions with mock implementations
 - Moderate execution (seconds)
-- Trace IDs: TEST-INT-*
+- Trace IDs: generated using format_template
 - Reference SDS interactions + STS integration cases
 
 **E2E Tests** (tests/e2e/*.e2e.test.*):
 - Import mock app for browser automation (Playwright, Selenium, Cypress, etc.)
 - Test complete user workflows with browser automation
 - Longer execution (minutes)
-- Trace IDs: TEST-E2E-*
+- Trace IDs: generated using format_template
 - Reference SRS functional requirements
 
 **Test Integrity** (all levels):
@@ -203,7 +289,7 @@ Generate comprehensive mock implementations in `tests/mocks/` directory:
 - Appropriate Trace ID prefixes
 - **All tests use generated mocks to ensure executability**
 
-**Validation**: Framework conventions match, Trace IDs correct, MUST/TI rules pass, **all tests can run without source code**
+**Validation**: Framework conventions match, Trace IDs correct (follow format), MUST/TI rules pass, **all tests can run without source code**
 
 **Auto-continue**
 
@@ -221,6 +307,71 @@ Generate comprehensive mock implementations in `tests/mocks/` directory:
 7. Save boundary.md
 
 **Validation**: Actual Scope updated, Trace IDs listed, mock files documented, metrics updated
+
+**Auto-continue**
+
+---
+
+### Step 6.5: STS Document Output (Optional)
+
+**MUST EXECUTE: STS Document Naming Rules**:
+
+```yaml
+# Generate corresponding STS document based on target parameter
+
+# Single test level
+IF test-level == "unit":
+  sts_file = "sts-unit.md"
+IF test-level == "integration":
+  sts_file = "sts-integration.md"
+IF test-level == "e2e":
+  sts_file = "sts-e2e.md"
+
+# Full test
+IF test-level == "full":
+  sts_file = "sts.md"  # Includes all test levels
+
+# Separated project additional rules
+IF mode == "separated":
+  IF target == "frontend":
+    sts_file = "sts-frontend.md"
+  IF target == "backend":
+    sts_file = "sts-backend.md"
+  IF target == "full":
+    sts_file = "sts.md"  # Includes both frontend and backend
+```
+
+**MUST EXECUTE: STS Document Content Adjustment**:
+
+```yaml
+# STS document content adjusted based on target and test-level
+
+# 1. Title: Specify test scope
+title = "Test Specification - {mode} - {target} - {test-level}"
+
+# 2. Test case list: Only include test cases in specified scope
+
+# 3. Trace ID prefix: According to naming rules
+
+# 4. Trace ID format description
+trace_id_format_section = """
+## Trace ID Format
+
+Trace IDs follow standard format: {prefix}-{level}-{sequence}
+
+- prefix: TEST (or TEST-FE, TEST-BE for separated projects)
+- level: UNIT | INT | E2E
+- sequence: 3-digit sequence number (001-999)
+"""
+```
+
+**Actions**:
+1. Determine STS document name based on target and test-level
+2. Generate corresponding STS document content
+3. Include Trace ID format description
+4. Write to specs/ directory
+
+**Validation**: STS document name is correct, content matches parameter scope, Trace ID format description is complete
 
 **Auto-continue**
 
@@ -353,7 +504,7 @@ task/boundary.md
   - Unit: tests/unit/*.unit.test.*, TEST-UNIT-* (fast, mocked)
   - Integration: tests/integration/*.integration.test.*, TEST-INT-* (moderate, mock app)
   - E2E: tests/e2e/*.e2e.test.*, TEST-E2E-* (slow, mock app + browser)
-- Only test framework from config.yaml: project.language.test
+- Only test framework from config.yaml: project.mode.single.tests.language (or frontend/backend.language for separated mode)
 - **Mock-First Approach**: Complete mock implementations are generated to ensure test executability
 - **Mock implementations adapt to project language and framework**:
   - TypeScript/JavaScript: Express, Fastify, Koa

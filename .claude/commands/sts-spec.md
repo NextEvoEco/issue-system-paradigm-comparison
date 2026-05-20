@@ -7,6 +7,12 @@ aliases: ["sts", "generate-sts", "software-test"]
 est_execution_time: 180
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-sts-spec
+rules:
+  - base
+  - spec
 ---
 
 # Generate STS Specification Command
@@ -20,7 +26,7 @@ Execute build-context and generate-sts-spec stages to produce or update Software
 - Extract test scenarios for three test types: Unit, Integration, E2E
 - Assign unique test Trace IDs (STS-TC-UNIT-*, STS-TC-INT-*, STS-TC-E2E-*)
 - Maintain traceability to SDS design items
-- Support multiple languages (en, zh-TW, zh-CN)
+- Support multiple languages
 
 **Test Types Covered**:
 - **Unit Tests**: Verify individual functions and methods in isolation
@@ -62,19 +68,17 @@ command_stages.sts-spec.rules:
 ```bash
 /sts-spec --prompt "Add integration tests for user authentication"
 /sts-spec --file "existing_sts.md" --prompt "Add performance tests"
-/sts-spec --language zh-TW
 ```
 
 ---
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                     |
-| ------------ | ------ | ------- | ------------------------------- |
-| `--prompt`   | string | -       | User goal/description           |
-| `--file`     | string | -       | Existing STS to analyze/update  |
-| `--language` | enum   | `en`    | STS language (en, zh-TW, zh-CN) |
-| `--output`   | string | auto    | Output dir (overrides config)   |
+| Parameter  | Type   | Default | Description                    |
+| ---------- | ------ | ------- | ------------------------------ |
+| `--prompt` | string | -       | User goal/description          |
+| `--file`   | string | -       | Existing STS to analyze/update |
+| `--output` | string | auto    | Output dir (overrides config)  |
 
 **Note**: If both `--prompt` and `--file` provided, analyze file and apply modifications from prompt.
 
@@ -210,8 +214,8 @@ Completed: <N>/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Document language from `project.language.specs`
-- Document path from `project.paths.specs_dir`
+- Document language from `specs.language`
+- Document path from `specs.path`
 - Requires upstream SDS document for traceability
 - Trace ID format: `STS-TC-<LAYER>-<ID>` where LAYER is UNIT, INT, or E2E
   - Unit Test: STS-TC-UNIT-001 (tests individual functions)

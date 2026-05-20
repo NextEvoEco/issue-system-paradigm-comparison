@@ -31,14 +31,17 @@ Based on test specifications and source code, execute tests and iteratively fix 
 ### 2.1 Syntax
 
 ```bash
-/stage run-tests --task-id <task-id>
+/stage run-tests --task-id <task-id> [--target=<target>] [--test-level=<level>] [--execution-mode=<mode>]
 ```
 
 ### 2.2 Parameters
 
-| Parameter   | Type   | Required | Default | Description     |
-| ----------- | ------ | -------- | ------- | --------------- |
-| `--task-id` | string | Yes      | -       | Task identifier |
+| Parameter          | Type   | Required | Default     | Description                                |
+| ------------------ | ------ | -------- | ----------- | ------------------------------------------ |
+| `--task-id`        | string | Yes      | -           | Task identifier                            |
+| `--target`         | enum   | No       | full        | Execution target (full, frontend, backend) |
+| `--test-level`     | enum   | No       | full        | Test level (full, unit, integration, e2e)  |
+| `--execution-mode` | enum   | No       | from_config | Test execution mode (mock, real, hybrid)   |
 
 ### 2.3 Preconditions
 
@@ -55,18 +58,89 @@ Config file location: `.claude/skills/contract-coding/config.yaml` under project
 
 ```yaml
 project:
-  paths:
-    specs_dir: "specs"
-    source_dir: "src"
-    tests_dir: "tests"
+  mode:
+    type: "fullstack"  # fullstack | frontend | backend | separated
+    single:
+      source:
+        path: "src"
+        language: "typescript"
+      tests:
+        path: "tests"
+        language: "vitest"
 
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
-    source: "typescript"
-    test: "auto"
+test:
+  levels:
+    unit: true
+    integration: true
+    e2e: true
+  retry:
+    enabled: true
+    max_retries: 2
+    retry_on_failure: true
+    retry_delay: 1000
+    exponential_backoff: false
+
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
 ```
 
-**Language Configuration**: Test report language is determined by `project.language.specs` in config.yaml (any language code is supported).
+**Language Configuration**: Test report language is determined by `specs.language` in config.yaml (any language code is supported).
+
+**Target Parameter Validation**:
+```yaml
+mode = config.project.mode.type
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+```
+
+**Test-Level Parameter Validation**:
+```yaml
+test_level = parameters.test-level OR "full"
+config_levels = config.test.levels
+
+IF test_level NOT IN ["full", "unit", "integration", "e2e"]:
+  ERROR "Invalid test-level parameter: '{test_level}'.
+         Allowed values: full, unit, integration, e2e"
+
+IF test_level != "full":
+  IF config_levels[test_level] == false:
+    WARNING "test-level='{test_level}' but this test level is disabled in config.
+             No tests will be executed.
+             Please enable it in config.yaml or use a different test-level parameter."
+```
+
+**Execution-Mode Parameter Validation**:
+```yaml
+execution_mode = parameters.execution-mode OR config.test.execution_mode OR "mock"
+
+IF execution_mode NOT IN ["mock", "real", "hybrid"]:
+  ERROR "Invalid execution-mode parameter: '{execution_mode}'.
+         Allowed values: mock, real, hybrid"
+
+# Hybrid mode validation
+IF execution_mode == "hybrid":
+  IF config.test.real_e2e NOT EXISTS:
+    ERROR "execution-mode='hybrid' requires real_e2e configuration in config.yaml"
+```
 
 **Path Resolution**:
 
@@ -75,9 +149,9 @@ project:
 | Config file      | -                                         | `.claude/skills/contract-coding/config.yaml` |
 | Task file        | `task/{task_id}/task.md`                  | `task/{task_id}/task.md`                     |
 | Boundary file    | `task/{task_id}/boundary.md`              | `task/{task_id}/boundary.md`                 |
-| Source directory | `{project.paths.source_dir}`              | `src/`                                       |
-| Tests directory  | `{project.paths.tests_dir}`               | `tests/`                                     |
-| Specs directory  | `{project.paths.specs_dir}`               | `specs/`                                     |
+| Source directory | `{project.mode.single.source.path}`       | `src/` (for fullstack/frontend/backend)      |
+| Tests directory  | `{project.mode.single.tests.path}`        | `tests/` (for fullstack/frontend/backend)    |
+| Specs directory  | `{specs.path}`                            | `specs/`                                     |
 | Test report      | `task/{task_id}/test_report-{task_id}.md` | `task/{task_id}/test_report-{task_id}.md`    |
 
 ---
@@ -129,6 +203,94 @@ All outputs must comply with the following rule files:
 5. Verify source code directory exists and contains source files
 6. Verify test directory exists and contains test files
 7. Identify test framework from config or auto-detect
+8. Validate target parameter
+9. Validate test-level parameter
+10. Read test retry configuration
+
+**MUST EXECUTE: Target Parameter Validation**:
+```yaml
+mode = config.project.mode.type
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+```
+
+**MUST EXECUTE: Test-Level Parameter Validation**:
+```yaml
+test_level = parameters.test-level OR "full"
+config_levels = config.test.levels
+
+# Validate value
+IF test_level NOT IN ["full", "unit", "integration", "e2e"]:
+  ERROR "Invalid test-level parameter: '{test_level}'.
+         Allowed values: full, unit, integration, e2e"
+
+# Check config enabled status
+IF test_level != "full":
+  IF config_levels[test_level] == false:
+    WARNING "test-level='{test_level}' but this test level is disabled in config.
+             No tests will be executed.
+             Please enable it in config.yaml or use a different test-level parameter."
+```
+
+**MUST EXECUTE: Test Retry Configuration**:
+```yaml
+retry_config = config.test.retry
+retry_enabled = retry_config.enabled
+max_retries = retry_config.max_retries
+retry_on_failure = retry_config.retry_on_failure
+retry_delay = retry_config.retry_delay  # milliseconds
+exponential_backoff = retry_config.exponential_backoff
+```
+
+**MUST EXECUTE: Execution Mode Configuration**:
+```yaml
+execution_mode = parameters.execution-mode OR config.test.execution_mode OR "mock"
+
+# Determine test execution strategy
+IF execution_mode == "mock":
+  test_strategy = {
+    unit: "mock",
+    integration: "mock",
+    e2e: "mock"
+  }
+ELSE IF execution_mode == "real":
+  test_strategy = {
+    unit: "mock",  # Unit tests always use mocks
+    integration: "real",
+    e2e: "real"
+  }
+ELSE IF execution_mode == "hybrid":
+  test_strategy = {
+    unit: "mock",
+    integration: "mock",
+    e2e: "real"
+  }
+
+# Load real E2E configuration if needed
+IF execution_mode IN ["real", "hybrid"]:
+  IF config.test.real_e2e EXISTS:
+    real_e2e_config = config.test.real_e2e
+  ELSE:
+    ERROR "execution-mode='{execution_mode}' requires real_e2e configuration"
+```
 
 **Validation**:
 - [ ] config.yaml contains valid path and language settings
@@ -138,6 +300,12 @@ All outputs must comply with the following rule files:
 - [ ] Source code directory exists
 - [ ] Test directory exists
 - [ ] Test framework is identified
+- [ ] Target parameter validated
+- [ ] Test-level parameter validated
+- [ ] Execution-mode parameter validated
+- [ ] Retry configuration loaded
+- [ ] Test execution strategy determined
+- [ ] Real E2E configuration loaded (if needed)
 
 **Auto-continue to next step**
 
@@ -168,25 +336,81 @@ All outputs must comply with the following rule files:
 
 ### Step 3: Execute Tests
 
-**Goal**: Run all tests and collect results
+**Goal**: Run all tests and collect results based on execution mode
 
 **Actions**:
-1. Determine test command based on test framework (jest, pytest, go test, etc.)
-2. Execute tests from the project root directory
-3. Capture test output including pass/fail status
-4. Parse test results to identify:
+
+1. **Determine Test Execution Strategy**:
+   - Based on `test_strategy` from Step 1
+   - For each test level (unit, integration, e2e):
+     - `mock`: Run tests with mocked dependencies
+     - `real`: Run tests against real services
+
+2. **Service Setup (for real/hybrid modes)**:
+   - **IF execution_mode in ["real", "hybrid"]**:
+     - Check if backend service is running
+     - **IF not running AND real_e2e_config.services.auto_start == true**:
+       - Start backend service using `src/start-all.bat` or `src/start-all.sh`
+       - Wait for health check (`real_e2e_config.backend.health_check_path`)
+       - Verify frontend build is ready
+     - **ELSE IF not running**:
+       - ERROR "Services not running. Either start services manually or enable auto_start in config"
+
+3. **Execute Tests by Level**:
+
+   **For Unit Tests**:
+   ```bash
+   # Always use mocks for unit tests
+   cd <tests_dir>
+   <test_framework_command> --run unit
+   # Example: npm test -- --run unit
+   # Example: pytest tests/unit/
+   ```
+
+   **For Integration Tests**:
+   ```bash
+   IF test_strategy.integration == "mock":
+     # Run with mocked services
+     <test_framework_command> --run integration --mock
+   ELSE:
+     # Run against real services
+     <test_framework_command> --run integration --real
+   ```
+
+   **For E2E Tests**:
+   ```bash
+   IF test_strategy.e2e == "mock":
+     # Run E2E with mocked backend
+     <test_framework_command> --run e2e --mock
+   ELSE:
+     # Run E2E against real services
+     # Ensure services are running
+     <test_framework_command> --run e2e --real \
+       --base-url=<real_e2e_config.frontend.base_url> \
+       --backend-url=<real_e2e_config.backend.base_url>
+   ```
+
+4. **Capture Test Results**:
    - Total test count
    - Passed tests
-   - Failed tests with error messages
-   - Test duration
-5. If all tests pass, proceed to Step 5
-6. If any tests fail, proceed to Step 4 for remediation
+   - Failed tests with error messages and stack traces
+   - Test duration for each level
+   - API call counts (for E2E in real mode)
+   - Network request logs (for E2E in real mode)
+
+5. **Determine Next Step**:
+   - **IF all tests pass**: Proceed to Step 5 (Generate Report)
+   - **IF any tests fail**: Proceed to Step 4 (Analyze and Fix)
 
 **Validation**:
-- [ ] Test command executed successfully
+- [ ] Services started successfully (if real/hybrid mode)
+- [ ] Health checks passed
+- [ ] Test commands executed successfully
 - [ ] Test output captured completely
 - [ ] Test results parsed correctly
 - [ ] Pass/fail status determined
+- [ ] API call counts recorded (real E2E)
+- [ ] Network logs captured (real E2E)
 
 **Auto-continue to next step or Step 4**
 
@@ -252,7 +476,7 @@ For each test failure iteration:
 
 **Actions**:
 1. Read `templates/test_template.md` for report structure
-2. **CRITICAL**: Read language setting from config.yaml → project.language.specs
+2. **CRITICAL**: Read language setting from config.yaml → specs.language
 3. Collect all test execution data:
    - Test execution date and time
    - Test runner and framework
@@ -285,14 +509,31 @@ For each test failure iteration:
 
 ### Step 6: Stage Completion
 
-**Goal**: Display completion summary, wait for user confirmation
+**Goal**: Display completion summary, cleanup services, wait for user confirmation
 
 **Actions**:
-1. Display Stage Completion Block
-2. Show test execution summary
-3. List modified source files (if any)
-4. Show test report location
-5. Wait for user confirmation
+
+1. **Service Cleanup (for real/hybrid modes)**:
+   - **IF execution_mode in ["real", "hybrid"] AND real_e2e_config.services.shutdown_after == true**:
+     - Stop backend service gracefully
+     - Stop frontend dev server (if started)
+     - Cleanup temporary files
+     - Display: "Services stopped successfully"
+
+2. **Display Stage Completion Block**
+
+3. **Show test execution summary**:
+   - Execution mode used
+   - Test results by level
+   - Modified source files (if any)
+
+4. **Show test report location**
+
+5. **Display Service Status** (if real/hybrid mode):
+   - Whether services are still running
+   - How to manually stop them if needed
+
+6. **Wait for user confirmation**
 
 **Stage Completion Block Format**:
 ```
@@ -301,11 +542,18 @@ For each test failure iteration:
 Task ID: <task-id>
 Status: SUCCESS
 
+Execution Mode: <execution_mode>
+
 Test Execution Summary:
 Total Tests: <total_count>
 Passed: <passed_count>
 Failed: <failed_count>
 Pass Rate: <pass_rate>%
+
+Breakdown by Level:
+- Unit: <unit_passed>/<unit_total> (<unit_pass_rate>%)
+- Integration: <int_passed>/<int_total> (<int_pass_rate>%)
+- E2E: <e2e_passed>/<e2e_total> (<e2e_pass_rate>%)
 
 Modified Source Files:
 - <modified-file-1>
@@ -315,10 +563,20 @@ Modified Source Files:
 Outputs:
 - task/<task_id>/test_report-<task_id>.md
 
+Service Status: <running/stopped>
 Boundary Compliance: <count>/<total> passed
 ```
 
-**Wait for user confirmation**
+**Service Status Display**:
+```
+Services:
+- Backend: <status> (PID: <pid> or "stopped")
+- Frontend: <status> (PID: <pid> or "stopped")
+
+To manually stop services:
+- Windows: Task Manager → End Process
+- Linux/Mac: kill <pid> or Ctrl+C in terminal
+```
 
 ---
 
@@ -332,10 +590,10 @@ Boundary Compliance: <count>/<total> passed
 
 ### 5.2 Files Modified
 
-| Type     | Config Path                          | Resolved Path                |
-| -------- | ------------------------------------ | ---------------------------- |
-| source   | `{project.paths.source_dir}/*.<ext>` | `src/*.<ext>`                |
-| boundary | `task/{task_id}/boundary.md`         | `task/{task_id}/boundary.md` |
+| Type     | Config Path                                 | Resolved Path                |
+| -------- | ------------------------------------------- | ---------------------------- |
+| source   | `{project.mode.single.source.path}/*.<ext>` | `src/*.<ext>`                |
+| boundary | `task/{task_id}/boundary.md`                | `task/{task_id}/boundary.md` |
 
 ### 5.3 Trace ID Summary
 
@@ -423,8 +681,8 @@ If specification validation fails:
 - If tests cannot pass due to specification conflicts, user intervention is required
 - File paths are resolved from config.yaml; no hardcoded paths
 - Test framework is auto-detected from project configuration
-- Source code language from `project.language.source` setting
-- **Language Enforcement**: Test report content language MUST match `project.language.specs` in config.yaml (any language code is supported)
+- Source code language from `project.mode.single.source.language` setting (or frontend/backend.source.language for separated mode)
+- **Language Enforcement**: Test report content language MUST match `specs.language` in config.yaml (any language code is supported)
 - Config file location: `.claude/skills/contract-coding/config.yaml`
 
 ---

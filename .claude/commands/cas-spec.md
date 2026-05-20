@@ -7,6 +7,12 @@ aliases: ["cas", "generate-cas"]
 est_execution_time: 60
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-cas-spec
+rules:
+  - base
+  - spec
 ---
 
 # Generate CAS Specification Command
@@ -194,8 +200,8 @@ Completed: 1/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Document language from `project.language.specs`
-- Document path from `project.paths.specs_dir`
+- Document language from `specs.language`
+- Document path from `specs.path`
 - Depends on upstream STS document
 - Trace ID format: `CAS-<TYPE>-<ID>` (CAS-AC-001, CAS-DC-001, etc.)
 - Types: AC (Architecture Constraints), DC (Design Constraints), TC (Technology Constraints), IC (Integration Constraints), INT (Interface Architecture)

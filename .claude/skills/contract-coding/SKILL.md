@@ -53,8 +53,8 @@ Config location: `{skill_root}/config.yaml`
 - `task.id.default_format`: Task ID format (default: "YYYYMMDD-{NN}")
 - `quality.thresholds`: Coverage and pass rate thresholds
 
-**Command Stages**: Read pipeline definition from `config.yaml → command_stages.{command}.stages`
-**Rule Files**: Read applicable rules from `config.yaml → command_stages.{command}.rules`
+**Command Stages**: Read pipeline definition from command file frontmatter `stages`
+**Rule Files**: Read applicable rules from command file frontmatter `rules`
 
 ---
 
@@ -117,14 +117,15 @@ Each stage is defined in `{skill_root}/stages/{stage-name}.md`
 **EVERY stage MUST**:
 
 1. **Read Config**: Load `config.yaml` from skill root
-2. **Read Stage File**: Load stage definition from `stages/{stage-name}.md`
-3. **Load Rules**: Load applicable rule files per `config.yaml → command_stages.{command}.rules`
-4. **Ensure Context**: Verify `task.md` exists, generate if missing
-5. **Read Boundary**: Load `task/{task_id}/boundary.md` for scope constraints
-6. **Execute Instructions**: Follow stage file instructions exactly
-7. **Generate Output**: Produce output per template in `templates/`
-8. **Update Boundary**: Update boundary.md Actual Scope with generated Trace IDs
-9. **Clear Context**: Remove unnecessary files to minimize token usage
+2. **Read Command File**: Load command definition from `commands/{command}.md`
+3. **Read Stages**: Load stage list from command frontmatter `stages`
+4. **Load Rules**: Load applicable rule files per command frontmatter `rules`
+5. **Ensure Context**: Verify `task.md` exists, generate if missing
+6. **Read Boundary**: Load `task/{task_id}/boundary.md` for scope constraints
+7. **Execute Instructions**: Follow stage file instructions exactly
+8. **Generate Output**: Produce output per template in `templates/`
+9. **Update Boundary**: Update boundary.md Actual Scope with generated Trace IDs
+10. **Clear Context**: Remove unnecessary files to minimize token usage
 
 **CRITICAL**: MUST follow stage file instructions exactly. Do NOT improvise steps.
 
@@ -217,7 +218,7 @@ Behavioral rules defined in `{skill_root}/rules/`:
 | `refactor.md`    | refactor-code                   | Refactoring rules                     |
 | `quality.md`     | generate-quality-report         | Quality analysis rules                |
 
-**Rule Resolution**: From `config.yaml → command_stages.{command}.rules`
+**Rule Resolution**: From command frontmatter `rules`
 - `analysis`: [base, spec, test_code, source_code, refactor]
 - `spec-pipeline`: [base, spec]
 - `code-pipeline`: [base, test_code, source_code]

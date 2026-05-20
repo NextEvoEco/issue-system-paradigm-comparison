@@ -7,6 +7,12 @@ aliases: ["sds", "generate-sds", "design-spec"]
 est_execution_time: 120
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-sds-spec
+rules:
+  - base
+  - spec
 ---
 
 # Generate SDS Specification Command
@@ -58,12 +64,11 @@ command_stages.sds-spec.rules:
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                  |
-| ------------ | ------ | ------- | ---------------------------- |
-| `--file`     | string | -       | Existing SDS file to analyze |
-| `--prompt`   | string | -       | Design goal description      |
-| `--language` | enum   | config  | SDS document language        |
-| `--output`   | string | auto    | Output directory             |
+| Parameter  | Type   | Default | Description                  |
+| ---------- | ------ | ------- | ---------------------------- |
+| `--file`   | string | -       | Existing SDS file to analyze |
+| `--prompt` | string | -       | Design goal description      |
+| `--output` | string | auto    | Output directory             |
 
 ---
 
@@ -193,8 +198,8 @@ Completed: <N>/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Document language from `project.language.specs`
-- Document path from `project.paths.specs_dir`
+- Document language from `specs.language`
+- Document path from `specs.path`
 - Requires upstream SRS document for traceability
 - Trace ID types: SDS-OVW (Overview), SDS-DES (Design Components), SDS-INT (Interfaces), SDS-XCUT (Cross-Cutting), SDS-ERR (Error Handling), SDS-OPS (Operations)
 - Supports new SDS generation and existing SDS adjustment

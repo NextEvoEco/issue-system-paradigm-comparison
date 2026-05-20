@@ -1,11 +1,19 @@
 ---
-id: STS-ISSUE-001
-document: Software Test Specification
-version: 1.0
+id: s03-sts
+document: Software Test Specification (STS)
+version: 1.3
 status: Draft
-author: Claude Code
-created: 2026-05-15
-updated: 2026-05-15
+author: Spark Tsai
+created: 2026-05-17
+updated: 2026-05-17
+sds_version: 1.0
+sds_id: s02-sds
+css_version: 1.0
+css_id: s06-css
+cas_version: 1.0
+cas_id: s04-cas
+cis_version: 1.0
+cis_id: s05-cis
 ---
 
 # Software Test Specification (STS)
@@ -19,9 +27,12 @@ updated: 2026-05-15
 
 ## Change History
 
-| Version | Date       | Author      | Description                             |
-| ------- | ---------- | ----------- | --------------------------------------- |
-| 1.0     | 2026-05-15 | Claude Code | Initial STS for Issue Management System |
+| Version | Date       | Author     | Description                                           |
+| ------- | ---------- | ---------- | ----------------------------------------------------- |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial STS for Issue System                          |
+| 1.1     | 2026-05-17 | Spark Tsai | Added 26 new unit tests based on CSS (s06-css)        |
+| 1.2     | 2026-05-17 | Spark Tsai | Added 10 new integration tests based on CAS (s04-cas) |
+| 1.3     | 2026-05-17 | Spark Tsai | Added 6 new E2E tests based on CIS (s05-cis)          |
 
 ---
 
@@ -29,74 +40,58 @@ updated: 2026-05-15
 
 ### 1.1 Purpose
 
-This Software Test Specification (STS) document defines the comprehensive test strategy for the Issue Management System. It specifies test scenarios across three layers—Unit, Integration, and End-to-End (E2E)—to ensure the system meets all functional and non-functional requirements defined in the SRS and design specifications in the SDS.
-
-The test strategy follows a multi-layer approach where each layer has distinct objectives:
-- **Unit Tests**: Verify individual functions, methods, and classes in isolation
-- **Integration Tests**: Verify interactions between components and data flow
-- **E2E Tests**: Verify complete user workflows through the UI
+This Software Test Specification (STS) document defines the test strategy and test cases for the Issue Management System. It specifies three layers of testing—Unit, Integration, and End-to-End—to ensure comprehensive coverage of all functional and non-functional requirements defined in the SRS (s01-srs) and designed in the SDS (s02-sds).
 
 ### 1.2 Scope
 
-This STS covers testing for:
+The STS covers:
+- **Unit Tests**: Verification of individual functions, methods, and classes in isolation with mocked dependencies
+- **Integration Tests**: Verification of component interactions and data flow with real dependencies within application boundaries
+- **E2E Tests**: Verification of complete user workflows through the UI with real browser, server, and database
 
-**Frontend Components** (React.js + TypeScript):
-- Authentication Module (login, registration, session management)
-- Issue Management Module (CRUD operations, forms, validation)
-- Comment Management Module (add and display comments)
-- Issue Discovery Module (filtering and search)
-
-**Backend Components** (FastAPI + SQLAlchemy):
-- Authentication Service (user registration, login, session validation)
-- Issue Service (CRUD operations, business rules, queries)
-- Comment Service (add, retrieve, cascade deletion)
-- Session Middleware (token validation, request authentication)
-
-**Data Layer**:
-- Database Models (User, Issue, Comment, Session)
-- Repository Pattern Implementation (CRUD operations, transactions)
-
-**Cross-Cutting Concerns**:
-- Security (password hashing, session management, input validation)
-- Performance (API response times, concurrent user support)
-- Error Handling (API errors, frontend error handling)
+**Test Coverage Areas**:
+- Issue management (CRUD operations, filtering, searching)
+- User authentication (registration, login, session management, logout)
+- Comment system (add and display comments)
+- Cross-cutting concerns (security, validation, error handling)
 
 ### 1.3 Definitions, Acronyms, Abbreviations
 
-| Term             | Description                                                    |
-| ---------------- | -------------------------------------------------------------- |
-| STS              | Software Test Specification                                    |
-| SRS              | Software Requirements Specification                            |
-| SDS              | Software Design Specification                                  |
-| Unit Test        | Test verifying individual functions/methods in isolation       |
-| Integration Test | Test verifying component interactions with real dependencies   |
-| E2E Test         | Test verifying complete user workflows through UI              |
-| Trace ID         | Unique identifier for tracing requirements to design and tests |
-| CRUD             | Create, Read, Update, Delete operations                        |
+| Term             | Description                                               |
+| ---------------- | --------------------------------------------------------- |
+| STS              | Software Test Specification                               |
+| SRS              | Software Requirements Specification                       |
+| SDS              | Software Design Specification                             |
+| FR               | Functional Requirement                                    |
+| NFR              | Non-Functional Requirement                                |
+| Unit Test        | Tests isolated function behavior with mocked dependencies |
+| Integration Test | Tests component interactions with real dependencies       |
+| E2E Test         | Tests complete user workflows through UI                  |
+| BDD              | Behavior-Driven Development                               |
+| TDD              | Test-Driven Development                                   |
 
 ### 1.4 References
 
-- SRS Document: `specs/srs.md`
-- SDS Document: `specs/sds.md`
-- Project Init: `docs/01-init.md`
-- Contract Coding Skill Documentation
+| Document               | Location                           |
+| ---------------------- | ---------------------------------- |
+| SRS v1.0               | specs/srs.md                       |
+| SDS v1.0               | specs/sds.md                       |
+| CSS v1.0               | specs/css.md                       |
+| CAS v1.0               | specs/cas.md                       |
+| CIS v1.0               | specs/cis.md                       |
+| Project Initialization | docs/01-init.md                    |
+| Configuration          | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
 
-This document is organized into three main test suites:
-
-1. **Unit Test Suite** (Section 3.1): Tests for individual functions and methods
-2. **Integration Test Suite** (Section 3.2): Tests for component interactions
-3. **E2E Test Suite** (Section 3.3): Tests for complete user workflows
-
-Each test case includes:
-- Unique Trace ID (STS-TC-UNIT-*, STS-TC-INT-*, STS-TC-E2E-*)
-- Title and description
-- Test layer designation
-- Prerequisites (Given)
-- Test steps (When)
-- Expected results (Then)
-- Traceability to SRS and SDS
+This document is organized into seven main sections:
+1. Introduction - Purpose, scope, and terminology
+2. Overall Test Description - Test perspective, scope, roles, environment
+3. Test Specifications - Unit Test Suite with detailed test cases
+4. Test Specifications - Integration Test Suite with detailed test cases
+5. Test Specifications - E2E Test Suite with detailed test cases
+6. Traceability Matrix - Mapping of all test cases to SRS, SDS, CSS, CAS, and CIS
+7. Appendices - Traceability policy, authoring constraints, methodology notes
 
 ---
 
@@ -111,131 +106,111 @@ Testing follows a multi-layer approach with distinct strategies for each test ty
 - Mock external dependencies (database, file system, network)
 - Focus on code logic and edge cases
 - Fast execution (milliseconds)
+- Test framework: Vitest (frontend), Pytest (backend)
 
 **Integration Test Perspective**:
 - Verify interactions between components and data flow
 - Use real dependencies within application boundary
 - Test database operations, session management, API contracts
 - Medium execution time (seconds)
+- Test framework: Vitest (frontend), Pytest with test database (backend)
 
 **E2E Test Perspective**:
 - Verify complete user workflows from UI to database
-- Test through browser automation (Playwright, Selenium, etc.)
+- Test through browser automation (Playwright)
 - Include session management, page navigation, form submission
 - Slower execution (seconds to tens of seconds)
+- Test framework: Playwright
 
 ### 2.2 Test Scope and Coverage
 
 **Unit Test Coverage**:
-- Input validation functions (e.g., `Issue.validateStatus()`)
-- Business logic functions (e.g., `Comment.formatTimestamp()`)
-- Utility functions (e.g., password hashing, token generation)
-- Data transformation functions (e.g., query builders, formatters)
-- Frontend state management functions
-- Form validation functions
+- Input validation functions (e.g., password hashing, token generation)
+- Business logic functions (e.g., Issue.validateStatus(), Comment.formatTimestamp())
+- Utility functions (e.g., query builders, formatters)
+- Data transformation functions (e.g., API response mappers)
+- Component rendering logic (React components with mocked props)
 
 **Integration Test Coverage**:
-- Controller → Model → Database interactions
-- Session management flows
-- Authentication middleware
+- API endpoint to database interactions
+- Session management flows (login → session creation → validation)
+- Authentication middleware and authorization checks
 - Error handling and validation chains
-- API endpoint contracts
-- Frontend-backend API integration
-- Database transaction management
+- Service layer to data access layer interactions
+- Frontend API client to backend integration
 
 **E2E Test Coverage**:
-- Complete user workflows (login → create issue → logout)
+- Complete user workflows (login → create issue → add comment → logout)
 - UI interactions and navigation
 - Form submissions and error displays
 - Session persistence across pages
 - Multi-step operations
-- Filter and search workflows
+- Authorization enforcement at UI level
 
 ### 2.3 Test Roles and Responsibilities
 
-> Roles MUST be explicitly declared.
-> No implicit or assumed actors are allowed.
-
-**Test Engineer**:
-- Responsible for writing and maintaining test specifications
-- Ensures traceability from requirements to test cases
-- Validates test coverage against SRS and SDS
-
-**Developer**:
-- Implements unit tests for code modules
-- Ensures all functions have corresponding unit tests
-- Maintains test quality and passing status
-
-**QA Engineer**:
-- Executes integration and E2E tests
-- Reports test failures and bugs
-- Validates fixes against acceptance criteria
-
-**System Administrator**:
-- Maintains test environments (unit, integration, E2E)
-- Ensures test data availability
-- Monitors test infrastructure health
+| Role            | Responsibilities                                                          |
+| --------------- | ------------------------------------------------------------------------- |
+| Test Architect  | Define test strategy, select test frameworks, establish testing standards |
+| Frontend Tester | Implement and maintain frontend unit and integration tests                |
+| Backend Tester  | Implement and maintain backend unit and integration tests                 |
+| E2E Tester      | Implement and maintain end-to-end test scenarios                          |
+| QA Engineer     | Execute test suites, report defects, verify fixes                         |
 
 ### 2.4 Test Environment Assumptions
 
 **Unit Test Environment**:
-- Node.js runtime (for frontend unit tests)
-- Python runtime (for backend unit tests)
+- Node.js 18+ runtime (frontend)
+- Python 3.8+ runtime (backend)
 - No database required (in-memory mocks)
 - No server required
-- Test runner framework (Jest, Mocha, pytest, etc.)
+- Test runner frameworks: Vitest (frontend), Pytest (backend)
 
 **Integration Test Environment**:
-- Node.js and Python runtimes
-- Test database (SQLite in-memory or file)
-- FastAPI server running
+- Node.js 18+ runtime (frontend)
+- Python 3.8+ runtime (backend)
+- Test database (SQLite in-memory or test file)
+- FastAPI server running on test port
 - No browser required
-- API testing framework (requests, pytest, etc.)
 
 **E2E Test Environment**:
-- Running FastAPI server
-- Frontend development server or built application
-- Headless browser (Playwright, Selenium, etc.)
-- Test database
+- Frontend dev server running (Vite)
+- Backend API server running (FastAPI)
+- Test database (SQLite)
+- Headless browser (Playwright)
 - Network access for HTTP requests
 
 ### 2.5 Test Constraints
 
-- Unit tests must not access external services (database, API, file system)
-- Integration tests must use test database, not production database
-- E2E tests must use isolated test data to avoid interference
-- Tests must be independent and can run in any order
-- Tests must clean up after themselves (rollback transactions, delete test data)
-- Test execution time must be monitored and optimized
-- Browser automation must handle timing and asynchronous operations
+- E2E tests require full application stack to be running
+- Integration tests require database setup and teardown
+- Unit tests must not have external dependencies
+- Test data must be isolated between test cases
+- Tests must be deterministic and repeatable
 
 ### 2.6 Assumptions and Dependencies
 
 **Assumptions**:
-- Test environments are properly configured and maintained
-- Test data is available and refreshable
-- Database schema is stable and versioned
-- API contracts are stable and versioned
-- Browser automation tools are compatible with target browsers
+- Modern web browser available for E2E tests
+- Node.js and Python runtimes installed
+- Test data can be created and destroyed safely
+- Network latency is minimal in test environment
 
 **Dependencies**:
-- SRS document for requirement traceability
-- SDS document for design component traceability
-- Test frameworks (Jest, pytest, Playwright, etc.)
-- Test database (SQLite for development, configurable for production)
-- CI/CD infrastructure for automated test execution
+- Vitest framework for frontend unit/integration tests
+- Pytest framework for backend unit/integration tests
+- Playwright framework for E2E tests
+- SQLite for test database
+- Mock libraries for unit tests (vitest/mock, unittest.mock)
 
 ---
 
-## 3. Test Specifications
-
-> Each test specification MUST be uniquely identifiable,
-> traceable, and objectively verifiable.
-
-### 3.1 Unit Test Suite
+## 3. Test Specifications - Unit Test Suite
 
 > Unit tests verify individual functions and methods in isolation.
 > Dependencies are mocked. Tests execute quickly (milliseconds).
+
+### 3.1 Authentication Unit Tests
 
 #### STS-TC-UNIT-001
 
@@ -243,2785 +218,3826 @@ Testing follows a multi-layer approach with distinct strategies for each test ty
 Password Hashing Function
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated password hashing function with mocked bcrypt
 
 **DESCRIPTION**
-Verify that the password hashing function correctly hashes passwords with secure algorithms and unique salts.
+Verify that the password hashing function correctly hashes passwords using bcrypt with salt generation and returns a hash that can be verified.
 
 **GIVEN / PREREQUISITES**
-- Password hashing function is available (FN-BE-AUTH-001)
-- Mock password: "TestPassword123!"
-- No external dependencies (database, file system)
+- Password hashing function is imported
+- Mock bcrypt library is configured
+- Test password string is available
 
 **WHEN / TEST_STEPS**
-1. Call password hashing function with test password
-2. Call password hashing function again with same password
-3. Verify both hashes are different (unique salt)
-4. Call password verify function with hash and original password
-5. Call password verify function with hash and wrong password
+1. Call hash_password() with a plain text password
+2. Call verify_password() with the original password and returned hash
+3. Call verify_password() with wrong password and returned hash
 
 **THEN / EXPECTED_RESULT**
-- Hashed password is different from original password
-- Two hashes of same password are different (unique salt)
-- Hash length matches expected length (e.g., 60 characters for bcrypt)
-- Password verify returns true for correct password
-- Password verify returns false for incorrect password
-- Function executes in less than 1000ms
+- hash_password() returns a non-empty string
+- The hash is different from the original password
+- verify_password() returns true for correct password
+- verify_password() returns false for incorrect password
 
 **TRACE**
-- CSS: FN-BE-AUTH-001
-- SRS: NFR-SEC-001
-- SDS: SDS-XCUT-001
+- SRS: FR-AUTH-001, NFR-SEC-001
+- SDS: SDS-XCUT-SEC-001, SDS-DES-BE-005
 
 ---
 
 #### STS-TC-UNIT-002
 
 **TITLE**
-Session Token Generation Function
+Session Token Generation
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated session token generation function
 
 **DESCRIPTION**
-Verify that session token generation produces cryptographically secure, unique tokens.
+Verify that the session token generation function creates cryptographically secure, unique tokens.
 
 **GIVEN / PREREQUISITES**
-- Token generation function is available (FN-BE-AUTH-002)
-- No external dependencies
+- Token generation function is imported
+- Mock secrets library is configured
 
 **WHEN / TEST_STEPS**
-1. Call token generation function 100 times
-2. Verify all generated tokens are unique
-3. Verify token length matches expected format
-4. Verify token contains only valid characters
+1. Call generate_session_token() once
+2. Call generate_session_token() multiple times (e.g., 100)
 
 **THEN / EXPECTED_RESULT**
-- All 100 tokens are unique (no duplicates)
-- Each token matches expected length (e.g., 255 characters)
-- Each token contains only URL-safe characters
-- Function executes in less than 100ms for 100 tokens
+- Returned token is a non-empty string
+- Token length is at least 32 characters
+- Multiple calls generate different tokens (no duplicates in 100 calls)
+- Token contains only URL-safe characters
 
 **TRACE**
-- CSS: FN-BE-AUTH-002
-- SRS: NFR-SEC-002
-- SDS: SDS-XCUT-001
+- SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-XCUT-SEC-001, SDS-DES-BE-005
 
 ---
 
 #### STS-TC-UNIT-003
 
 **TITLE**
-Issue Status Validation Function
+Username Validation Function
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated username validation logic
 
 **DESCRIPTION**
-Verify that issue status validation correctly accepts valid statuses and rejects invalid ones.
+Verify that username validation correctly enforces business rules for username format and length.
 
 **GIVEN / PREREQUISITES**
-- Status validation function is available (FN-BE-ISSUE-001)
-- Valid statuses: "Open", "In Progress", "Done"
+- Username validation function is imported
+- Test username strings with various characteristics
 
 **WHEN / TEST_STEPS**
-1. Call validation function with "Open"
-2. Call validation function with "In Progress"
-3. Call validation function with "Done"
-4. Call validation function with "InvalidStatus"
-5. Call validation function with empty string
-6. Call validation function with null
+1. Validate a valid username (3-50 alphanumeric characters)
+2. Validate a username shorter than 3 characters
+3. Validate a username longer than 50 characters
+4. Validate a username with special characters
+5. Validate an empty username
 
 **THEN / EXPECTED_RESULT**
-- Validation returns true for "Open"
-- Validation returns true for "In Progress"
-- Validation returns true for "Done"
-- Validation returns false for "InvalidStatus"
-- Validation returns false for empty string
-- Validation returns false for null
+- Valid username returns no errors
+- Username < 3 characters returns length error
+- Username > 50 characters returns length error
+- Username with special characters returns format error
+- Empty username returns required field error
 
 **TRACE**
-- CSS: FN-BE-ISSUE-001
-- SRS: BR-001, FR-ISSUE-001
-- SDS: SDS-DES-BE-002
+- SRS: FR-AUTH-001, BR-AUTH-001
+- SDS: SDS-XCUT-VAL-001, SDS-DES-BE-005
 
 ---
 
 #### STS-TC-UNIT-004
 
 **TITLE**
-Issue Priority Validation Function
+Password Validation Function
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated password validation logic
 
 **DESCRIPTION**
-Verify that issue priority validation correctly accepts valid priorities and rejects invalid ones.
+Verify that password validation correctly enforces minimum length requirements.
 
 **GIVEN / PREREQUISITES**
-- Priority validation function is available (FN-BE-ISSUE-001)
-- Valid priorities: "Low", "Medium", "High", "Critical"
+- Password validation function is imported
+- Test password strings with various lengths
 
 **WHEN / TEST_STEPS**
-1. Call validation function with "Low"
-2. Call validation function with "Medium"
-3. Call validation function with "High"
-4. Call validation function with "Critical"
-5. Call validation function with "InvalidPriority"
-6. Call validation function with empty string
+1. Validate a valid password (8+ characters)
+2. Validate a password with 7 characters
+3. Validate a password with exactly 8 characters
+4. Validate an empty password
 
 **THEN / EXPECTED_RESULT**
-- Validation returns true for "Low"
-- Validation returns true for "Medium"
-- Validation returns true for "High"
-- Validation returns true for "Critical"
-- Validation returns false for "InvalidPriority"
-- Validation returns false for empty string
+- Password >= 8 characters returns no errors
+- Password < 8 characters returns minimum length error
+- Password with exactly 8 characters returns no errors
+- Empty password returns required field error
 
 **TRACE**
-- CSS: FN-BE-ISSUE-001
-- SRS: BR-002, FR-ISSUE-001
-- SDS: SDS-DES-BE-002
+- SRS: FR-AUTH-001, BR-AUTH-002
+- SDS: SDS-XCUT-VAL-001, SDS-DES-BE-005
 
 ---
+
+### 3.2 Issue Management Unit Tests
 
 #### STS-TC-UNIT-005
 
 **TITLE**
-Issue Title Validation Function
+Issue Status Validation
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated issue status validation logic
 
 **DESCRIPTION**
-Verify that issue title validation enforces business rules (required, max length).
+Verify that issue status validation correctly accepts only valid status values (Open, In Progress, Done).
 
 **GIVEN / PREREQUISITES**
-- Title validation function is available (FN-BE-ISSUE-001)
-- Max title length: 200 characters
+- Issue status validation function is imported
+- Test status strings with various values
 
 **WHEN / TEST_STEPS**
-1. Call validation function with valid title (50 characters)
-2. Call validation function with title at max length (200 characters)
-3. Call validation function with title exceeding max length (201 characters)
-4. Call validation function with empty string
-5. Call validation function with whitespace-only string
+1. Validate "Open" status
+2. Validate "In Progress" status
+3. Validate "Done" status
+4. Validate "Invalid" status
+5. Validate empty string
+6. Validate null value with default
 
 **THEN / EXPECTED_RESULT**
-- Validation returns true for 50-character title
-- Validation returns true for 200-character title
-- Validation returns false for 201-character title
-- Validation returns false for empty string
-- Validation returns false for whitespace-only string
+- "Open", "In Progress", "Done" are accepted as valid
+- "Invalid" status is rejected with error
+- Empty string is rejected or defaulted
+- Null value returns default "Open"
 
 **TRACE**
-- CSS: FN-BE-ISSUE-001
-- SRS: BR-003, FR-ISSUE-001
-- SDS: SDS-DES-BE-002
+- SRS: FR-ISSUE-001, BR-ISSUE-001
+- SDS: SDS-XCUT-VAL-001, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-UNIT-006
 
 **TITLE**
-Comment Text Validation Function
+Issue Priority Validation
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated issue priority validation logic
 
 **DESCRIPTION**
-Verify that comment text validation enforces required field rule.
+Verify that issue priority validation correctly accepts only valid priority values (Low, Medium, High).
 
 **GIVEN / PREREQUISITES**
-- Comment text validation function is available (FN-BE-COMMENT-001)
+- Issue priority validation function is imported
+- Test priority strings with various values
 
 **WHEN / TEST_STEPS**
-1. Call validation function with valid comment text
-2. Call validation function with empty string
-3. Call validation function with whitespace-only string
-4. Call validation function with null
+1. Validate "Low" priority
+2. Validate "Medium" priority
+3. Validate "High" priority
+4. Validate "Invalid" priority
+5. Validate null value with default
 
 **THEN / EXPECTED_RESULT**
-- Validation returns true for valid comment text
-- Validation returns false for empty string
-- Validation returns false for whitespace-only string
-- Validation returns false for null
+- "Low", "Medium", "High" are accepted as valid
+- "Invalid" priority is rejected with error
+- Null value returns default "Medium"
 
 **TRACE**
-- CSS: FN-BE-COMMENT-001
-- SRS: FR-COMMENT-001
-- SDS: SDS-DES-BE-003
+- SRS: FR-ISSUE-001, BR-ISSUE-003
+- SDS: SDS-XCUT-VAL-001, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-UNIT-007
 
 **TITLE**
-Username Validation Function
+Issue Title Validation
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated issue title validation logic
 
 **DESCRIPTION**
-Verify that username validation enforces uniqueness and format rules.
+Verify that issue title validation enforces required field and maximum length constraints.
 
 **GIVEN / PREREQUISITES**
-- Username validation function is available (FN-BE-ISSUE-001)
-- Mock user repository with existing user "testuser"
+- Issue title validation function is imported
+- Test title strings with various lengths
 
 **WHEN / TEST_STEPS**
-1. Call validation function with unique username
-2. Call validation function with existing username "testuser"
-3. Call validation function with empty string
-4. Call validation function with username containing invalid characters
+1. Validate a title with 1 character
+2. Validate a title with 200 characters
+3. Validate a title with 201 characters
+4. Validate a title with only whitespace
+5. Validate an empty title
 
 **THEN / EXPECTED_RESULT**
-- Validation returns true for unique username
-- Validation returns false for existing username
-- Validation returns false for empty string
-- Validation returns false for invalid characters
+- Title with 1-200 characters is accepted
+- Title with 201+ characters is rejected with max length error
+- Whitespace-only title is rejected or trimmed
+- Empty title is rejected with required field error
 
 **TRACE**
-- CSS: FN-BE-ISSUE-001
-- SRS: FR-AUTH-001
-- SDS: SDS-DES-BE-001
+- SRS: FR-ISSUE-001, DATA-ISSUE-001
+- SDS: SDS-XCUT-VAL-001, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-UNIT-008
 
 **TITLE**
-Query Builder Function for Issue Filtering
+Issue Query Builder - Status Filter
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated query builder for status filtering
 
 **DESCRIPTION**
-Verify that query builder correctly constructs database queries with filter parameters.
+Verify that the issue query builder correctly applies status filter when status parameter is provided.
 
 **GIVEN / PREREQUISITES**
-- Query builder function is available (FN-FE-DISCOVERY-001)
-- Mock database query interface
+- Issue query builder function is imported
+- Mock query object is configured
+- Status filter value is provided
 
 **WHEN / TEST_STEPS**
-1. Call query builder with no filters
-2. Call query builder with status filter "Open"
-3. Call query builder with search term "bug"
-4. Call query builder with both status and search filters
+1. Call build_issue_query() with status="Open"
+2. Call build_issue_query() with status="In Progress"
+3. Call build_issue_query() without status parameter
 
 **THEN / EXPECTED_RESULT**
-- Query has no WHERE clause for no filters
-- Query has WHERE clause with status filter
-- Query has WHERE clause with search term
-- Query has WHERE clause with both conditions (AND logic)
-- All queries are parameterized (no SQL injection)
+- Query includes WHERE clause for status when parameter provided
+- Status filter is correctly applied with equality operator
+- Query does not include status filter when parameter not provided
 
 **TRACE**
-- CSS: FN-FE-DISCOVERY-001
-- SRS: FR-LIST-001, FR-LIST-002
-- SDS: SDS-DES-BE-002
+- SRS: FR-ISSUE-006
+- SDS: SDS-DES-BE-003, SDS-DES-DB-002
 
 ---
 
 #### STS-TC-UNIT-009
 
 **TITLE**
-Timestamp Formatting Function
+Issue Query Builder - Search Filter
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated query builder for title search
 
 **DESCRIPTION**
-Verify that timestamp formatting correctly converts datetime to display format.
+Verify that the issue query builder correctly applies search filter when search parameter is provided.
 
 **GIVEN / PREREQUISITES**
-- Timestamp formatting function is available (CL-FE-COMMENT-001)
-- Mock datetime: "2026-05-15T10:30:00Z"
+- Issue query builder function is imported
+- Mock query object is configured
+- Search term value is provided
 
 **WHEN / TEST_STEPS**
-1. Call formatting function with ISO datetime string
-2. Call formatting function with datetime object
-3. Call formatting function with null
+1. Call build_issue_query() with search="bug"
+2. Call build_issue_query() with search="Bug" (different case)
+3. Call build_issue_query() without search parameter
 
 **THEN / EXPECTED_RESULT**
-- Returns formatted string (e.g., "May 15, 2026 10:30 AM")
-- Handles both string and object inputs
-- Returns empty string or placeholder for null input
+- Query includes WHERE clause with LIKE operator when search provided
+- Search is case-insensitive
+- Search uses partial matching (%term%)
+- Query does not include search filter when parameter not provided
 
 **TRACE**
-- CSS: CL-FE-COMMENT-001
-- SRS: FR-COMMENT-002
-- SDS: SDS-DES-BE-003
+- SRS: FR-ISSUE-007
+- SDS: SDS-DES-BE-003, SDS-DES-DB-002
 
 ---
+
+### 3.3 Comment Unit Tests
 
 #### STS-TC-UNIT-010
 
 **TITLE**
-Session Expiration Check Function
+Comment Content Validation
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated comment content validation logic
 
 **DESCRIPTION**
-Verify that session expiration check correctly identifies expired and valid sessions.
+Verify that comment content validation enforces required field constraint.
 
 **GIVEN / PREREQUISITES**
-- Session expiration check function is available (FN-BE-AUTH-002)
-- Mock current time: "2026-05-15T10:00:00Z"
-- Mock sessions: expired (expires at "2026-05-15T09:00:00Z"), valid (expires at "2026-05-15T11:00:00Z")
+- Comment content validation function is imported
+- Test content strings with various values
 
 **WHEN / TEST_STEPS**
-1. Call check function with expired session
-2. Call check function with valid session
-3. Call check function with null session
+1. Validate a non-empty comment content
+2. Validate an empty string content
+3. Validate a whitespace-only content
+4. Validate null content
 
 **THEN / EXPECTED_RESULT**
-- Returns true (is expired) for expired session
-- Returns false (not expired) for valid session
-- Returns true for null session (treat as expired)
+- Non-empty content is accepted
+- Empty string is rejected with required field error
+- Whitespace-only content is rejected or trimmed
+- Null content is rejected with required field error
 
 **TRACE**
-- CSS: FN-BE-AUTH-002
-- SRS: FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-DES-BE-004
+- SRS: FR-COMMENT-001, DATA-COMMENT-001
+- SDS: SDS-XCUT-VAL-001, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-UNIT-011
 
 **TITLE**
-Frontend Form Validation Hook
+Timestamp Formatting Function
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated timestamp formatting function
 
 **DESCRIPTION**
-Verify that frontend form validation hook correctly validates form fields and displays errors.
+Verify that comment timestamp is correctly formatted for display.
 
 **GIVEN / PREREQUISITES**
-- Form validation hook is available (CL-FE-ISSUE-003)
-- Mock form state
-- Mock validation rules
+- Timestamp formatting function is imported
+- Test datetime values are available
 
 **WHEN / TEST_STEPS**
-1. Call validation hook with valid form data
-2. Call validation hook with invalid form data (empty title)
-3. Call validation hook with partial form data
-4. Verify error messages are returned
+1. Call format_timestamp() with a valid datetime
+2. Call format_timestamp() with null value
+3. Call format_timestamp() with different timezone
 
 **THEN / EXPECTED_RESULT**
-- Validation passes for valid form data
-- Validation fails for invalid form data
-- Appropriate error messages are returned for each field
-- Error state is updated correctly
+- Returns formatted string in human-readable format
+- Null value returns "N/A" or similar placeholder
+- Format is consistent across calls
 
 **TRACE**
-- CSS: CL-FE-ISSUE-003
-- SRS: FR-ISSUE-001, FR-AUTH-001
-- SDS: SDS-DES-FE-001, SDS-DES-FE-002
+- SRS: FR-COMMENT-002, UI-ISSUE-002
+- SDS: SDS-DES-BE-003
 
 ---
+
+### 3.4 Frontend Unit Tests
 
 #### STS-TC-UNIT-012
 
 **TITLE**
-Frontend Authentication State Management
+Auth State Reducer - Login Success
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated auth state reducer for login action
 
 **DESCRIPTION**
-Verify that authentication state management correctly tracks login state and session token.
+Verify that the auth state reducer correctly updates state on successful login action.
 
 **GIVEN / PREREQUISITES**
-- Auth state management is available (CL-FE-AUTH-001)
-- Mock session token
+- Auth reducer function is imported
+- Initial auth state is defined
 
 **WHEN / TEST_STEPS**
-1. Call login action with credentials
-2. Verify auth state is updated
-3. Call logout action
-4. Verify auth state is cleared
-5. Call session check action
+1. Dispatch LOGIN_SUCCESS action with user data
+2. Check resulting state
 
 **THEN / EXPECTED_RESULT**
-- Auth state updates to authenticated on login
-- Session token is stored
-- Auth state updates to unauthenticated on logout
-- Session token is cleared
-- Session check returns correct auth status
+- isAuthenticated is set to true
+- user is set to provided user data
+- sessionLoading is set to false
+- error is null
 
 **TRACE**
-- CSS: CL-FE-AUTH-001
-- SRS: FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
-- SDS: SDS-DES-FE-001
+- SRS: FR-AUTH-002, FR-AUTH-003
+- SDS: SDS-DES-FE-003
 
 ---
 
 #### STS-TC-UNIT-013
 
 **TITLE**
-Frontend Token Storage Function
+Auth State Reducer - Logout
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated auth state reducer for logout action
 
 **DESCRIPTION**
-Verify that token storage function correctly stores, retrieves, and clears session tokens.
+Verify that the auth state reducer correctly resets state on logout action.
 
 **GIVEN / PREREQUISITES**
-- Token storage function is available (FN-FE-AUTH-001)
-- Mock browser localStorage
+- Auth reducer function is imported
+- Authenticated state is set (user logged in)
 
 **WHEN / TEST_STEPS**
-1. Call token storage with valid session token
-2. Call token retrieval to verify storage
-3. Call token clear function
-4. Verify token is removed
-5. Call token retrieval after clear
+1. Dispatch LOGOUT action
+2. Check resulting state
 
 **THEN / EXPECTED_RESULT**
-- Token is stored correctly in localStorage
-- Token retrieval returns stored token
-- Token clear removes token from storage
-- Token retrieval returns null after clear
-- Token availability is correctly validated
+- isAuthenticated is set to false
+- user is set to null
+- sessionLoading is set to false
 
 **TRACE**
-- CSS: FN-FE-AUTH-001
-- SRS: FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-DES-FE-001
+- SRS: FR-AUTH-004
+- SDS: SDS-DES-FE-003
 
 ---
 
 #### STS-TC-UNIT-014
 
 **TITLE**
-Frontend Authentication Validation Function
+Issue State Reducer - Filter Update
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated issue state reducer for filter updates
 
 **DESCRIPTION**
-Verify that authentication validation function correctly validates authentication status.
+Verify that the issue state reducer correctly updates filter state when filters change.
 
 **GIVEN / PREREQUISITES**
-- Authentication validation function is available (FN-FE-AUTH-002)
-- Mock authentication states
+- Issue reducer function is imported
+- Initial issue state with filters is defined
 
 **WHEN / TEST_STEPS**
-1. Call validation with authenticated state
-2. Call validation with unauthenticated state
-3. Call validation with expired token
-4. Call validation with invalid token format
+1. Dispatch SET_FILTER action with status="Open"
+2. Dispatch SET_FILTER action with search="bug"
+3. Check resulting state
 
 **THEN / EXPECTED_RESULT**
-- Validation returns true for authenticated state
-- Validation returns false for unauthenticated state
-- Validation returns false for expired token
-- Validation returns false for invalid token format
-- Validation redirects unauthenticated users
+- status filter is updated to "Open"
+- search filter is updated to "bug"
+- Other state remains unchanged
 
 **TRACE**
-- CSS: FN-FE-AUTH-002
-- SRS: FR-AUTH-004, NFR-SEC-002
-- SDS: SDS-DES-FE-001
+- SRS: FR-ISSUE-006, FR-ISSUE-007
+- SDS: SDS-DES-FE-003
 
 ---
 
 #### STS-TC-UNIT-015
 
 **TITLE**
-Frontend Issue Fetch Function
+API Client - Request Interceptor
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated API client request interceptor
 
 **DESCRIPTION**
-Verify that issue fetch function correctly retrieves issue data from API.
+Verify that the API client correctly adds credentials to outgoing requests.
 
 **GIVEN / PREREQUISITES**
-- Issue fetch function is available (FN-FE-ISSUE-001)
-- Mock API response with issue data
-- Mock authentication token
+- API client is imported
+- Mock axios instance is configured
 
 **WHEN / TEST_STEPS**
-1. Call issue fetch function without filters
-2. Call issue fetch function with status filter
-3. Call issue fetch function with search term
-4. Call issue fetch function with both filters
-5. Simulate API error response
+1. Make a GET request through API client
+2. Intercept the request configuration
 
 **THEN / EXPECTED_RESULT**
-- Function returns issue list for no filters
-- Function returns filtered issues for status filter
-- Function returns searched issues for search term
-- Function returns combined results for multiple filters
-- Function handles API errors gracefully
-- Function includes authentication token in requests
+- withCredentials is set to true
+- baseURL is correctly applied
+- Request headers are properly set
 
 **TRACE**
-- CSS: FN-FE-ISSUE-001
-- SRS: FR-ISSUE-001, FR-ISSUE-002, FR-LIST-001
-- SDS: SDS-DES-FE-002, SDS-INT-001
+- SRS: NFR-SEC-002, FR-AUTH-003
+- SDS: SDS-INT-FE-001, SDS-XCUT-CORS-001
 
 ---
 
 #### STS-TC-UNIT-016
 
 **TITLE**
-Frontend Issue Mutation Function
+API Client - Response Error Handler
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated API client error interceptor
 
 **DESCRIPTION**
-Verify that issue mutation function correctly creates, updates, and deletes issues.
+Verify that the API client correctly handles 401 responses and triggers logout.
 
 **GIVEN / PREREQUISITES**
-- Issue mutation function is available (FN-FE-ISSUE-002)
-- Mock API responses
-- Mock authentication token
+- API client is imported
+- Mock axios response with 401 status
 
 **WHEN / TEST_STEPS**
-1. Call mutation function with CREATE operation
-2. Call mutation function with UPDATE operation
-3. Call mutation function with DELETE operation
-4. Simulate API validation error
-5. Simulate API authentication error
+1. Simulate API response with 401 status
+2. Check error interceptor behavior
 
 **THEN / EXPECTED_RESULT**
-- CREATE operation sends POST request with issue data
-- UPDATE operation sends PUT request with issue ID
-- DELETE operation sends DELETE request with issue ID
-- Function handles validation errors correctly
-- Function handles authentication errors correctly
-- Function includes authentication token in requests
+- Error is intercepted
+- Logout action is dispatched
+- Error is properly rejected
 
 **TRACE**
-- CSS: FN-FE-ISSUE-002
-- SRS: FR-ISSUE-003, FR-ISSUE-004, FR-ISSUE-005
-- SDS: SDS-DES-FE-002, SDS-INT-001
+- SRS: FR-AUTH-003, NFR-SEC-003
+- SDS: SDS-ERR-FE-001, SDS-INT-FE-001
 
 ---
+
+### 3.5 Backend Unit Tests
 
 #### STS-TC-UNIT-017
 
 **TITLE**
-Frontend Comment Fetch Function
+Issue Service - Create Issue
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated issue service create method with mocked database
 
 **DESCRIPTION**
-Verify that comment fetch function correctly retrieves comments for specific issue.
+Verify that the issue service correctly creates an issue with reporter_id set to current user.
 
 **GIVEN / PREREQUISITES**
-- Comment fetch function is available (FN-FE-COMMENT-001)
-- Mock API response with comment data
-- Mock issue ID
+- IssueService class is imported
+- Mock database session is configured
+- IssueCreate schema data is provided
+- Current user ID is available
 
 **WHEN / TEST_STEPS**
-1. Call comment fetch function with issue ID
-2. Call comment fetch function with non-existent issue ID
-3. Simulate API error response
-4. Verify comment data processing
+1. Call issue_service.create_issue() with issue data and user_id
+2. Check database operations
 
 **THEN / EXPECTED_RESULT**
-- Function returns comment list for valid issue ID
-- Function handles non-existent issue ID gracefully
-- Function handles API errors correctly
-- Function processes comment data (author, timestamp, text)
-- Function includes authentication token in requests
+- Issue object is created with correct field values
+- reporter_id is set to provided user_id
+- Default status is "Open"
+- Default priority is "Medium"
+- Database commit is called
 
 **TRACE**
-- CSS: FN-FE-COMMENT-001
-- SRS: FR-COMMENT-001
-- SDS: SDS-DES-FE-003, SDS-INT-001
+- SRS: FR-ISSUE-001, BR-ISSUE-003
+- SDS: SDS-DES-BE-003, SDS-DES-BE-004
 
 ---
 
 #### STS-TC-UNIT-018
 
 **TITLE**
-Frontend Comment Submission Function
+Issue Service - List Issues with Filters
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated issue service list method with mocked database
 
 **DESCRIPTION**
-Verify that comment submission function correctly submits new comments.
+Verify that the issue service correctly applies status and search filters when listing issues.
 
 **GIVEN / PREREQUISITES**
-- Comment submission function is available (FN-FE-COMMENT-002)
-- Mock API response
-- Mock issue ID and comment text
+- IssueService class is imported
+- Mock database session with query chain is configured
+- Filter parameters are provided
 
 **WHEN / TEST_STEPS**
-1. Call submission function with valid comment data
-2. Call submission function with empty comment text
-3. Call submission function with non-existent issue ID
-4. Simulate API error response
+1. Call issue_service.list_issues() with status="Open"
+2. Call issue_service.list_issues() with search="bug"
+3. Call issue_service.list_issues() with both filters
+4. Verify query construction
 
 **THEN / EXPECTED_RESULT**
-- Function submits comment with valid data
-- Function validates comment text before submission
-- Function handles validation errors correctly
-- Function handles API errors gracefully
-- Function includes authentication token in requests
+- Status filter is applied when provided
+- Search filter is applied when provided
+- Both filters can be applied together
+- Pagination (skip/limit) is applied correctly
 
 **TRACE**
-- CSS: FN-FE-COMMENT-002
-- SRS: FR-COMMENT-002
-- SDS: SDS-DES-FE-003, SDS-INT-001
+- SRS: FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007
+- SDS: SDS-DES-BE-003, SDS-DES-DB-002
 
 ---
 
 #### STS-TC-UNIT-019
 
 **TITLE**
-Frontend Filter State Management Function
+Auth Service - Verify Credentials
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated auth service verify method with mocked database
 
 **DESCRIPTION**
-Verify that filter state management function correctly manages filter parameters.
+Verify that the auth service correctly verifies user credentials.
 
 **GIVEN / PREREQUISITES**
-- Filter state management function is available (FN-FE-DISCOVERY-001)
-- Mock filter state
+- AuthService class is imported
+- Mock database session is configured
+- Mock user with hashed password exists
+- Password verification function is mocked
 
 **WHEN / TEST_STEPS**
-1. Call function with status filter
-2. Call function with search filter
-3. Call function with both filters
-4. Call function to reset filters
-5. Verify filter parameter generation
+1. Call auth_service.verify_credentials() with correct username/password
+2. Call auth_service.verify_credentials() with wrong password
+3. Call auth_service.verify_credentials() with non-existent username
 
 **THEN / EXPECTED_RESULT**
-- Function maintains filter state correctly
-- Function generates correct API parameters for status filter
-- Function generates correct API parameters for search filter
-- Function combines multiple filters correctly
-- Function resets to default state when requested
+- Correct credentials return user object
+- Wrong password returns None or raises exception
+- Non-existent username returns None or raises exception
+- Password hash verification is called
 
 **TRACE**
-- CSS: FN-FE-DISCOVERY-001
-- SRS: FR-LIST-001, FR-LIST-002
-- SDS: SDS-DES-FE-004
+- SRS: FR-AUTH-002, NFR-SEC-001
+- SDS: SDS-DES-BE-003, SDS-DES-BE-005
 
 ---
 
 #### STS-TC-UNIT-020
 
 **TITLE**
-Frontend Search Debounce Function
+Session Manager - Create Session
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated session creation with mocked dependencies
 
 **DESCRIPTION**
-Verify that search debounce function correctly prevents excessive API calls.
+Verify that session manager creates a session with correct expiration time.
 
 **GIVEN / PREREQUISITES**
-- Search debounce function is available (FN-FE-DISCOVERY-002)
-- Mock search callback function
-- Mock timer
+- SessionManager class is imported
+- Mock database session is configured
+- Mock token generator is configured
 
 **WHEN / TEST_STEPS**
-1. Call debounce function with search term
-2. Call debounce function again within debounce period
-3. Call debounce function after debounce period
-4. Verify callback execution timing
-5. Cancel pending debounce operation
+1. Call session_manager.create_session() with user_id
+2. Check created session object
 
 **THEN / EXPECTED_RESULT**
-- Function delays callback execution by specified delay
-- Function cancels previous pending callback when called again
-- Function executes callback after delay period expires
-- Function cancels pending callback when explicitly cancelled
-- Function prevents excessive API calls
+- Session token is generated
+- user_id is set correctly
+- expires_at is set to current time + session duration
+- Session is saved to database
 
 **TRACE**
-- CSS: FN-FE-DISCOVERY-002
-- SRS: FR-LIST-002, NFR-PERF-001
-- SDS: SDS-DES-FE-004
+- SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
 
 ---
 
 #### STS-TC-UNIT-021
 
 **TITLE**
-API Request Validation Function
+Session Manager - Validate Session
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated session validation with mocked dependencies
 
 **DESCRIPTION**
-Verify that request validation function correctly validates incoming API requests.
+Verify that session manager correctly validates active and expired sessions.
 
 **GIVEN / PREREQUISITES**
-- Request validation function is available (FN-API-ENDPOINT-001)
-- Mock request objects
+- SessionManager class is imported
+- Mock database session is configured
+- Mock active and expired sessions exist
 
 **WHEN / TEST_STEPS**
-1. Call validation with valid request data
-2. Call validation with missing required fields
-3. Call validation with invalid data types
-4. Call validation with malformed JSON
+1. Call session_manager.validate_session() with valid token
+2. Call session_manager.validate_session() with expired token
+3. Call session_manager.validate_session() with invalid token
 
 **THEN / EXPECTED_RESULT**
-- Validation passes for valid request data
-- Validation fails for missing required fields
-- Validation fails for invalid data types
-- Validation fails for malformed JSON
-- Appropriate error messages are returned for each validation failure
+- Valid token returns associated user
+- Expired token returns None or raises exception
+- Invalid token returns None or raises exception
+- Expiration check compares current time with expires_at
 
 **TRACE**
-- CSS: FN-API-ENDPOINT-001
-- SRS: NFR-SEC-002
-- SDS: SDS-INT-001, SDS-XCUT-001
+- SRS: FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-DES-BE-005
 
 ---
+
+### 3.6 Error Handling Unit Tests
 
 #### STS-TC-UNIT-022
 
 **TITLE**
-API Response Formatting Function
+Validation Exception - To HTTP Response
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated validation exception to HTTP response conversion
 
 **DESCRIPTION**
-Verify that response formatting function correctly formats API responses.
+Verify that validation exceptions are correctly converted to HTTP error responses.
 
 **GIVEN / PREREQUISITES**
-- Response formatting function is available (FN-API-ENDPOINT-002)
-- Mock success and error scenarios
+- ValidationException class is imported
+- Mock request object is configured
 
 **WHEN / TEST_STEPS**
-1. Call formatting function with success response
-2. Call formatting function with error response
-3. Call formatting function with validation error
-4. Call formatting function with server error
+1. Raise ValidationException with message
+2. Convert exception to HTTP response
+3. Check response structure
 
 **THEN / EXPECTED_RESULT**
-- Success response includes correct status code and data
-- Error response includes correct status code and error message
-- Validation error includes field-specific error details
-- Server error includes generic error message
-- All responses follow consistent JSON structure
+- HTTP status code is 400
+- Response body contains error message
+- Response follows standard error format
 
 **TRACE**
-- CSS: FN-API-ENDPOINT-002
-- SRS: API-001, API-002
-- SDS: SDS-INT-001
+- SRS: NFR-USB-001, NFR-REL-001
+- SDS: SDS-ERR-BE-001, SDS-INT-API-001
 
 ---
 
 #### STS-TC-UNIT-023
 
 **TITLE**
-CORS Configuration Function
+Unauthorized Exception - To HTTP Response
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated unauthorized exception to HTTP response conversion
 
 **DESCRIPTION**
-Verify that CORS configuration function correctly configures cross-origin policies.
+Verify that unauthorized exceptions are correctly converted to HTTP 401 responses.
 
 **GIVEN / PREREQUISITES**
-- CORS configuration function is available (FN-XSEC-001)
-- Mock request origins
+- UnauthorizedException class is imported
+- Mock request object is configured
 
 **WHEN / TEST_STEPS**
-1. Call configuration with allowed origin
-2. Call configuration with disallowed origin
-3. Call configuration with preflight request
-4. Verify CORS headers are set correctly
+1. Raise UnauthorizedException with message
+2. Convert exception to HTTP response
+3. Check response structure
 
 **THEN / EXPECTED_RESULT**
-- Allowed origins are accepted with correct headers
-- Disallowed origins are rejected
-- Preflight requests return correct CORS headers
-- Appropriate methods and headers are configured
-- Credentials configuration is correct
+- HTTP status code is 401
+- Response body contains error message
+- Response follows standard error format
 
 **TRACE**
-- CSS: FN-XSEC-001
-- SRS: NFR-SEC-002, NFR-POR-002
-- SDS: SDS-XCUT-002
+- SRS: FR-AUTH-003, NFR-SEC-003
+- SDS: SDS-ERR-BE-001, SDS-INT-API-001
 
 ---
 
 #### STS-TC-UNIT-024
 
 **TITLE**
-Security Headers Function
+Database Error Handler - Integrity Error
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated database integrity error conversion
 
 **DESCRIPTION**
-Verify that security headers function correctly adds security headers to responses.
+Verify that database integrity errors are correctly converted to application exceptions.
 
 **GIVEN / PREREQUISITES**
-- Security headers function is available (FN-XSEC-002)
-- Mock HTTP response
+- Database error handler function is imported
+- Mock SQLAlchemy IntegrityError is configured
 
 **WHEN / TEST_STEPS**
-1. Call function to add security headers
-2. Verify Content-Security-Policy header
-3. Verify X-Frame-Options header
-4. Verify other security headers
+1. Simulate unique constraint violation (e.g., duplicate username)
+2. Call error handler with IntegrityError
+3. Check resulting exception
 
 **THEN / EXPECTED_RESULT**
-- Content-Security-Policy header is set correctly
-- X-Frame-Options header is set to DENY or SAMEORIGIN
-- X-Content-Type-Options header is set to nosniff
-- Other security headers are configured correctly
-- Headers are applied to all responses
+- Unique constraint violation returns ValidationException
+- Error message indicates duplicate field
+- HTTP status code would be 409 Conflict
 
 **TRACE**
-- CSS: FN-XSEC-002
-- SRS: NFR-SEC-002
-- SDS: SDS-XCUT-001
+- SRS: BR-AUTH-001, NFR-REL-002
+- SDS: SDS-ERR-DB-001, SDS-XCUT-VAL-001
 
 ---
 
 #### STS-TC-UNIT-025
 
 **TITLE**
-Error Logging Function
+Forbidden Exception - To HTTP Response
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated forbidden exception to HTTP response conversion
 
 **DESCRIPTION**
-Verify that error logging function correctly logs error details.
+Verify that forbidden exceptions are correctly converted to HTTP 403 responses.
 
 **GIVEN / PREREQUISITES**
-- Error logging function is available (FN-XERR-001)
-- Mock error objects
-- Mock logging system
+- ForbiddenException class is imported
+- Mock request object is configured
 
 **WHEN / TEST_STEPS**
-1. Call logging function with validation error
-2. Call logging function with authentication error
-3. Call logging function with server error
-4. Verify error context is captured
+1. Raise ForbiddenException with message
+2. Convert exception to HTTP response
+3. Check response structure
 
 **THEN / EXPECTED_RESULT**
-- Error details are logged correctly
-- Error severity is assigned correctly
-- Error context is captured (timestamp, user, request)
-- Sensitive information is not logged
-- Logs are persisted correctly
+- HTTP status code is 403
+- Response body contains error message
+- Response follows standard error format
 
 **TRACE**
-- CSS: FN-XERR-001
-- SRS: NFR-MAI-001, NFR-MAI-002
-- SDS: SDS-XCUT-002
+- SRS: FR-ISSUE-003, FR-ISSUE-004, NFR-SEC-003
+- SDS: SDS-ERR-BE-001, SDS-INT-API-001
+- CSS: CL-BE-CORE-003
 
 ---
 
 #### STS-TC-UNIT-026
 
 **TITLE**
-Error Formatting Function
+Not Found Exception - To HTTP Response
 
 **LAYER**
-UNIT - Tests isolated function behavior with mocked dependencies
+UNIT - Tests isolated not found exception to HTTP response conversion
 
 **DESCRIPTION**
-Verify that error formatting function correctly formats errors for presentation.
+Verify that not found exceptions are correctly converted to HTTP 404 responses.
 
 **GIVEN / PREREQUISITES**
-- Error formatting function is available (FN-XERR-002)
-- Mock error objects
+- NotFoundException class is imported
+- Mock request object is configured
 
 **WHEN / TEST_STEPS**
-1. Call formatting function with validation error
-2. Call formatting function with authentication error
-3. Call formatting function with server error
-4. Verify localized error messages
+1. Raise NotFoundException with resource type
+2. Convert exception to HTTP response
+3. Check response structure
 
 **THEN / EXPECTED_RESULT**
-- Error messages are formatted consistently
-- Error codes are extracted correctly
-- Error context is added appropriately
-- Error messages are localized correctly
-- Formatted errors are user-friendly
+- HTTP status code is 404
+- Response body contains error message with resource type
+- Response follows standard error format
 
 **TRACE**
-- CSS: FN-XERR-002
-- SRS: NFR-USA-002
-- SDS: SDS-XCUT-002
+- SRS: FR-ISSUE-002, FR-COMMENT-002
+- SDS: SDS-ERR-BE-001, SDS-INT-API-001
+- CSS: CL-BE-CORE-004
 
 ---
 
-### 3.2 Integration Test Suite
+### 3.7 Frontend Component Unit Tests
+
+#### STS-TC-UNIT-027
+
+**TITLE**
+Button Component - Renders Variants
+
+**LAYER**
+UNIT - Tests isolated Button component rendering
+
+**DESCRIPTION**
+Verify that Button component correctly renders with different style variants.
+
+**GIVEN / PREREQUISITES**
+- Button component is imported
+- Test renderer is configured
+
+**WHEN / TEST_STEPS**
+1. Render Button with variant="primary"
+2. Render Button with variant="secondary"
+3. Render Button with variant="danger"
+4. Render Button with disabled=true
+
+**THEN / EXPECTED_RESULT**
+- Primary variant renders with primary class
+- Secondary variant renders with secondary class
+- Danger variant renders with danger class
+- Disabled button has disabled attribute
+- All variants render button element
+
+**TRACE**
+- SRS: NFR-USB-001
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-COMMON-001
+
+---
+
+#### STS-TC-UNIT-028
+
+**TITLE**
+Button Component - Click Handler
+
+**LAYER**
+UNIT - Tests isolated Button component click behavior
+
+**DESCRIPTION**
+Verify that Button component correctly calls click handler.
+
+**GIVEN / PREREQUISITES**
+- Button component is imported
+- Mock click handler is configured
+
+**WHEN / TEST_STEPS**
+1. Render Button with onClick handler
+2. Simulate button click
+3. Verify handler is called
+
+**THEN / EXPECTED_RESULT**
+- Click handler is called exactly once
+- Handler is not called when button is disabled
+- Event object is passed to handler
+
+**TRACE**
+- SRS: NFR-USB-001
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-COMMON-001
+
+---
+
+#### STS-TC-UNIT-029
+
+**TITLE**
+Input Component - Value and Changes
+
+**LAYER**
+UNIT - Tests isolated Input component value handling
+
+**DESCRIPTION**
+Verify that Input component correctly displays value and calls onChange.
+
+**GIVEN / PREREQUISITES**
+- Input component is imported
+- Mock change handler is configured
+
+**WHEN / TEST_STEPS**
+1. Render Input with initial value
+2. Render Input with label
+3. Simulate value change
+4. Render Input with error message
+
+**THEN / EXPECTED_RESULT**
+- Input displays initial value
+- Label is rendered with correct htmlFor
+- onChange handler is called with new value
+- Error message is displayed when provided
+- Input has appropriate error styling
+
+**TRACE**
+- SRS: NFR-USB-001
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-COMMON-002
+
+---
+
+#### STS-TC-UNIT-030
+
+**TITLE**
+LoginForm Component - Form Submission
+
+**LAYER**
+UNIT - Tests isolated LoginForm component submission
+
+**DESCRIPTION**
+Verify that LoginForm component correctly handles form submission.
+
+**GIVEN / PREREQUISITES**
+- LoginForm component is imported
+- Mock login service is configured
+- Mock navigate is configured
+
+**WHEN / TEST_STEPS**
+1. Render LoginForm
+2. Fill username and password fields
+3. Submit form with valid data
+4. Submit form with empty fields
+5. Submit form with invalid credentials
+
+**THEN / EXPECTED_RESULT**
+- Form calls login service with correct credentials
+- Successful login triggers navigation
+- Validation errors are displayed for empty fields
+- Login errors are displayed for invalid credentials
+- Loading state is shown during submission
+
+**TRACE**
+- SRS: FR-AUTH-002, UI-AUTH-001
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-AUTH-001
+
+---
+
+#### STS-TC-UNIT-031
+
+**TITLE**
+RegisterForm Component - Password Confirmation
+
+**LAYER**
+UNIT - Tests isolated RegisterForm component password confirmation
+
+**DESCRIPTION**
+Verify that RegisterForm component validates password confirmation.
+
+**GIVEN / PREREQUISITES**
+- RegisterForm component is imported
+- Mock register service is configured
+
+**WHEN / TEST_STEPS**
+1. Render RegisterForm
+2. Submit with mismatched passwords
+3. Submit with matching valid passwords
+4. Submit with short password
+
+**THEN / EXPECTED_RESULT**
+- Mismatched passwords show confirmation error
+- Matching passwords proceed to registration
+- Short password shows minimum length error
+- Registration service is called with correct data on success
+
+**TRACE**
+- SRS: FR-AUTH-001, BR-AUTH-002, UI-AUTH-002
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-AUTH-002
+
+---
+
+#### STS-TC-UNIT-032
+
+**TITLE**
+IssueList Component - Renders Issues
+
+**LAYER**
+UNIT - Tests isolated IssueList component rendering
+
+**DESCRIPTION**
+Verify that IssueList component correctly renders issue cards.
+
+**GIVEN / PREREQUISITES**
+- IssueList component is imported
+- Mock issue data is configured
+
+**WHEN / TEST_STEPS**
+1. Render IssueList with issues
+2. Render IssueList with empty array
+3. Render IssueList with loading state
+4. Render IssueList with error state
+
+**THEN / EXPECTED_RESULT**
+- Each issue renders as IssueCard
+- Empty state shows appropriate message
+- Loading state shows loading indicator
+- Error state shows error message
+- Correct number of cards is rendered
+
+**TRACE**
+- SRS: FR-ISSUE-005, UI-ISSUE-001
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-ISSUE-001
+
+---
+
+#### STS-TC-UNIT-033
+
+**TITLE**
+IssueCard Component - Display Issue Data
+
+**LAYER**
+UNIT - Tests isolated IssueCard component rendering
+
+**DESCRIPTION**
+Verify that IssueCard component correctly displays issue information.
+
+**GIVEN / PREREQUISITES**
+- IssueCard component is imported
+- Mock issue data is configured
+
+**WHEN / TEST_STEPS**
+1. Render IssueCard with issue data
+2. Verify issue details are displayed
+3. Click on card
+4. Verify click handler
+
+**THEN / EXPECTED_RESULT**
+- Issue title is displayed
+- Status indicator is shown with correct styling
+- Priority indicator is shown with correct styling
+- Assignee and reporter are displayed
+- Click handler is called with issue ID
+
+**TRACE**
+- SRS: FR-ISSUE-005, UI-ISSUE-001
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-ISSUE-002
+
+---
+
+#### STS-TC-UNIT-034
+
+**TITLE**
+IssueDetail Component - Authorization Display
+
+**LAYER**
+UNIT - Tests isolated IssueDetail component authorization
+
+**DESCRIPTION**
+Verify that IssueDetail component shows edit/delete based on ownership.
+
+**GIVEN / PREREQUISITES**
+- IssueDetail component is imported
+- Mock issue and user data is configured
+
+**WHEN / TEST_STEPS**
+1. Render IssueDetail as reporter
+2. Render IssueDetail as assignee
+3. Render IssueDetail as other user
+4. Verify action buttons visibility
+
+**THEN / EXPECTED_RESULT**
+- Reporter sees Edit and Delete buttons
+- Assignee sees Edit button only
+- Other users see no action buttons
+- Comments are displayed for all users
+
+**TRACE**
+- SRS: FR-ISSUE-002, FR-ISSUE-003, FR-ISSUE-004, UI-ISSUE-002
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-ISSUE-003
+
+---
+
+#### STS-TC-UNIT-035
+
+**TITLE**
+IssueForm Component - Create and Edit Modes
+
+**LAYER**
+UNIT - Tests isolated IssueForm component modes
+
+**DESCRIPTION**
+Verify that IssueForm component works for both create and edit modes.
+
+**GIVEN / PREREQUISITES**
+- IssueForm component is imported
+- Mock submit handler is configured
+
+**WHEN / TEST_STEPS**
+1. Render IssueForm in create mode
+2. Render IssueForm in edit mode with existing issue
+3. Submit with valid data
+4. Submit with invalid data
+
+**THEN / EXPECTED_RESULT**
+- Create mode has empty fields
+- Edit mode pre-fills with existing data
+- Form validates required fields
+- Submit handler receives correct data
+- Validation errors are displayed
+
+**TRACE**
+- SRS: FR-ISSUE-001, FR-ISSUE-003
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-ISSUE-004
+
+---
+
+#### STS-TC-UNIT-036
+
+**TITLE**
+CommentList Component - Display and Add Comments
+
+**LAYER**
+UNIT - Tests isolated CommentList component rendering
+
+**DESCRIPTION**
+Verify that CommentList component correctly displays and adds comments.
+
+**GIVEN / PREREQUISITES**
+- CommentList component is imported
+- Mock comment data and handler are configured
+
+**WHEN / TEST_STEPS**
+1. Render CommentList with comments
+2. Render CommentList with empty array
+3. Submit new comment
+4. Verify comment order
+
+**THEN / EXPECTED_RESULT**
+- Comments are displayed in chronological order
+- Each comment shows author and content
+- Empty state shows appropriate message
+- New comment is added to list
+- Comment submit handler is called
+
+**TRACE**
+- SRS: FR-COMMENT-001, FR-COMMENT-002, UI-ISSUE-002
+- SDS: SDS-DES-FE-002
+- CSS: CL-FE-ISSUE-005
+
+---
+
+### 3.8 Frontend Service Unit Tests
+
+#### STS-TC-UNIT-037
+
+**TITLE**
+Auth Service - Login API Call
+
+**LAYER**
+UNIT - Tests isolated auth service login method
+
+**DESCRIPTION**
+Verify that auth service correctly calls login API endpoint.
+
+**GIVEN / PREREQUISITES**
+- Auth service is imported
+- Mock API client is configured
+
+**WHEN / TEST_STEPS**
+1. Call authService.login() with credentials
+2. Verify API call is made
+3. Simulate successful response
+4. Simulate error response
+
+**THEN / EXPECTED_RESULT**
+- API POST request is made to /auth/login
+- Credentials are sent in request body
+- Success returns user data
+- Error throws appropriate exception
+- withCredentials is enabled
+
+**TRACE**
+- SRS: FR-AUTH-002
+- SDS: SDS-INT-FE-001
+- CSS: FL-FE-004
+
+---
+
+#### STS-TC-UNIT-038
+
+**TITLE**
+Issue Service - Create Issue API Call
+
+**LAYER**
+UNIT - Tests isolated issue service create method
+
+**DESCRIPTION**
+Verify that issue service correctly calls create issue API endpoint.
+
+**GIVEN / PREREQUISITES**
+- Issue service is imported
+- Mock API client is configured
+
+**WHEN / TEST_STEPS**
+1. Call issueService.create() with issue data
+2. Verify API call is made
+3. Simulate successful response
+4. Simulate validation error
+
+**THEN / EXPECTED_RESULT**
+- API POST request is made to /issues
+- Issue data is sent in request body
+- Success returns created issue
+- Validation error returns field errors
+- Request includes credentials
+
+**TRACE**
+- SRS: FR-ISSUE-001
+- SDS: SDS-INT-FE-001
+- CSS: FL-FE-005
+
+---
+
+#### STS-TC-UNIT-039
+
+**TITLE**
+Comment Service - Create Comment API Call
+
+**LAYER**
+UNIT - Tests isolated comment service create method
+
+**DESCRIPTION**
+Verify that comment service correctly calls create comment API endpoint.
+
+**GIVEN / PREREQUISITES**
+- Comment service is imported
+- Mock API client is configured
+
+**WHEN / TEST_STEPS**
+1. Call commentService.create() with issue ID and content
+2. Verify API call is made
+3. Simulate successful response
+4. Simulate error for non-existent issue
+
+**THEN / EXPECTED_RESULT**
+- API POST request is made to /issues/{id}/comments
+- Content is sent in request body
+- Success returns created comment
+- 404 error for non-existent issue
+- Request includes credentials
+
+**TRACE**
+- SRS: FR-COMMENT-001
+- SDS: SDS-INT-FE-001
+- CSS: FL-FE-006
+
+---
+
+### 3.9 Custom Hook Unit Tests
+
+#### STS-TC-UNIT-040
+
+**TITLE**
+useAuth Hook - Authentication State
+
+**LAYER**
+UNIT - Tests isolated useAuth hook behavior
+
+**DESCRIPTION**
+Verify that useAuth hook correctly exposes auth state and actions.
+
+**GIVEN / PREREQUISITES**
+- useAuth hook is imported
+- Test wrapper with auth context is configured
+
+**WHEN / TEST_STEPS**
+1. Call useAuth in authenticated state
+2. Call useAuth in unauthenticated state
+3. Call login action
+4. Call logout action
+
+**THEN / EXPECTED_RESULT**
+- Returns isAuthenticated boolean
+- Returns user object or null
+- Returns login function
+- Returns logout function
+- Actions update state correctly
+
+**TRACE**
+- SRS: FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
+- SDS: SDS-DES-FE-003
+- CSS: FN-FE-HOOK-001
+
+---
+
+#### STS-TC-UNIT-041
+
+**TITLE**
+useIssues Hook - Issue State and Actions
+
+**LAYER**
+UNIT - Tests isolated useIssues hook behavior
+
+**DESCRIPTION**
+Verify that useIssues hook correctly exposes issue state and actions.
+
+**GIVEN / PREREQUISITES**
+- useIssues hook is imported
+- Test wrapper with issue context is configured
+
+**WHEN / TEST_STEPS**
+1. Call useIssues hook
+2. Verify returned state
+3. Call fetchIssues action
+4. Call setFilter action
+
+**THEN / EXPECTED_RESULT**
+- Returns issues array
+- Returns loading state
+- Returns error state
+- Returns fetchIssues function
+- Returns setFilter function
+- Actions update state correctly
+
+**TRACE**
+- SRS: FR-ISSUE-001 to FR-ISSUE-007
+- SDS: SDS-DES-FE-003
+- CSS: FN-FE-HOOK-002
+
+---
+
+#### STS-TC-UNIT-042
+
+**TITLE**
+useComments Hook - Comment State and Actions
+
+**LAYER**
+UNIT - Tests isolated useComments hook behavior
+
+**DESCRIPTION**
+Verify that useComments hook correctly exposes comment state and actions.
+
+**GIVEN / PREREQUISITES**
+- useComments hook is imported
+- Test wrapper with comment context is configured
+- Issue ID is provided
+
+**WHEN / TEST_STEPS**
+1. Call useComments with issue ID
+2. Verify returned state
+3. Call fetchComments action
+4. Call addComment action
+
+**THEN / EXPECTED_RESULT**
+- Returns comments array
+- Returns loading state
+- Returns fetchComments function
+- Returns addComment function
+- Comments are filtered by issue ID
+- Actions update state correctly
+
+**TRACE**
+- SRS: FR-COMMENT-001, FR-COMMENT-002
+- SDS: SDS-DES-FE-003
+- CSS: FN-FE-HOOK-003
+
+---
+
+### 3.10 Backend Model Unit Tests
+
+#### STS-TC-UNIT-043
+
+**TITLE**
+User Model - Password Hashing
+
+**LAYER**
+UNIT - Tests isolated User model password hashing
+
+**DESCRIPTION**
+Verify that User model correctly hashes passwords on set.
+
+**GIVEN / PREREQUISITES**
+- User model is imported
+- Mock password hasher is configured
+
+**WHEN / TEST_STEPS**
+1. Create User with plain password
+2. Verify password is hashed
+3. Call verify_password with correct password
+4. Call verify_password with wrong password
+
+**THEN / EXPECTED_RESULT**
+- Password is automatically hashed on set
+- Hash differs from original password
+- verify_password returns true for correct password
+- verify_password returns false for wrong password
+
+**TRACE**
+- SRS: FR-AUTH-001, NFR-SEC-001
+- SDS: SDS-DES-DB-001, SDS-XCUT-SEC-001
+- CSS: CL-BE-MODEL-001
+
+---
+
+#### STS-TC-UNIT-044
+
+**TITLE**
+Issue Model - Default Values
+
+**LAYER**
+UNIT - Tests isolated Issue model default values
+
+**DESCRIPTION**
+Verify that Issue model correctly sets default values.
+
+**GIVEN / PREREQUISITES**
+- Issue model is imported
+- Database session is mocked
+
+**WHEN / TEST_STEPS**
+1. Create Issue with minimal data
+2. Verify default status
+3. Verify default priority
+4. Verify timestamps are set
+
+**THEN / EXPECTED_RESULT**
+- Default status is "Open"
+- Default priority is "Medium"
+- created_at is set to current time
+- updated_at is set to current time
+
+**TRACE**
+- SRS: FR-ISSUE-001, BR-ISSUE-003
+- SDS: SDS-DES-DB-001
+- CSS: CL-BE-MODEL-002
+
+---
+
+#### STS-TC-UNIT-045
+
+**TITLE**
+Comment Model - Issue Relationship
+
+**LAYER**
+UNIT - Tests isolated Comment model relationship
+
+**DESCRIPTION**
+Verify that Comment model correctly links to issue.
+
+**GIVEN / PREREQUISITES**
+- Comment model is imported
+- Mock issue and user are configured
+
+**WHEN / TEST_STEPS**
+1. Create Comment with issue_id and author_id
+2. Verify issue relationship
+3. Verify author relationship
+4. Verify cascade behavior
+
+**THEN / EXPECTED_RESULT**
+- Comment is linked to correct issue
+- Comment is linked to correct author
+- Relationship can be accessed
+- Cascade is configured for issue deletion
+
+**TRACE**
+- SRS: FR-COMMENT-001, DATA-COMMENT-001
+- SDS: SDS-DES-DB-001
+- CSS: CL-BE-MODEL-003
+
+---
+
+#### STS-TC-UNIT-046
+
+**TITLE**
+Session Model - Expiration Validation
+
+**LAYER**
+UNIT - Tests isolated Session model expiration
+
+**DESCRIPTION**
+Verify that Session model correctly checks expiration.
+
+**GIVEN / PREREQUISITES**
+- Session model is imported
+- Mock user is configured
+
+**WHEN / TEST_STEPS**
+1. Create Session with future expiration
+2. Create Session with past expiration
+3. Check is_valid property
+4. Verify user relationship
+
+**THEN / EXPECTED_RESULT**
+- Future session returns valid
+- Expired session returns invalid
+- is_valid compares current time to expires_at
+- Session is linked to correct user
+
+**TRACE**
+- SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-DES-DB-001, SDS-DES-BE-005
+- CSS: CL-BE-MODEL-004
+
+---
+
+### 3.11 Backend Service Unit Tests
+
+#### STS-TC-UNIT-047
+
+**TITLE**
+Base Service - Generic CRUD Operations
+
+**LAYER**
+UNIT - Tests isolated BaseService generic methods
+
+**DESCRIPTION**
+Verify that BaseService correctly implements generic CRUD operations.
+
+**GIVEN / PREREQUISITES**
+- BaseService class is imported
+- Mock model and database session are configured
+
+**WHEN / TEST_STEPS**
+1. Call BaseService.get() with valid ID
+2. Call BaseService.get() with invalid ID
+3. Call BaseService.list() with filters
+4. Call BaseService.delete() with valid ID
+
+**THEN / EXPECTED_RESULT**
+- get() returns entity for valid ID
+- get() returns None for invalid ID
+- list() applies query filters
+- delete() removes entity
+- All methods use database session
+
+**TRACE**
+- SRS: All CRUD FRs
+- SDS: SDS-DES-BE-003
+- CSS: CL-BE-SERVICE-001
+
+---
+
+#### STS-TC-UNIT-048
+
+**TITLE**
+Comment Service - List Comments
+
+**LAYER**
+UNIT - Tests isolated comment service list method with mocked database
+
+**DESCRIPTION**
+Verify that comment service correctly lists comments for an issue in chronological order.
+
+**GIVEN / PREREQUISITES**
+- CommentService class is imported
+- Mock database session is configured
+- Mock comments exist for issue
+
+**WHEN / TEST_STEPS**
+1. Call comment_service.list_comments() with issue_id
+2. Verify query construction
+3. Verify ordering
+
+**THEN / EXPECTED_RESULT**
+- Comments are filtered by issue_id
+- Results are ordered by created_at ascending
+- Query includes author relationship
+- Pagination is applied correctly
+
+**TRACE**
+- SRS: FR-COMMENT-002
+- SDS: SDS-DES-BE-003
+- CSS: CL-BE-SERVICE-004
+
+---
+
+### 3.12 Database Dependency Unit Tests
+
+#### STS-TC-UNIT-049
+
+**TITLE**
+get_db Dependency - Session Lifecycle
+
+**LAYER**
+UNIT - Tests isolated get_db dependency function
+
+**DESCRIPTION**
+Verify that get_db correctly manages database session lifecycle.
+
+**GIVEN / PREREQUISITES**
+- get_db function is imported
+- Mock database engine is configured
+
+**WHEN / TEST_STEPS**
+1. Call get_db() in dependency context
+2. Use returned session
+3. Exit dependency context
+4. Verify session cleanup
+
+**THEN / EXPECTED_RESULT**
+- Returns valid Session object
+- Session is created from SessionLocal
+- Session is closed after use
+- Multiple calls get different sessions
+
+**TRACE**
+- SRS: NFR-REL-002
+- SDS: SDS-DES-BE-004, SDS-INT-DB-001
+- CSS: FN-BE-DB-001
+
+---
+
+#### STS-TC-UNIT-050
+
+**TITLE**
+get_current_user Dependency - Session Validation
+
+**LAYER**
+UNIT - Tests isolated get_current_user dependency function
+
+**DESCRIPTION**
+Verify that get_current_user correctly validates session and returns user.
+
+**GIVEN / PREREQUISITES**
+- get_current_user function is imported
+- Mock database session and session validation are configured
+
+**WHEN / TEST_STEPS**
+1. Call get_current_user() with valid session token
+2. Call get_current_user() with expired token
+3. Call get_current_user() with invalid token
+4. Call get_current_user() without token
+
+**THEN / EXPECTED_RESULT**
+- Valid token returns associated user
+- Expired token raises UnauthorizedException
+- Invalid token raises UnauthorizedException
+- Missing token raises UnauthorizedException
+
+**TRACE**
+- SRS: FR-AUTH-003, NFR-SEC-002, NFR-SEC-003
+- SDS: SDS-DES-BE-005
+- CSS: FN-BE-CORE-001
+
+---
+
+---
+
+## 4. Test Specifications - Integration Test Suite
 
 > Integration tests verify component interactions and data flow.
 > Real dependencies are used within application boundary.
 > Tests execute at medium speed (seconds).
 
+### 4.1 Authentication Integration Tests
+
 #### STS-TC-INT-001
 
 **TITLE**
-User Registration Flow Integration
+User Registration End-to-End Flow
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests registration API endpoint to database flow
 
 **DESCRIPTION**
-Verify complete user registration flow from API request to database persistence.
+Verify that user registration correctly creates a user record with hashed password and returns user data.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database is available and empty
-- POST /api/auth/register endpoint is available
+- Test database is empty
+- API server is running
+- Registration endpoint is accessible
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/auth/register with username and password
-2. Verify API receives request and validates data
-3. Verify password is hashed before storage
-4. Verify user record is created in database
-5. Verify response returns 201 status with user data
-6. Attempt to register same username again
-7. Verify duplicate registration fails with 400 status
+1. POST /api/auth/register with {username, password}
+2. Query database for created user
+3. Attempt to register same username again
 
 **THEN / EXPECTED_RESULT**
-- API accepts valid registration data
-- Password is hashed (not stored as plain text)
-- User record exists in database with correct username
-- Response includes user ID and username
-- Response does not include password
-- Duplicate username registration is rejected
-- Appropriate error message is returned
+- API returns 201 status with user object (excluding password)
+- Database contains user record with provided username
+- Password in database is hashed (not plaintext)
+- Duplicate registration returns 409 Conflict
 
 **TRACE**
-- SRS: FR-AUTH-001, NFR-SEC-001
-- SDS: SDS-DES-BE-001, SDS-DES-DB-001, SDS-DES-DB-002
+- SRS: FR-AUTH-001, BR-AUTH-001, BR-AUTH-002
+- SDS: SDS-DES-BE-002, SDS-DES-BE-005, SDS-XCUT-SEC-001
 
 ---
 
 #### STS-TC-INT-002
 
 **TITLE**
-User Login Flow Integration
+User Login and Session Creation
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests login API endpoint to session database flow
 
 **DESCRIPTION**
-Verify complete user login flow from API request to session creation.
+Verify that user login correctly validates credentials and creates a session record.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains registered user with known credentials
-- POST /api/auth/login endpoint is available
+- Test database contains user with known credentials
+- API server is running
+- Login endpoint is accessible
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/auth/login with correct credentials
-2. Verify API validates credentials
-3. Verify session is created in database
-4. Verify response returns 200 status with session token
-5. Send POST request with incorrect password
-6. Verify login fails with 401 status
-7. Send POST request with non-existent username
-8. Verify login fails with 401 status
+1. POST /api/auth/login with correct username and password
+2. Check response for session cookie
+3. Query sessions table for new session
+4. POST /api/auth/login with wrong password
 
 **THEN / EXPECTED_RESULT**
-- API accepts correct credentials
-- Session record is created in database
-- Session token is returned in response
-- Session token is cryptographically secure
-- Incorrect password is rejected with appropriate error
-- Non-existent user is rejected with appropriate error
-- Error messages do not reveal sensitive information
+- Correct credentials return 200 with user object
+- Response includes Set-Cookie header with session token
+- Database contains session record with user_id and expires_at
+- Wrong password returns 401 Unauthorized
+- No session is created for failed login
 
 **TRACE**
-- SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-DES-BE-001, SDS-DES-BE-004, SDS-FLW-001
+- SRS: FR-AUTH-002, NFR-SEC-001, NFR-SEC-002
+- SDS: SDS-DES-BE-002, SDS-DES-BE-005, SDS-XCUT-SEC-001
 
 ---
 
 #### STS-TC-INT-003
 
 **TITLE**
-Session Validation Integration
+Session Validation on Protected Endpoint
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests session middleware to database validation flow
 
 **DESCRIPTION**
-Verify session validation on protected API endpoints.
+Verify that session validation middleware correctly validates sessions and authorizes requests.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains valid session
-- Protected endpoint GET /api/issues is available
+- Test database contains active session for user
+- API server is running
+- Protected endpoint requires authentication
 
 **WHEN / TEST_STEPS**
-1. Send GET request to /api/issues with valid session token
-2. Verify session middleware validates token
-3. Verify request proceeds to controller
-4. Send GET request without session token
-5. Verify request is rejected with 401 status
-6. Send GET request with expired session token
-7. Verify request is rejected with 401 status
-8. Send GET request with invalid session token
-9. Verify request is rejected with 401 status
+1. GET /api/auth/me with valid session cookie
+2. GET /api/auth/me with expired session cookie
+3. GET /api/auth/me with invalid session cookie
+4. GET /api/auth/me without session cookie
 
 **THEN / EXPECTED_RESULT**
-- Valid session token allows access to protected endpoint
-- Session middleware extracts and validates token
-- User information is attached to request context
-- Missing token is rejected
-- Expired token is rejected
-- Invalid token is rejected
-- All rejections return 401 status with clear error message
+- Valid session returns 200 with current user data
+- Expired session returns 401 Unauthorized
+- Invalid session returns 401 Unauthorized
+- No session cookie returns 401 Unauthorized
 
 **TRACE**
-- SRS: FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-DES-BE-004, SDS-FLW-001
+- SRS: FR-AUTH-003, NFR-SEC-002, NFR-SEC-003
+- SDS: SDS-DES-BE-002, SDS-DES-BE-005
 
 ---
 
 #### STS-TC-INT-004
 
 **TITLE**
-Issue Creation Flow Integration
+User Logout and Session Termination
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests logout API endpoint to session database flow
 
 **DESCRIPTION**
-Verify complete issue creation flow from API request to database persistence.
+Verify that user logout correctly terminates the session and clears the session cookie.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains registered user
-- Valid session token for user
-- POST /api/issues endpoint is available
+- Test database contains active session for user
+- API server is running
+- Session cookie is available
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/issues with valid issue data and session token
-2. Verify API validates request data
-3. Verify business rules are enforced (title required, status/priority valid)
-4. Verify issue record is created in database
-5. Verify reporter is set to authenticated user
-6. Verify response returns 201 status with issue data including ID
-7. Attempt to create issue without title
-8. Verify creation fails with 400 status
-9. Attempt to create issue without session token
-10. Verify request is rejected with 401 status
+1. POST /api/auth/logout with valid session cookie
+2. Check response for cookie clearing
+3. Query sessions table for terminated session
+4. Attempt to use terminated session for protected request
 
 **THEN / EXPECTED_RESULT**
-- API accepts valid issue data
-- Issue record is created in database
-- Issue fields match request data
-- Reporter is automatically set to authenticated user
-- Status defaults to "Open" if not specified
-- Response includes generated issue ID
-- Missing title is rejected with appropriate error
-- Unauthenticated request is rejected
-- Error messages are clear and actionable
+- Logout returns 200 with success message
+- Response includes Set-Cookie header clearing session
+- Database session is deleted or marked invalid
+- Terminated session cannot access protected endpoints
 
 **TRACE**
-- SRS: FR-ISSUE-001, FR-ISSUE-002, BR-003, BR-004
-- SDS: SDS-DES-BE-002, SDS-FLW-002
+- SRS: FR-AUTH-004, NFR-SEC-002
+- SDS: SDS-DES-BE-002, SDS-DES-BE-005
 
 ---
+
+### 4.2 Issue Management Integration Tests
 
 #### STS-TC-INT-005
 
 **TITLE**
-Issue Update Flow Integration
+Create Issue with Authorization
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests create issue API endpoint with authorization
 
 **DESCRIPTION**
-Verify complete issue update flow from API request to database update.
+Verify that issue creation correctly validates authentication and creates issue with reporter set to current user.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains existing issue
-- Valid session token for user
-- PUT /api/issues/{id} endpoint is available
+- Test database contains authenticated user
+- API server is running
+- Valid session cookie is available
 
 **WHEN / TEST_STEPS**
-1. Send PUT request to /api/issues/{id} with updated data and session token
-2. Verify API validates request data
-3. Verify issue is updated in database
-4. Verify updated_at timestamp is updated
-5. Verify response returns 200 status with updated issue data
-6. Attempt to update non-existent issue
-7. Verify update fails with 404 status
-8. Attempt to update issue without session token
-9. Verify request is rejected with 401 status
+1. POST /api/issues with issue data and valid session
+2. Query issues table for created issue
+3. POST /api/issues without session cookie
+4. POST /api/issues with invalid session
 
 **THEN / EXPECTED_RESULT**
-- API accepts valid update data
-- Issue fields are updated in database
-- updated_at timestamp is automatically updated
-- Reporter field cannot be modified
-- Response includes all issue fields with new values
-- Non-existent issue returns 404
-- Unauthenticated request is rejected
-- Error messages are clear
+- Valid session returns 201 with issue object
+- Issue is created in database with correct field values
+- reporter_id is set to authenticated user's ID
+- Default status is "Open", default priority is "Medium"
+- Requests without/invalid session return 401
 
 **TRACE**
-- SRS: FR-ISSUE-003, BR-004
-- SDS: SDS-DES-BE-002
+- SRS: FR-ISSUE-001, NFR-SEC-003
+- SDS: SDS-DES-BE-002, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-INT-006
 
 **TITLE**
-Issue Deletion Flow Integration
+List Issues with Filtering
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests list issues API endpoint with filter parameters
 
 **DESCRIPTION**
-Verify complete issue deletion flow including cascade deletion of comments.
+Verify that issue listing correctly applies status and search filters and returns paginated results.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains existing issue with multiple comments
-- Valid session token for user
-- DELETE /api/issues/{id} endpoint is available
+- Test database contains multiple issues with various statuses and titles
+- API server is running
+- Valid session cookie is available
 
 **WHEN / TEST_STEPS**
-1. Send DELETE request to /api/issues/{id} with session token
-2. Verify issue is deleted from database
-3. Verify all associated comments are cascade deleted
-4. Verify response returns 200 status
-5. Attempt to delete same issue again
-6. Verify deletion fails with 404 status
-7. Attempt to delete issue without session token
-8. Verify request is rejected with 401 status
+1. GET /api/issues without filters
+2. GET /api/issues with status="Open"
+3. GET /api/issues with search="bug"
+4. GET /api/issues with status="Open" and search="bug"
+5. GET /api/issues with limit parameter
 
 **THEN / EXPECTED_RESULT**
-- Issue is deleted from database
-- All comments associated with issue are deleted
-- No orphaned comments remain in database
-- Response confirms successful deletion
-- Attempting to delete again returns 404
-- Unauthenticated request is rejected
-- Cascade deletion is atomic (all or nothing)
+- Unfiltered request returns all issues
+- Status filter returns only matching issues
+- Search filter returns issues with matching title (case-insensitive)
+- Combined filters apply both conditions
+- Limit parameter restricts result count
 
 **TRACE**
-- SRS: FR-ISSUE-004, BR-004
-- SDS: SDS-DES-BE-002, SDS-DES-BE-003
+- SRS: FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007
+- SDS: SDS-DES-BE-002, SDS-DES-DB-002
 
 ---
 
 #### STS-TC-INT-007
 
 **TITLE**
-Issue List Retrieval Integration
+Get Issue Details
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests get issue API endpoint
 
 **DESCRIPTION**
-Verify issue list retrieval with filtering and search functionality.
+Verify that issue details endpoint returns complete issue information including associated comments.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains multiple issues with various statuses and titles
-- Valid session token for user
-- GET /api/issues endpoint is available
+- Test database contains issue with known ID
+- Issue has associated comments
+- API server is running
+- Valid session cookie is available
 
 **WHEN / TEST_STEPS**
-1. Send GET request to /api/issues with session token
-2. Verify response returns 200 status with all issues
-3. Send GET request with status parameter "Open"
-4. Verify response includes only issues with "Open" status
-5. Send GET request with search parameter "bug"
-6. Verify response includes only issues with "bug" in title
-7. Send GET request with both status and search parameters
-8. Verify response includes issues matching both criteria
-9. Send GET request without session token
-10. Verify request is rejected with 401 status
+1. GET /api/issues/{id} with valid session
+2. GET /api/issues/{non_existent_id}
+3. GET /api/issues/{id} without session
 
 **THEN / EXPECTED_RESULT**
-- Response includes all issues in database
-- Issues include summary information (title, status, priority, assignee)
-- Status filter returns only matching issues
-- Search filter returns only matching issues (case-insensitive)
-- Combined filters use AND logic
-- Filter results are accurate
-- Unauthenticated request is rejected
-- Response time is within 500ms
+- Valid ID returns 200 with issue object including all fields
+- Response includes associated comments array
+- Non-existent ID returns 404 Not Found
+- Request without session returns 401
 
 **TRACE**
-- SRS: FR-ISSUE-005, FR-LIST-001, FR-LIST-002, NFR-PERF-001
-- SDS: SDS-DES-BE-002, SDS-FLW-003
+- SRS: FR-ISSUE-002, NFR-SEC-003
+- SDS: SDS-DES-BE-002, SDS-INT-API-001
 
 ---
 
 #### STS-TC-INT-008
 
 **TITLE**
-Comment Creation Flow Integration
+Update Issue with Authorization
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests update issue API endpoint with authorization check
 
 **DESCRIPTION**
-Verify complete comment creation flow from API request to database persistence.
+Verify that issue update correctly validates ownership (reporter or assignee) and updates issue.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains existing issue
-- Valid session token for user
-- POST /api/issues/{id}/comments endpoint is available
+- Test database contains issue created by user A
+- User B is different authenticated user
+- API server is running
+- Valid session cookies for both users
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/issues/{id}/comments with comment text and session token
-2. Verify API validates comment text (required, not empty)
-3. Verify comment record is created in database
-4. Verify comment is associated with correct issue and user
-5. Verify timestamp is automatically set
-6. Verify response returns 201 status with comment data
-7. Attempt to create comment with empty text
-8. Verify creation fails with 400 status
-9. Attempt to create comment on non-existent issue
-10. Verify creation fails with 404 status
-11. Attempt to create comment without session token
-12. Verify request is rejected with 401 status
+1. PUT /api/issues/{id} with user A's session (reporter)
+2. PUT /api/issues/{id} with user B's session (not reporter/assignee)
+3. Assign issue to user B, then update with user B's session
+4. Verify updated_at timestamp is updated
 
 **THEN / EXPECTED_RESULT**
-- API accepts valid comment data
-- Comment record is created in database
-- Comment is associated with correct issue (issue_id)
-- Comment is associated with authenticated user (user_id)
-- Timestamp is set to current time
-- Response includes generated comment ID
-- Empty comment text is rejected with appropriate error
-- Non-existent issue returns 404
-- Unauthenticated request is rejected
-- Error messages are clear
+- Reporter can update issue (200 with updated issue)
+- Non-reporter/non-assignee cannot update (403 Forbidden)
+- Assignee can update issue (200 with updated issue)
+- updated_at timestamp is automatically updated
 
 **TRACE**
-- SRS: FR-COMMENT-001, BR-004
-- SDS: SDS-DES-BE-003
+- SRS: FR-ISSUE-003, BR-ISSUE-002, NFR-SEC-003
+- SDS: SDS-DES-BE-002, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-INT-009
 
 **TITLE**
-Comment Retrieval Integration
+Delete Issue with Authorization
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests delete issue API endpoint with authorization check
 
 **DESCRIPTION**
-Verify comment retrieval for specific issue.
+Verify that issue deletion correctly validates reporter ownership and deletes issue with cascade to comments.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains issue with multiple comments
-- Valid session token for user
-- GET /api/issues/{id}/comments endpoint is available
+- Test database contains issue created by user A with associated comments
+- User B is different authenticated user
+- API server is running
+- Valid session cookies for both users
 
 **WHEN / TEST_STEPS**
-1. Send GET request to /api/issues/{id}/comments with session token
-2. Verify response returns 200 status with all comments for issue
-3. Verify comments are sorted chronologically (oldest first)
-4. Verify each comment includes text, author, timestamp
-5. Send GET request for issue with no comments
-6. Verify response returns 200 status with empty array
-7. Send GET request for non-existent issue
-8. Verify request fails with 404 status
-9. Send GET request without session token
-10. Verify request is rejected with 401 status
+1. DELETE /api/issues/{id} with user B's session (not reporter)
+2. DELETE /api/issues/{id} with user A's session (reporter)
+3. Query issues table for deleted issue
+4. Query comments table for orphaned comments
 
 **THEN / EXPECTED_RESULT**
-- Response includes all comments for specified issue
-- Comments are sorted from oldest to newest
-- Each comment includes all required fields
-- Author field includes username (not password)
-- Empty comments array is returned for issue with no comments
-- Non-existent issue returns 404
-- Unauthenticated request is rejected
-- Response time is within 500ms
+- Non-reporter cannot delete (403 Forbidden)
+- Reporter can delete (200 with success message)
+- Issue is removed from database
+- Associated comments are cascade deleted
 
 **TRACE**
-- SRS: FR-COMMENT-002, BR-004, NFR-PERF-001
-- SDS: SDS-DES-BE-003
+- SRS: FR-ISSUE-004, BR-ISSUE-002, NFR-SEC-003
+- SDS: SDS-DES-BE-002, SDS-DES-DB-001
 
 ---
+
+### 4.3 Comment Integration Tests
 
 #### STS-TC-INT-010
 
 **TITLE**
-API Error Handling Integration
+Add Comment to Issue
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests add comment API endpoint
 
 **DESCRIPTION**
-Verify API error handling returns appropriate status codes and error messages.
+Verify that comment creation correctly links comment to issue and sets author to current user.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database is available
-- Various API endpoints are available
+- Test database contains issue with known ID
+- Authenticated user has valid session
+- API server is running
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/auth/register with missing username
-2. Verify response returns 400 with validation error
-3. Send POST request to /api/auth/login with invalid credentials
-4. Verify response returns 401 with clear error message
-5. Send GET request to /api/issues/99999 (non-existent)
-6. Verify response returns 404 with clear error message
-7. Send POST request to /api/issues with invalid JSON
-8. Verify response returns 400 with parsing error
-9. Intentionally trigger server error (e.g., database connection failure)
-10. Verify response returns 500 with generic error message
+1. POST /api/issues/{id}/comments with content and valid session
+2. Query comments table for created comment
+3. POST /api/issues/{id}/comments without content
+4. POST /api/issues/{non_existent_id}/comments
 
 **THEN / EXPECTED_RESULT**
-- Validation errors return 400 with field-specific messages
-- Authentication errors return 401 with clear login prompt
-- Not found errors return 404 with resource information
-- Invalid JSON returns 400 with parsing error details
-- Server errors return 500 with generic message
-- Error responses follow consistent JSON format
-- Error messages do not expose sensitive information (passwords, stack traces)
-- All errors include appropriate HTTP status codes
+- Valid comment returns 201 with comment object
+- Comment is linked to correct issue (issue_id)
+- author_id is set to authenticated user's ID
+- created_at timestamp is set automatically
+- Empty content returns 400 validation error
+- Non-existent issue returns 404
 
 **TRACE**
-- SRS: NFR-REL-002, NFR-SEC-003
-- SDS: SDS-ERR-001
+- SRS: FR-COMMENT-001, DATA-COMMENT-001
+- SDS: SDS-DES-BE-002, SDS-DES-BE-003
 
 ---
 
 #### STS-TC-INT-011
 
 **TITLE**
-Database Transaction Management Integration
+Get Comments for Issue
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests get comments API endpoint
 
 **DESCRIPTION**
-Verify database transactions are properly managed for data consistency.
+Verify that comments endpoint returns all comments for an issue in chronological order.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database is available
-- Valid session token for user
+- Test database contains issue with multiple comments
+- Comments have different timestamps
+- API server is running
+- Valid session is available
 
 **WHEN / TEST_STEPS**
-1. Send POST request to create issue with valid data
-2. Simulate database error during issue creation (e.g., constraint violation)
-3. Verify no partial data is committed to database
-4. Send POST request to create comment on non-existent issue
-5. Verify comment is not created (referential integrity)
-6. Send DELETE request to delete issue with comments
-7. Verify both issue and comments are deleted (cascade)
-8. Verify database is in consistent state after each operation
+1. GET /api/issues/{id}/comments with valid session
+2. Verify comment order in response
+3. GET /api/issues/{non_existent_id}/comments
 
 **THEN / EXPECTED_RESULT**
-- Failed operations do not leave partial data
-- Transactions are rolled back on error
-- Referential integrity is maintained
-- Cascade operations are atomic
-- Database is always in consistent state
-- No orphaned records exist
+- Returns 200 with array of comments
+- All comments for the issue are included
+- Comments are ordered by created_at ascending (oldest first)
+- Each comment includes author username and content
+- Non-existent issue returns 404
 
 **TRACE**
-- SRS: NFR-REL-001, DB-001, DB-002, DB-003, DB-004
-- SDS: SDS-DES-DB-002
+- SRS: FR-COMMENT-002
+- SDS: SDS-DES-BE-002, SDS-INT-API-001
 
 ---
+
+### 4.4 Frontend Integration Tests
 
 #### STS-TC-INT-012
 
 **TITLE**
-Frontend-Backend API Integration
+Login Page API Integration
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests login form submission to API
 
 **DESCRIPTION**
-Verify frontend correctly communicates with backend API including authentication and error handling.
+Verify that login page correctly submits credentials to API and handles responses.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend development server is running
-- Test database is available
-- Browser environment or API client
+- Frontend app is running
+- API server is running
+- Test user exists in database
 
 **WHEN / TEST_STEPS**
-1. Load frontend application
-2. Attempt to access protected route without authentication
-3. Verify redirect to login page
-4. Login with valid credentials
-5. Verify session token is stored
-6. Verify protected route is accessible
-7. Navigate to issue list
-8. Verify API call includes session token
-9. Verify issue list is displayed
-10. Logout
-11. Verify session token is cleared
-12. Verify redirect to login page
+1. Navigate to login page
+2. Submit form with correct credentials
+3. Submit form with wrong credentials
+4. Verify session cookie is set
+5. Verify redirection after successful login
 
 **THEN / EXPECTED_RESULT**
-- Unauthenticated access redirects to login
-- Login creates session and stores token
-- Session token is sent with subsequent API requests
-- Protected routes are accessible with valid session
-- API responses are correctly parsed and displayed
-- Logout clears session and redirects
-- Frontend handles API errors gracefully
-- Loading states are displayed during API calls
-- User is informed of errors with clear messages
+- Correct credentials redirect to issue list
+- Session cookie is set in browser
+- Wrong credentials show error message
+- No redirection on failed login
+- Loading state is shown during request
 
 **TRACE**
-- SRS: FR-AUTH-002, FR-AUTH-003, FR-AUTH-004, FR-ISSUE-005
-- SDS: SDS-DES-FE-001, SDS-DES-FE-002, SDS-INT-002
+- SRS: FR-AUTH-002, UI-AUTH-001, NFR-USB-001
+- SDS: SDS-INT-FE-001, SDS-INT-API-001
 
 ---
 
 #### STS-TC-INT-013
 
 **TITLE**
-API Versioning Integration
+Issue List Page Data Loading
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests issue list API integration
 
 **DESCRIPTION**
-Verify API versioning strategy and backward compatibility.
+Verify that issue list page correctly loads and displays issues from API.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- API endpoints are available with /api/v1/ prefix
-- Test database is available
-- Valid session token for user
+- Frontend app is running
+- API server is running
+- Database contains test issues
+- User is authenticated
 
 **WHEN / TEST_STEPS**
-1. Send GET request to /api/v1/issues with session token
-2. Verify response returns 200 status
-3. Send GET request to /api/issues (without version)
-4. Verify response returns 404 or appropriate version error
-5. Send POST request to /api/v1/issues with valid data
-6. Verify issue is created successfully
-7. Verify response follows v1 API structure
-8. Test different API endpoints with version prefix
+1. Navigate to issue list page
+2. Verify issues are displayed
+3. Apply status filter
+4. Enter search term
+5. Verify API calls are made correctly
 
 **THEN / EXPECTED_RESULT**
-- API endpoints are accessible with /api/v1/ prefix
-- Endpoints without version prefix return appropriate error
-- All v1 endpoints follow consistent structure
-- API version is clearly indicated in response
-- Breaking changes would increment version number
-- Version compatibility is maintained
-- API documentation clearly indicates version
-- Version-specific changes are properly isolated
+- Issues are fetched and displayed
+- Loading state is shown during fetch
+- Status filter updates displayed issues
+- Search term updates displayed issues
+- Error handling works for failed requests
 
 **TRACE**
-- CAS: CAS-IC-002
-- SRS: API-004, NFR-MAI-001
-- SDS: SDS-INT-002
+- SRS: FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001
+- SDS: SDS-INT-FE-001, SDS-INT-API-001
 
 ---
 
 #### STS-TC-INT-014
 
 **TITLE**
-CORS Configuration Integration
+Create Issue Form Submission
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests create issue form to API integration
 
 **DESCRIPTION**
-Verify CORS configuration allows secure cross-origin requests from frontend.
+Verify that create issue form correctly submits data to API and handles responses.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend development server is running on different origin
-- Test database is available
-- Browser environment or API client
+- Frontend app is running
+- API server is running
+- User is authenticated
 
 **WHEN / TEST_STEPS**
-1. Send OPTIONS preflight request from frontend origin
-2. Verify CORS headers are returned correctly
-3. Send GET request with Origin header from allowed frontend
-4. Verify request succeeds with appropriate CORS headers
-5. Send GET request with Origin header from disallowed origin
-6. Verify request is rejected or CORS headers are not set
-7. Verify Access-Control-Allow-Methods header includes allowed methods
-8. Verify Access-Control-Allow-Headers header includes required headers
-9. Test credentials configuration for authenticated requests
+1. Navigate to issue creation page
+2. Fill form with valid data
+3. Submit form
+4. Submit form with invalid data
+5. Verify redirection and error handling
 
 **THEN / EXPECTED_RESULT**
-- Preflight requests return correct CORS headers
-- Allowed origins are accepted with proper headers
-- Disallowed origins are rejected
-- Appropriate HTTP methods are configured (GET, POST, PUT, DELETE)
-- Required headers are allowed (Authorization, Content-Type)
-- Credentials are configured correctly for authenticated requests
-- CORS configuration follows security best practices
-- Frontend can successfully make cross-origin requests
+- Valid data redirects to issue detail page
+- New issue appears in issue list
+- Validation errors are displayed for invalid data
+- Form shows loading state during submission
+- Success notification is shown
 
 **TRACE**
-- CAS: CAS-IC-001, CAS-AC-003
-- SRS: NFR-SEC-002, NFR-POR-002
-- SDS: SDS-INT-001, SDS-INT-002, SDS-XCUT-001
+- SRS: FR-ISSUE-001, NFR-USB-001
+- SDS: SDS-INT-FE-001, SDS-INT-API-001
 
 ---
 
 #### STS-TC-INT-015
 
 **TITLE**
-Database Connection Pool Integration
+Session Expiry Handling
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests frontend handling of expired sessions
 
 **DESCRIPTION**
-Verify database connection pool management and resource cleanup.
+Verify that frontend correctly handles 401 responses and redirects to login.
 
-**GIVEN / PREREQUISITES**
-- FastAPI server is running
-- SQLAlchemy is configured with connection pooling
-- Test database is available
-- Valid session tokens for multiple users
+**GIVEN / PRREQUISITES**
+- Frontend app is running
+- API server is running
+- User has expired session
 
 **WHEN / TEST_STEPS**
-1. Send 50 concurrent API requests to create issues
-2. Monitor database connection pool usage
-3. Verify all requests complete successfully
-4. Verify connections are returned to pool after requests
-5. Send requests in rapid succession
-6. Verify connection pool does not exceed maximum size
-7. Simulate long-running query
-8. Verify connection is not prematurely released
-9. Verify database sessions are properly scoped to requests
-10. Check for connection leaks after multiple requests
+1. Attempt to access protected page with expired session
+2. API returns 401
+3. Verify frontend behavior
 
 **THEN / EXPECTED_RESULT**
-- Connection pool handles concurrent requests efficiently
-- Connections are properly reused from pool
-- Pool size does not exceed configured maximum
-- Connections are released back to pool after request completion
-- No connection leaks occur
-- Database sessions are scoped to individual requests
-- Long-running queries maintain connection until completion
-- Connection pool configuration supports expected load
-- Resource utilization remains stable
+- User is redirected to login page
+- Auth state is cleared
+- Error message is displayed
+- Current location is saved for post-login redirect
 
 **TRACE**
-- CAS: CAS-IC-004
-- SRS: NFR-PERF-001, NFR-PERF-002, NFR-REL-001
-- SDS: SDS-INT-003, SDS-DES-DB-002
+- SRS: FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-ERR-FE-001, SDS-DES-FE-004
 
 ---
+
+### 4.5 Error Handling Integration Tests
 
 #### STS-TC-INT-016
 
 **TITLE**
-Session Lifecycle Integration
+API Error Response Handling
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests frontend handling of various API error responses
 
 **DESCRIPTION**
-Verify complete session lifecycle from creation to expiration and cleanup.
+Verify that frontend correctly displays appropriate error messages for different error types.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database is available
-- Registered user with known credentials
-- Current time is tracked
+- Frontend app is running
+- API server is running
+- Various error conditions can be simulated
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/auth/login with valid credentials
-2. Verify session is created in database with expiration time
-3. Verify session token is returned in response
-4. Send authenticated request using session token
-5. Verify session is validated and user is authenticated
-6. Send POST request to /api/auth/logout
-7. Verify session is invalidated in database
-8. Attempt to use invalidated session token
-9. Verify request is rejected with 401 status
-10. Wait for session to expire (or simulate expired session)
-11. Attempt to use expired session token
-12. Verify request is rejected with 401 status
-13. Verify expired sessions are cleaned up from database
+1. Trigger 400 validation error
+2. Trigger 401 unauthorized error
+3. Trigger 403 forbidden error
+4. Trigger 404 not found error
+5. Trigger 409 conflict error
+6. Trigger 500 server error
+7. Verify error display for each
 
 **THEN / EXPECTED_RESULT**
-- Session creation stores session in database
-- Session token is cryptographically secure
-- Session expiration time is set correctly
-- Valid session allows access to protected endpoints
-- Logout immediately invalidates session
-- Invalidated sessions cannot be used
-- Expired sessions are rejected
-- Session expiration is checked on each authenticated request
-- Expired sessions are cleaned up from database
-- Session lifecycle management is secure and reliable
+- Each error type shows appropriate message
+- Error messages are user-friendly
+- Technical details are hidden from users
+- Errors can be dismissed
+- Multiple errors are handled correctly
 
 **TRACE**
-- CAS: CAS-IC-003, CAS-DC-006
-- SRS: FR-AUTH-002, FR-AUTH-003, FR-AUTH-004, NFR-SEC-002
-- SDS: SDS-DES-BE-001, SDS-DES-BE-004, SDS-FLW-001
+- SRS: NFR-USB-001, NFR-REL-001
+- SDS: SDS-ERR-FE-001, SDS-INT-API-001
 
 ---
 
 #### STS-TC-INT-017
 
 **TITLE**
-Error Propagation Across Layers Integration
+Database Transaction Rollback
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests database transaction rollback on error
 
 **DESCRIPTION**
-Verify error propagation and transformation across architectural layers.
+Verify that database operations are rolled back on error to maintain data integrity.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
+- API server is running
 - Test database is available
-- Valid session token for user
-- Various error scenarios can be triggered
+- Error can be simulated during transaction
 
 **WHEN / TEST_STEPS**
-1. Attempt to create issue with invalid data (triggers validation error)
-2. Verify API layer catches validation error
-3. Verify appropriate HTTP status code (400) is returned
-4. Verify error message is clear and actionable
-5. Attempt to access non-existent issue (triggers not found error)
-6. Verify Service layer throws business exception
-7. Verify API layer converts to HTTP 404 response
-8. Simulate database connection failure (triggers repository error)
-9. Verify Repository layer catches database error
-10. Verify Service layer catches repository exception
-11. Verify API layer converts to HTTP 500 response
-12. Verify generic error message is returned (no sensitive data)
-13. Verify error details are logged server-side
+1. Initiate operation that requires multiple database writes
+2. Simulate error during operation
+3. Query database for partial writes
 
 **THEN / EXPECTED_RESULT**
-- Repository layer catches database errors and wraps in domain exceptions
-- Service layer catches repository exceptions and wraps in business exceptions
-- API layer catches service exceptions and converts to HTTP error responses
-- Each layer preserves error context for debugging
-- Error messages are appropriate for each layer
-- Frontend receives HTTP status codes and user-friendly messages
-- Sensitive information is not exposed in error responses
-- Error details are logged server-side for debugging
-- Error propagation follows layered architecture constraints
+- No partial data is written to database
+- Transaction is completely rolled back
+- Error is returned to client
+- Database remains in consistent state
 
 **TRACE**
-- CAS: CAS-IC-005, CAS-AC-004
-- SRS: NFR-REL-002, NFR-USA-002, NFR-SEC-003
-- SDS: SDS-ERR-001, SDS-ERR-002, SDS-DES-BE-001, SDS-DES-BE-002, SDS-DES-DB-002
+- SRS: NFR-REL-002
+- SDS: SDS-ERR-DB-001, SDS-DES-BE-004
 
 ---
 
 #### STS-TC-INT-018
 
 **TITLE**
-Session Token Transmission Integration
+CORS Headers Configuration
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests CORS middleware configuration
 
 **DESCRIPTION**
-Verify session token transmission via multiple mechanisms (cookie and header).
+Verify that CORS headers are correctly configured for cross-origin requests.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Test database contains valid session
-- Browser environment or API client
+- API server is running
+- Frontend origin is configured in allowed origins
+- CORS middleware is enabled
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/auth/login with credentials
-2. Verify session token is returned in response
-3. Verify session token is set in httpOnly cookie
-4. Send GET request to /api/issues with session cookie
-5. Verify request is authenticated successfully
-6. Send GET request to /api/issues with Authorization header (Bearer token)
-7. Verify request is authenticated successfully
-8. Send GET request without session token (no cookie or header)
-9. Verify request is rejected with 401 status
-10. Send GET request with invalid session cookie
-11. Verify request is rejected with 401 status
-12. Send GET request with invalid Authorization header
-13. Verify request is rejected with 401 status
+1. Send OPTIONS preflight request from frontend origin
+2. Send GET request with Origin header from frontend
+3. Send request from unauthorized origin
+4. Verify CORS headers in responses
+5. Attempt request with credentials
 
 **THEN / EXPECTED_RESULT**
-- Session token is set in httpOnly cookie on login
-- Session token can be transmitted via cookie
-- Session token can be transmitted via Authorization header
-- Both transmission mechanisms are supported
-- Missing token is rejected with 401 status
-- Invalid token in cookie is rejected with 401 status
-- Invalid token in header is rejected with 401 status
-- Cookie security settings are configured (httpOnly, Secure, SameSite)
-- Token transmission follows security best practices
-- Session validation works consistently for both mechanisms
+- Preflight request returns 200/204 with correct CORS headers
+- Access-Control-Allow-Origin contains frontend origin
+- Access-Control-Allow-Methods includes GET, POST, PUT, DELETE
+- Access-Control-Allow-Credentials is true
+- Unauthorized origin is rejected or restricted
+- Credentials (cookies) are allowed in requests
 
 **TRACE**
-- CAS: CAS-IC-001, CAS-IC-003, CAS-TC-004
-- SRS: FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-DES-BE-001, SDS-DES-BE-004, SDS-XCUT-001
+- SRS: NFR-PORT-001
+- SDS: SDS-XCUT-CORS-001
+- CAS: CAS-IC-002
 
 ---
 
 #### STS-TC-INT-019
 
 **TITLE**
-Layered Architecture Integration
+Stateless Backend Request Independence
 
 **LAYER**
-INTEGRATION - Tests component interactions with real dependencies
+INTEGRATION - Tests stateless backend design
 
 **DESCRIPTION**
-Verify strict layered architecture with correct dependency direction (API → Service → Repository).
+Verify that backend processes each request independently without storing application state between requests.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running with layered architecture
-- Test database is available
-- Valid session token for user
-- All layers are implemented correctly
+- API server is running
+- Multiple authenticated users exist
+- Test can make concurrent requests
 
 **WHEN / TEST_STEPS**
-1. Send POST request to /api/issues (API Layer)
-2. Verify API endpoint receives request
-3. Verify API endpoint calls Service layer (not Repository directly)
-4. Verify Service layer contains business logic and validation
-5. Verify Service layer calls Repository layer
-6. Verify Repository layer performs database operations
-7. Verify Repository returns ORM model to Service
-8. Verify Service transforms to domain object and returns to API
-9. Verify API transforms to JSON response
-10. Verify no layer skips another layer
-11. Verify no circular dependencies between layers
-12. Test all CRUD operations follow same layer pattern
+1. User A makes request that would modify server state if stateful
+2. User B makes same request immediately after
+3. Verify results are independent
+4. Simulate server restart (if applicable in test environment)
+5. Verify requests work correctly after restart
 
 **THEN / EXPECTED_RESULT**
-- API Layer handles HTTP concerns only (request/response)
-- API Layer delegates to Service layer for business logic
-- Service Layer contains validation and business rules
-- Service Layer delegates to Repository layer for data access
-- Repository Layer handles database operations only
-- No layer accesses database except Repository layer
-- No layer has HTTP concerns except API layer
-- Data flows downward: API → Service → Repository → Database
-- Results flow upward: Database → Repository → Service → API
-- Each layer has single, well-defined responsibility
-- Layered architecture constraints are enforced
+- Each request returns result based only on its inputs and database state
+- No request affects another request's outcome
+- No application-level state persists between requests
+- All persistent state is in database only
+- Server restart does not affect request processing (except active sessions)
 
 **TRACE**
-- CAS: CAS-AC-004, CAS-AC-005, CAS-DC-003, CAS-DC-004
-- SRS: NFR-MAI-001, NFR-MAI-002, DB-001, DB-002
-- SDS: SDS-DES-BE-001, SDS-DES-BE-002, SDS-DES-BE-003, SDS-DES-DB-002
+- SRS: SRS Section 2.5
+- SDS: SDS-DES-BE-004, SDS-DES-BE-005
+- CAS: CAS-AC-003
 
 ---
 
-### 3.3 End-to-End Test Suite
+#### STS-TC-INT-020
+
+**TITLE**
+Standard API Response Format
+
+**LAYER**
+INTEGRATION - Tests standardized API response structure
+
+**DESCRIPTION**
+Verify that all API responses follow consistent format for success and error cases.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Various endpoints can be called
+- Valid authentication is available
+
+**WHEN / TEST_STEPS**
+1. Call successful endpoint (GET /api/issues)
+2. Call endpoint returning single item (GET /api/issues/{id})
+3. Call endpoint with validation error (POST with invalid data)
+4. Call endpoint with not found error
+5. Call endpoint with unauthorized error
+6. Verify response structure for each
+
+**THEN / EXPECTED_RESULT**
+- Success responses contain data field and status field
+- Single item responses have data as object
+- List responses have data as array
+- Error responses contain error object with code, message fields
+- Error responses contain status field set to "error"
+- All responses are parseable JSON
+- Response format is consistent across all endpoints
+
+**TRACE**
+- SRS: NFR-USB-001
+- SDS: SDS-INT-API-001
+- CAS: CAS-INT-001
+
+---
+
+#### STS-TC-INT-021
+
+**TITLE**
+Request Schema Validation - Field Level
+
+**LAYER**
+INTEGRATION - Tests request schema validation with detailed field errors
+
+**DESCRIPTION**
+Verify that API endpoints return field-specific validation errors for invalid inputs.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Pydantic schemas are configured for all endpoints
+- Valid session is available
+
+**WHEN / TEST_STEPS**
+1. POST /api/issues with missing required fields
+2. POST /api/issues with invalid status value
+3. POST /api/issues with invalid priority value
+4. POST /api/issues with title exceeding max length
+5. POST /api/auth/register with invalid username format
+6. Verify error responses
+
+**THEN / EXPECTED_RESULT**
+- Returns 400 status code for validation errors
+- Error response includes field names
+- Each field error has specific message
+- Multiple field errors are returned together
+- Error format allows frontend to display field-level errors
+- No SQL injection is possible through validated inputs
+
+**TRACE**
+- SRS: BR-ISSUE-001, BR-ISSUE-003, BR-AUTH-001, BR-AUTH-002
+- SDS: SDS-XCUT-VAL-001
+- CAS: CAS-DC-004, CAS-INT-002
+
+---
+
+#### STS-TC-INT-022
+
+**TITLE**
+Layered Architecture - Service Layer Isolation
+
+**LAYER**
+INTEGRATION - Tests that business logic resides in service layer
+
+**DESCRIPTION**
+Verify that API routes delegate to services and business logic is not in route handlers.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Test database is available
+- Valid session exists
+
+**WHEN / TEST_STEPS**
+1. Call API endpoint that requires business logic
+2. Verify service method is called
+3. Attempt direct database access from API layer (should fail)
+4. Verify API routes only handle request/response
+
+**THEN / EXPECTED_RESULT**
+- API route delegates to service method
+- Business logic (validation, rules) is in service
+- API route contains no database queries
+- Service is testable without HTTP layer
+- Service accepts database session as parameter
+- No business logic in route handlers
+
+**TRACE**
+- SRS: NFR-MAINT-001
+- SDS: SDS-DES-BE-003
+- CAS: CAS-AC-002, CAS-AC-006
+
+---
+
+#### STS-TC-INT-023
+
+**TITLE**
+ORM Cascade Delete - Issue with Comments
+
+**LAYER**
+INTEGRATION - Tests ORM cascade behavior for related entities
+
+**DESCRIPTION**
+Verify that deleting an issue cascades to associated comments as defined in ORM models.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Test database is available
+- Issue exists with multiple comments
+- User is authenticated as issue reporter
+
+**WHEN / TEST_STEPS**
+1. Create issue with multiple comments
+2. Verify comments exist in database
+3. Delete the issue
+4. Query database for deleted issue
+5. Query database for associated comments
+
+**THEN / EXPECTED_RESULT**
+- Issue is successfully deleted
+- Associated comments are cascade deleted
+- No orphaned comments remain in database
+- Cascade is defined at ORM model level
+- No manual deletion of comments required
+- Foreign key constraints are maintained
+
+**TRACE**
+- SRS: FR-ISSUE-004, DATA-COMMENT-001
+- SDS: SDS-DES-DB-001
+- CAS: CAS-AC-007, CAS-INT-005
+
+---
+
+#### STS-TC-INT-024
+
+**TITLE**
+Database Session Lifecycle Management
+
+**LAYER**
+INTEGRATION - Tests database session lifecycle through multiple operations
+
+**DESCRIPTION**
+Verify that database sessions are properly created, used, and closed for each request.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Test database is available
+- Valid session exists
+
+**WHEN / TEST_STEPS**
+1. Make API request that queries database
+2. Make API request that writes to database
+3. Make API request that causes error
+4. Verify no session leaks
+5. Verify transaction handling
+
+**THEN / EXPECTED_RESULT**
+- New session is created for each request
+- Session is properly injected via dependency
+- Session is closed after request completes
+- No manual session.close() in route handlers
+- Session scope is limited to single request
+- Transaction commit/rollback handled by service layer
+
+**TRACE**
+- SRS: NFR-REL-002
+- SDS: SDS-DES-BE-004, SDS-INT-DB-001
+- CAS: CAS-INT-006, CAS-IC-005
+
+---
+
+#### STS-TC-INT-025
+
+**TITLE**
+RESTful API - HTTP Method Semantics
+
+**LAYER**
+INTEGRATION - Tests RESTful API method compliance
+
+**DESCRIPTION**
+Verify that API endpoints follow RESTful conventions for HTTP methods.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Valid session is available
+- Test data exists
+
+**WHEN / TEST_STEPS**
+1. Use GET for retrieval (verify no side effects)
+2. Use POST for creation
+3. Use PUT/PATCH for updates
+4. Use DELETE for deletion
+5. Verify idempotency of safe methods (GET, PUT, DELETE)
+6. Verify non-idempotency of POST
+
+**THEN / EXPECTED_RESULT**
+- GET requests return data without modification
+- POST requests create new resources
+- PUT/PATCH requests update existing resources
+- DELETE requests remove resources
+- Multiple identical GET requests return same result
+- Multiple identical POST requests create multiple resources
+- HTTP status codes follow semantic meaning (200, 201, 204, 404, etc.)
+
+**TRACE**
+- SRS: API-AUTH-001, API-ISSUE-001, API-COMMENT-001
+- SDS: SDS-INT-API-001
+- CAS: CAS-IC-001
+
+---
+
+#### STS-TC-INT-026
+
+**TITLE**
+Session Expiration Enforcement
+
+**LAYER**
+INTEGRATION - Tests session expiration time enforcement
+
+**DESCRIPTION**
+Verify that sessions expire based on configured expiration time and are rejected after expiry.
+
+**GIVEN / PREREQUISITES**
+- API server is running
+- Session expiration time is configured
+- Database can be manipulated to set expiration times
+
+**WHEN / TEST_STEPS**
+1. Create session with current timestamp
+2. Use session immediately (should work)
+3. Manually set session expires_at to past time
+4. Attempt to use expired session
+5. Verify session is rejected
+
+**THEN / EXPECTED_RESULT**
+- Valid session returns user data
+- Session contains expires_at field
+- Expired session returns 401 Unauthorized
+- Session validation compares current time to expires_at
+- Expired session cannot access protected endpoints
+- Session expiration is enforced on every protected request
+
+**TRACE**
+- SRS: FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
+- CAS: CAS-DC-001
+
+---
+
+#### STS-TC-INT-027
+
+**TITLE**
+Frontend State Synchronization with Backend
+
+**LAYER**
+INTEGRATION - Tests frontend state updates after backend operations
+
+**DESCRIPTION**
+Verify that frontend state correctly synchronizes with backend state after mutations.
+
+**GIVEN / PREREQUISITES**
+- Frontend app is running
+- API server is running
+- User is authenticated
+- Issue list page is displayed
+
+**WHEN / TEST_STEPS**
+1. Load issue list (capture initial state)
+2. Create new issue via form
+3. Verify state updates without full page reload
+4. Update existing issue
+5. Verify state reflects changes
+6. Delete issue
+7. Verify state updates correctly
+
+**THEN / EXPECTED_RESULT**
+- Initial state is loaded from API
+- After create, new issue appears in list without reload
+- State update triggers re-render
+- After update, modified data is reflected
+- After delete, item is removed from state
+- State remains consistent with backend
+- No duplicate entries in state
+
+**TRACE**
+- SRS: FR-ISSUE-001, FR-ISSUE-003, FR-ISSUE-004
+- SDS: SDS-DES-FE-003, SDS-INT-FE-001
+- CAS: CAS-AC-005, CAS-DC-005
+
+---
+
+---
+
+## 5. Test Specifications - E2E Test Suite
 
 > E2E tests verify complete user workflows through the UI.
 > Real browser, server, and database are used.
 > Tests execute slowly (seconds to tens of seconds).
 
+### 5.1 Authentication E2E Tests
+
 #### STS-TC-E2E-001
 
 **TITLE**
-User Registration and Login Workflow
+Complete User Registration and Login Flow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests complete registration workflow through UI
 
 **DESCRIPTION**
-Verify complete user registration and login workflow through browser UI.
+Verify that a new user can register, automatically log in, and access the application.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available and empty
-- Browser automation tool is available (Playwright, Selenium)
+- Browser is open
+- Application is running at localhost
+- Database is empty (no existing users)
 
 **WHEN / TEST_STEPS**
-1. Navigate to registration page
-2. Fill registration form with username and password
-3. Submit registration form
-4. Verify user is redirected to main application
-5. Verify user is logged in (session created)
-6. Logout
-7. Navigate to login page
-8. Fill login form with registered credentials
-9. Submit login form
-10. Verify user is redirected to main application
-11. Verify user is logged in
+1. Navigate to application URL
+2. Redirected to login page (not authenticated)
+3. Click "Register" link
+4. Fill registration form with valid username and password
+5. Submit registration form
+6. Verify redirection to issue list
+7. Verify user is logged in
+8. Verify session cookie is set
 
 **THEN / EXPECTED_RESULT**
-- Registration form is accessible and functional
-- Registration creates user account
-- User is automatically logged in after registration
-- Logout successfully terminates session
-- Login form is accessible and functional
-- Login with correct credentials succeeds
-- Session is maintained across page navigation
-- UI reflects authenticated state
-- User can access protected features
-- Workflow completes without errors
+- Registration form is accessible
+- Successful registration redirects to issue list
+- User is automatically logged in
+- Username is displayed in UI
+- Issue list page is loaded
+- Session cookie is present in browser
 
 **TRACE**
-- SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
-- SDS: SDS-DES-FE-001, SDS-FLW-001, SDS-INT-001
+- SRS: FR-AUTH-001, UI-AUTH-001, UI-AUTH-002
+- SDS: SDS-DES-FE-002, SDS-DES-FE-004
 
 ---
 
 #### STS-TC-E2E-002
 
 **TITLE**
-Create Issue Workflow
+Complete Login and Logout Flow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests complete login/logout workflow through UI
 
 **DESCRIPTION**
-Verify complete issue creation workflow from login to issue persistence.
+Verify that a user can log in, access protected pages, and log out securely.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available
-- User is logged in
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- Test user exists in database
 
 **WHEN / TEST_STEPS**
-1. Login with valid credentials
-2. Navigate to create issue page
-3. Fill issue form with title, description, status, priority
-4. Select assignee from dropdown
-5. Submit issue form
-6. Verify redirect to issue detail page
-7. Verify issue details are displayed correctly
-8. Navigate back to issue list
-9. Verify new issue appears in list
+1. Navigate to application URL (not authenticated)
+2. Enter valid username and password
+3. Click login button
+4. Verify redirection to issue list
+5. Navigate to issue detail page
+6. Click logout button
+7. Verify redirection to login page
+8. Attempt to access issue list (not authenticated)
 
 **THEN / EXPECTED_RESULT**
-- Create issue page is accessible to authenticated users
-- Issue form is displayed with all required fields
-- Form validation prevents submission without title
-- Successful creation redirects to issue detail page
-- Issue detail page displays all issue fields correctly
-- Issue appears in issue list with correct information
-- Reporter field is set to current user
-- Status defaults to "Open" if not specified
-- Workflow completes without errors
-- UI provides clear feedback at each step
+- Login form is displayed
+- Successful login redirects to issue list
+- All pages are accessible while logged in
+- Logout button is visible in UI
+- Logout redirects to login page
+- Protected pages redirect to login after logout
+- Session cookie is cleared
 
 **TRACE**
-- SRS: FR-ISSUE-001, FR-ISSUE-002, FR-ISSUE-005, BR-003, BR-004
-- SDS: SDS-DES-FE-002, SDS-FLW-002
+- SRS: FR-AUTH-002, FR-AUTH-004, UI-AUTH-001
+- SDS: SDS-DES-FE-002, SDS-DES-FE-004
 
 ---
 
 #### STS-TC-E2E-003
 
 **TITLE**
-Edit Issue Workflow
+Session Persistence Across Navigation
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests session persistence during user navigation
 
 **DESCRIPTION**
-Verify complete issue edit workflow from accessing edit form to updating issue.
+Verify that user session persists across page navigation and browser refresh.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database contains existing issue
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
 
 **WHEN / TEST_STEPS**
-1. Navigate to issue detail page for existing issue
-2. Click edit button
-3. Verify edit form is pre-populated with current issue data
-4. Modify issue title and status
-5. Submit edit form
-6. Verify redirect to issue detail page
-7. Verify issue details are updated correctly
-8. Verify updated_at timestamp is changed
+1. Navigate to issue list page
+2. Refresh browser page
+3. Navigate to issue detail page
+4. Navigate back to issue list
+5. Open new tab and navigate to application
+6. Verify session is maintained
 
 **THEN / EXPECTED_RESULT**
-- Edit button is accessible on issue detail page
-- Edit form is pre-populated with current issue data
-- Reporter field is disabled or hidden (cannot be modified)
-- Form validation prevents submission without title
-- Successful update redirects to issue detail page
-- Issue detail page displays updated information
-- Updated issue appears correctly in issue list
-- updated_at timestamp reflects last modification
-- Workflow completes without errors
+- User remains authenticated after refresh
+- User data is displayed correctly
+- Session cookie is persistent
+- Session works across browser tabs
+- No re-authentication is required
 
 **TRACE**
-- SRS: FR-ISSUE-003, BR-004
-- SDS: SDS-DES-FE-002, SDS-FLW-002
+- SRS: FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
 
 ---
 
 #### STS-TC-E2E-004
 
 **TITLE**
-Delete Issue Workflow
+Unauthenticated Access Control
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests access control for unauthenticated users
 
 **DESCRIPTION**
-Verify complete issue deletion workflow including confirmation and cascade deletion.
+Verify that unauthenticated users are redirected to login and cannot access protected pages.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database contains existing issue with comments
-- User is logged in
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- No user is logged in
 
 **WHEN / TEST_STEPS**
-1. Navigate to issue detail page for existing issue
-2. Verify issue displays associated comments
-3. Click delete button
-4. Verify confirmation dialog is displayed
-5. Confirm deletion
-6. Verify redirect to issue list page
-7. Verify deleted issue no longer appears in list
-8. Attempt to navigate to deleted issue URL directly
-9. Verify 404 or redirect to issue list
+1. Navigate directly to issue list URL
+2. Navigate directly to issue detail URL
+3. Attempt to access any protected route
+4. Verify redirection to login
 
 **THEN / EXPECTED_RESULT**
-- Delete button is accessible on issue detail page
-- Confirmation dialog prevents accidental deletion
-- Confirming deletion removes issue immediately
-- All associated comments are cascade deleted
-- Issue list no longer displays deleted issue
-- Direct navigation to deleted issue returns 404 or redirect
-- User receives clear feedback about deletion
-- Workflow completes without errors
-- Database is in consistent state after deletion
+- All protected routes redirect to login
+- Login page is displayed
+- Original URL is saved for redirect after login
+- No protected content is visible
 
 **TRACE**
-- SRS: FR-ISSUE-004, BR-004
-- SDS: SDS-DES-FE-002
+- SRS: FR-AUTH-003, NFR-SEC-003
+- SDS: SDS-DES-FE-004, SDS-XCUT-SEC-001
 
 ---
+
+### 5.2 Issue Management E2E Tests
 
 #### STS-TC-E2E-005
 
 **TITLE**
-Filter and Search Issues Workflow
+Create Issue Workflow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests complete issue creation workflow
 
 **DESCRIPTION**
-Verify complete issue filtering and search workflow through browser UI.
+Verify that authenticated user can create new issues through the UI.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database contains multiple issues with various statuses and titles
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Issue list page is displayed
 
 **WHEN / TEST_STEPS**
-1. Navigate to issue list page
-2. Verify all issues are displayed
-3. Select status filter "Open"
-4. Verify only "Open" issues are displayed
-5. Select status filter "In Progress"
-6. Verify only "In Progress" issues are displayed
-7. Reset status filter to "All"
-8. Enter search term in search box
-9. Verify only issues matching search term are displayed
-10. Clear search term
-11. Verify all issues are displayed again
-12. Combine status filter with search term
-13. Verify issues matching both criteria are displayed
+1. Click "New Issue" or "Create Issue" button
+2. Fill issue form with title, description, status, priority
+3. Submit form
+4. Verify redirection to issue detail page
+5. Verify issue data is displayed
+6. Navigate back to issue list
+7. Verify new issue appears in list
 
 **THEN / EXPECTED_RESULT**
-- Issue list page displays all issues by default
-- Status filter controls are functional
-- Status filter correctly filters displayed issues
-- Search input field is functional
-- Search correctly filters by title (partial match, case-insensitive)
-- Combining filters uses AND logic
-- Clearing filters restores full issue list
-- Filter state is reflected in UI
-- Workflow completes without errors
-- Filter results update quickly (within 1 second)
+- Issue creation form is displayed
+- All form fields are accessible
+- Required fields are validated
+- Successful creation redirects to detail page
+- All issue fields are displayed correctly
+- Issue appears in list with correct data
+- Success notification is shown
 
 **TRACE**
-- SRS: FR-LIST-001, FR-LIST-002, NFR-PERF-001
-- SDS: SDS-DES-FE-004, SDS-FLW-003
+- SRS: FR-ISSUE-001, UI-ISSUE-001, UI-ISSUE-002
+- SDS: SDS-DES-FE-002, SDS-INT-FE-001
 
 ---
 
 #### STS-TC-E2E-006
 
 **TITLE**
-Add Comment Workflow
+View and Navigate Issues
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests issue viewing and navigation workflow
 
 **DESCRIPTION**
-Verify complete comment addition workflow from issue detail to comment persistence.
+Verify that users can view issue details and navigate between issues.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database contains existing issue
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Multiple issues exist in database
 
 **WHEN / TEST_STEPS**
-1. Navigate to issue detail page
-2. Scroll to comment section
-3. Verify existing comments are displayed (if any)
-4. Enter comment text in comment input field
-5. Submit comment
-6. Verify new comment appears immediately in comment list
-7. Verify comment displays correct author (current user)
-8. Verify comment displays timestamp
-9. Refresh page
-10. Verify comment persists
+1. Navigate to issue list page
+2. Click on an issue card/row
+3. Verify issue detail page is displayed
+4. Navigate back to issue list
+5. Click on a different issue
+6. Verify detail page shows correct issue
+7. Use browser back/forward buttons
 
 **THEN / EXPECTED_RESULT**
-- Comment input field is accessible on issue detail page
-- Comment text field supports multi-line input
-- Submit button is disabled for empty comments
-- Successful submission adds comment to list immediately
-- Comment displays correct author username
-- Comment displays current timestamp
-- Comments are sorted chronologically (oldest first)
-- Comments persist across page refresh
-- Multiple comments can be added in succession
-- Workflow completes without errors
+- Issue list displays all issues
+- Clicking issue navigates to detail page
+- Detail page shows all issue fields
+- Navigation maintains application state
+- Browser history works correctly
+- Each issue displays correct data
 
 **TRACE**
-- SRS: FR-COMMENT-001, FR-COMMENT-002, BR-004
-- SDS: SDS-DES-FE-003
+- SRS: FR-ISSUE-002, FR-ISSUE-005, UI-ISSUE-001, UI-ISSUE-002
+- SDS: SDS-DES-FE-002, SDS-DES-FE-004
 
 ---
 
 #### STS-TC-E2E-007
 
 **TITLE**
-Session Persistence Across Pages
+Edit Issue Workflow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests complete issue editing workflow
 
 **DESCRIPTION**
-Verify user session persists across page navigation and browser refresh.
+Verify that issue reporter or assignee can edit issues through the UI.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available
-- User is logged in
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- User is logged in as issue reporter
+- Issue detail page is displayed
 
 **WHEN / TEST_STEPS**
-1. Login with valid credentials
-2. Verify user is authenticated (UI shows username)
-3. Navigate to issue list page
-4. Verify user remains authenticated
-5. Navigate to create issue page
-6. Verify user remains authenticated
-7. Refresh browser page (F5)
-8. Verify user remains authenticated after refresh
-9. Close and reopen browser
-10. Navigate to application
-11. Verify user session persists if valid
-12. Logout
-13. Verify session is terminated
-14. Attempt to navigate to protected route
-15. Verify redirect to login page
+1. Click "Edit" button on issue detail page
+2. Modify issue title, description, status, priority
+3. Submit changes
+4. Verify updated data is displayed
+5. Verify updated_at timestamp changed
+6. Navigate to issue list
+7. Verify changes are reflected in list
 
 **THEN / EXPECTED_RESULT**
-- Session persists across page navigation
-- Session persists across browser refresh
-- Session token is stored and sent with API requests
-- User remains authenticated throughout session
-- UI consistently shows authenticated state
-- Session expiration redirects to login
-- Logout successfully terminates session
-- After logout, protected routes redirect to login
-- Session management is seamless and transparent to user
-- Workflow completes without errors
+- Edit form is displayed with current values
+- All editable fields are accessible
+- Changes are saved successfully
+- Detail page shows updated values
+- updated_at timestamp is updated
+- List view shows updated values
+- Success notification is shown
 
 **TRACE**
-- SRS: FR-AUTH-003, FR-AUTH-004, NFR-SEC-002
-- SDS: SDS-DES-FE-001, SDS-FLW-001
+- SRS: FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002
+- SDS: SDS-DES-FE-002, SDS-INT-FE-001
 
 ---
 
 #### STS-TC-E2E-008
 
 **TITLE**
-Complete Issue Lifecycle Workflow
+Delete Issue Workflow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests complete issue deletion workflow
 
 **DESCRIPTION**
-Verify complete issue lifecycle from creation through status updates to completion.
+Verify that issue reporter can delete issues through the UI with confirmation.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available
-- User is logged in
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- User is logged in as issue reporter
+- Issue detail page is displayed
 
 **WHEN / TEST_STEPS**
-1. Login with valid credentials
-2. Create new issue with status "Open"
-3. Navigate to issue detail page
-4. Edit issue and change status to "In Progress"
-5. Add comment: "Started working on this"
-6. Navigate to issue list
-7. Verify issue shows "In Progress" status
-8. Navigate back to issue detail
-9. Edit issue and change status to "Done"
-10. Add comment: "Issue completed"
-11. Navigate to issue list
-12. Verify issue shows "Done" status
-13. Logout
+1. Click "Delete" button on issue detail page
+2. Confirm deletion in modal/dialog
+3. Verify redirection to issue list
+4. Verify issue is removed from list
+5. Attempt to navigate to deleted issue URL
 
 **THEN / EXPECTED_RESULT**
-- Issue is created with initial status "Open"
-- Issue status can be updated through edit form
-- Status changes are reflected in issue list
-- Comments can be added at any stage
-- Issue detail page shows current status and all comments
-- Status transitions are recorded (if audit trail is implemented)
-- Complete workflow (Open → In Progress → Done) is supported
-- All changes persist correctly
-- User experience is smooth and intuitive
-- Workflow completes without errors
+- Confirmation dialog is displayed
+- Confirmed deletion proceeds
+- User is redirected to issue list
+- Deleted issue does not appear in list
+- Attempting to access deleted issue shows 404 or redirects
+- Success notification is shown
 
 **TRACE**
-- SRS: FR-ISSUE-001, FR-ISSUE-003, FR-ISSUE-005, FR-COMMENT-001, BR-001
-- SDS: SDS-DES-FE-002, SDS-DES-FE-003, SDS-FLW-002
+- SRS: FR-ISSUE-004, UI-ISSUE-002, BR-ISSUE-002
+- SDS: SDS-DES-FE-002, SDS-INT-FE-001
 
 ---
 
 #### STS-TC-E2E-009
 
 **TITLE**
-Error Handling and Validation Workflow
+Filter Issues by Status
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests issue filtering workflow through UI
 
 **DESCRIPTION**
-Verify UI correctly displays validation errors and handles API errors gracefully.
+Verify that users can filter issues by status and the filter updates the displayed issues.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Issue list page contains issues with various statuses
+- Issue list page is displayed
 
 **WHEN / TEST_STEPS**
-1. Navigate to create issue page
-2. Attempt to submit form without filling title
-3. Verify validation error is displayed
-4. Fill title and submit form
-5. Simulate network error (disconnect network)
-6. Attempt to create issue
-7. Verify user-friendly error message is displayed
-8. Reconnect network
-9. Login with invalid credentials
-10. Verify authentication error is displayed clearly
-11. Navigate to non-existent issue URL
-12. Verify 404 error page is displayed
+1. Note initial issue count
+2. Select "Open" status filter
+3. Verify only Open issues are displayed
+4. Select "In Progress" status filter
+5. Verify only In Progress issues are displayed
+6. Select "Done" status filter
+7. Clear all filters
+8. Verify all issues are displayed
 
 **THEN / EXPECTED_RESULT**
-- Form validation errors are displayed inline
-- Validation errors prevent invalid form submission
-- Network errors are handled gracefully
-- Error messages are user-friendly and actionable
-- Authentication errors provide clear guidance
-- 404 errors display helpful not-found page
-- Server errors display generic error message
-- No sensitive information is exposed in errors
-- UI remains responsive during errors
-- Users can recover from errors without page reload
+- Status filter control is visible
+- Selecting filter updates displayed issues
+- Filter indicator shows active filter
+- Issue count updates to reflect filter
+- Clearing filter shows all issues
+- Filter state persists across navigation
 
 **TRACE**
-- SRS: NFR-REL-002, NFR-USA-002, NFR-SEC-003
-- SDS: SDS-ERR-001, SDS-ERR-002
+- SRS: FR-ISSUE-006, UI-ISSUE-001
+- SDS: SDS-DES-FE-003, SDS-INT-FE-001
 
 ---
 
 #### STS-TC-E2E-010
 
 **TITLE**
-Responsive UI Across Screen Sizes
+Search Issues by Title
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests issue search workflow through UI
 
 **DESCRIPTION**
-Verify UI is responsive and functional across different screen sizes.
+Verify that users can search for issues by title and results update dynamically.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Issue list page contains issues with various titles
+- Issue list page is displayed
 
 **WHEN / TEST_STEPS**
-1. Login with valid credentials
-2. Set browser viewport to desktop size (1280x720)
-3. Navigate to issue list page
-4. Verify UI displays correctly
-5. Test all navigation and features
-6. Set browser viewport to tablet size (768x1024)
-7. Navigate to issue list and issue detail
-8. Verify UI adapts to tablet layout
-9. Set browser viewport to mobile size (375x667)
-10. Navigate to issue list and issue detail
-11. Verify UI adapts to mobile layout
-12. Test touch interactions on mobile view
-13. Verify all features are accessible on mobile
+1. Note initial issue count
+2. Enter search term in search box
+3. Verify results update (debounced)
+4. Clear search term
+5. Verify all issues are displayed
+6. Enter non-matching search term
+7. Verify "no results" message
 
 **THEN / EXPECTED_RESULT**
-- Desktop layout displays correctly at 1280px and above
-- Tablet layout adapts appropriately at 768px-1279px
-- Mobile layout adapts appropriately at 320px-767px
-- Navigation is accessible on all screen sizes
-- Forms are usable on all screen sizes
-- Tables/cards display appropriately on all screen sizes
-- Touch interactions work on mobile
-- No horizontal scrolling is required
-- UI remains functional and usable on all devices
-- User experience is consistent across screen sizes
+- Search input is visible and accessible
+- Results update after debounce period
+- Search is case-insensitive
+- Partial matches are included
+- Clearing search shows all issues
+- No matching results shows appropriate message
+- Search term is displayed in UI
 
 **TRACE**
-- SRS: NFR-USA-001, UI-001, UI-002
-- SDS: SDS-DES-FE-001, SDS-DES-FE-002, SDS-DES-FE-003, SDS-DES-FE-004, SDS-INT-001
+- SRS: FR-ISSUE-007, UI-ISSUE-001
+- SDS: SDS-DES-FE-003, SDS-INT-FE-001
 
 ---
+
+### 5.3 Comment E2E Tests
 
 #### STS-TC-E2E-011
 
 **TITLE**
-Progressive Form Validation Workflow
+Add Comment to Issue Workflow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests complete comment addition workflow
 
 **DESCRIPTION**
-Verify progressive form validation provides immediate feedback at field, form, and submission levels.
+Verify that authenticated users can add comments to issues through the UI.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Issue detail page is displayed
 
 **WHEN / TEST_STEPS**
-1. Navigate to create issue page
-2. Verify no validation errors are displayed initially
-3. Enter invalid status value in status field
-4. Verify immediate field-level validation error appears
-5. Correct the status value
-6. Verify field-level error disappears immediately
-7. Enter title exceeding max length (201 characters)
-8. Verify immediate feedback about length constraint
-9. Reduce title to within valid length
-10. Verify error clears
-11. Leave required fields empty
-12. Attempt to submit form
-13. Verify form-level validation prevents submission
-14. Verify all validation errors are displayed simultaneously
-15. Fix all validation errors
-16. Submit form
-17. Verify submission succeeds
+1. Scroll to comments section
+2. Enter comment text in comment form
+3. Submit comment
+4. Verify comment appears in comment list
+5. Verify comment shows author and timestamp
+6. Add another comment
+7. Verify comments are in chronological order
 
 **THEN / EXPECTED_RESULT**
-- Field-level validation provides immediate feedback on input
-- Validation errors appear as user types (real-time feedback)
-- Correcting errors immediately clears error messages
-- Form-level validation checks cross-field consistency
-- Submission validation performs final verification
-- All validation errors are displayed simultaneously
-- Validation prevents invalid data submission
-- User experience is responsive with clear error indicators
-- Progressive validation layers work correctly (field → form → submission)
-- Visual indicators show error, warning, and success states
+- Comment form is visible
+- Comment input is accessible
+- Successful submission adds comment to list
+- Comment shows current user as author
+- Timestamp is displayed
+- Comments are ordered oldest to newest
+- Success notification is shown
 
 **TRACE**
-- CIS: DC-UI-002, DC-DATA-004
-- SRS: BR-001, BR-002, BR-003, NFR-USA-001
-- SDS: SDS-DES-FE-002, SDS-XCUT-002
+- SRS: FR-COMMENT-001, FR-COMMENT-002, UI-ISSUE-002
+- SDS: SDS-DES-FE-002, SDS-INT-FE-001
 
 ---
 
 #### STS-TC-E2E-012
 
 **TITLE**
-Distributed Authentication State Workflow
+View Comments on Issue
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests comment viewing workflow
 
 **DESCRIPTION**
-Verify distributed authentication state management between client token storage and server validation.
+Verify that all comments for an issue are displayed correctly with author information.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- User is logged in
+- Issue has multiple comments from different users
+- Issue detail page is displayed
 
 **WHEN / TEST_STEPS**
-1. Navigate to application without authentication
-2. Verify client-side auth state is unauthenticated
-3. Login with valid credentials
-4. Verify session token is stored on client (localStorage/cookie)
-5. Verify client-side auth state updates to authenticated
-6. Navigate to protected route
-7. Verify server validates session token on each request
-8. Verify user context is resolved from token
-9. Open browser developer tools
-10. Verify token is stored and sent with API requests
-11. Manually delete token from storage
-12. Navigate to protected route
-13. Verify server redirects to login (no token)
-14. Login again and verify token is re-created
-15. Logout
-16. Verify client-side state is cleared
-17. Verify server-side session is invalidated
+1. Scroll to comments section
+2. Verify all comments are displayed
+3. Verify each comment shows author username
+4. Verify each comment shows timestamp
+5. Verify comments are in chronological order
 
 **THEN / EXPECTED_RESULT**
-- Authentication state is distributed across client and server
-- Client maintains token storage and transmission
-- Server maintains token validation and user context resolution
-- State synchronization occurs on each request-response cycle
-- No single source of truth exists for complete state
-- Client-side state reflects authentication status
-- Server-side validation ensures security
-- Removing client token breaks authentication
-- Logout clears both client and server state
-- Distributed state enables scalable architecture
-- Request-response validation cycles maintain consistency
+- All comments are visible
+- Each comment has author username
+- Each comment has creation timestamp
+- Comments are ordered oldest to newest
+- Comment content is fully displayed
 
 **TRACE**
-- CIS: DC-AUTH-004, DC-AUTH-001
-- SRS: FR-AUTH-003, FR-AUTH-004, NFR-PERF-001
-- SDS: SDS-DES-FE-001, SDS-DES-BE-001, SDS-INT-001
+- SRS: FR-COMMENT-002, UI-ISSUE-002
+- SDS: SDS-DES-FE-002
 
 ---
+
+### 5.4 Error Handling E2E Tests
 
 #### STS-TC-E2E-013
 
 **TITLE**
-Client and Server State Management Workflow
+Validation Error Display
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests form validation error display
 
 **DESCRIPTION**
-Verify hybrid state management with local component state and shared application state.
+Verify that form validation errors are displayed clearly to users.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Issue creation page is displayed
 
 **WHEN / TEST_STEPS**
-1. Navigate to issue list page
-2. Verify shared application state (auth context) is accessible
-3. Open create issue form
-4. Verify local component state (form fields) is isolated
-5. Fill form fields and verify local state updates
-6. Navigate away without submitting
-7. Return to create issue form
-8. Verify local form state was reset (not persisted)
-9. Verify shared auth state persists across navigation
-10. Create issue and verify shared state updates (issue list)
-11. Navigate between multiple pages
-12. Verify shared state synchronization via props/context
-13. Logout
-14. Verify shared auth state is cleared
-15. Verify all components reflect unauthenticated state
+1. Submit form with empty title
+2. Submit form with title > 200 characters
+3. Submit form with invalid status value
+4. Verify error messages for each case
 
 **THEN / EXPECTED_RESULT**
-- Component state is isolated to individual components
-- Shared state is accessible across component tree
-- Local state is encapsulated within components
-- State updates occur through specialized setter functions
-- State synchronization happens via prop-driven updates
-- Local state does not persist across unmount/remount
-- Shared state persists across navigation
-- Hybrid approach balances encapsulation and data sharing
-- No global state management complexity (Redux not needed)
-- State management is simple and maintainable
-- All components reflect consistent state
+- Form does not submit on validation error
+- Error messages are displayed inline
+- Required field errors are clear
+- Constraint errors explain the requirement
+- Invalid fields are highlighted
+- User can correct and resubmit
 
 **TRACE**
-- CIS: DC-UI-003, DC-AUTH-004
-- SRS: FR-AUTH-003, FR-ISSUE-001, FR-ISSUE-002, NFR-USA-001
-- SDS: SDS-DES-FE-001, SDS-DES-FE-002
+- SRS: NFR-USB-001, BR-ISSUE-001, BR-ISSUE-003
+- SDS: SDS-XCUT-VAL-001, SDS-ERR-FE-001
 
 ---
 
 #### STS-TC-E2E-014
 
 **TITLE**
-Categorized User-Friendly Error Presentation Workflow
+Session Expiry During Active Use
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests session expiry handling during user activity
 
 **DESCRIPTION**
-Verify error presentation translates technical failures into categorized, actionable user guidance.
+Verify that users are properly redirected when session expires during active use.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
-- Network can be throttled/simulated errors
+- Session is set to expire soon
 
 **WHEN / TEST_STEPS**
-1. Navigate to create issue page
-2. Attempt to submit without required fields
-3. Verify validation error is categorized and displayed inline
-4. Verify error message explains what field is invalid and why
-5. Fix validation error and submit
-6. Simulate network error (disconnect network)
-7. Attempt to create issue
-8. Verify network error is categorized with retry suggestion
-9. Reconnect network and attempt login with wrong credentials
-10. Verify authentication error is categorized with login guidance
-11. Navigate to non-existent issue URL
-12. Verify not found error is categorized with search suggestion
-13. Simulate server error (500 status)
-14. Verify system error is categorized with support contact
-15. Verify all error messages are user-friendly (not technical)
+1. Navigate to issue list page
+2. Wait for session to expire
+3. Attempt to navigate to issue detail
+4. Verify redirect to login
+5. Log in again
+6. Verify redirect to intended page
 
 **THEN / EXPECTED_RESULT**
-- Errors are categorized by type (validation, network, authentication, not found, system)
-- Error messages are user-friendly and actionable
-- Validation errors show field-specific issues
-- Network errors suggest retry actions
-- Authentication errors provide login guidance
-- Not found errors suggest search alternatives
-- System errors provide support contact information
-- Error presentation is temporary with auto-dismissal
-- Errors do not expose technical stack traces
-- Errors include operation-specific context
-- Error recovery suggestions are clear and helpful
-- User can recover from errors without confusion
+- Expired session triggers redirect to login
+- Session expiry message is displayed
+- Original destination is saved
+- After login, user is redirected to intended page
+- New session is established
 
 **TRACE**
-- CIS: DC-UI-004, DC-API-003
-- SRS: NFR-USA-001, NFR-USA-002, NFR-REL-002
-- SDS: SDS-DES-FE-001, SDS-DES-FE-002, SDS-XCUT-002
+- SRS: FR-AUTH-003, NFR-SEC-002
+- SDS: SDS-ERR-FE-001, SDS-DES-BE-005
 
 ---
 
 #### STS-TC-E2E-015
 
 **TITLE**
-Session Security and Token Management Workflow
+Network Error Handling
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests application behavior when network errors occur
 
 **DESCRIPTION**
-Verify multi-layer session security with secure token transmission and time-based expiration.
+Verify that network errors are handled gracefully with user-friendly error messages.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- Test database is available
-- Browser automation tool is available
-- Session expiration is configured (short duration for testing)
+- Browser is open
+- Application is running
+- User is logged in
+- Network can be simulated as offline
 
 **WHEN / TEST_STEPS**
-1. Navigate to login page
-2. Login with valid credentials
-3. Open browser developer tools
-4. Verify session token is stored in httpOnly cookie
-5. Verify cookie has Secure, SameSite flags set
-6. Verify all API requests use HTTPS (in production)
-7. Navigate to protected route
-8. Verify token is transmitted in Authorization header or cookie
-9. Wait for session to expire (or modify expiration time)
-10. Attempt to access protected route
-11. Verify expired session is rejected with 401
-12. Verify user is redirected to login with expiration message
-13. Login again
-14. Verify new session token is generated
-15. Logout and verify session is terminated immediately
-16. Verify token cannot be reused after logout
+1. Navigate to issue list page
+2. Simulate network disconnection
+3. Attempt to create new issue
+4. Verify error message
+5. Restore network connection
+6. Retry operation
 
 **THEN / EXPECTED_RESULT**
-- Session security uses multi-layer protection (token validity, secure transmission, expiration)
-- Token storage uses client-side persistence with secure access controls
-- Token transmission uses HTTPS-encrypted communication
-- Token is included in requests via header or cookie
-- Token expiration is time-limited
-- Expired sessions require re-authentication
-- Session termination clears token and invalidates server-side session
-- Tokens cannot be reused after logout
-- Defense-in-depth approach protects against interception and misuse
-- Security settings (httpOnly, Secure, SameSite) are configured
-- Session management follows security best practices
+- Network error shows user-friendly message
+- Application does not crash
+- User can retry the operation
+- Recovery is possible when network returns
+- Loading state is cleared
 
 **TRACE**
-- CIS: DC-SEC-001, DC-AUTH-003
-- SRS: NFR-SEC-001, NFR-SEC-002, NFR-SEC-003
-- SDS: SDS-DES-BE-001, SDS-XCUT-001
+- SRS: NFR-REL-001, NFR-USB-001
+- SDS: SDS-ERR-FE-001, SDS-ERR-BE-001
 
 ---
+
+### 5.5 Ownership and Authorization E2E Tests
 
 #### STS-TC-E2E-016
 
 **TITLE**
-Defense-in-Depth Input Sanitization Workflow
+Assignee Can Edit Issue Workflow
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests assignee edit permission workflow
 
 **DESCRIPTION**
-Verify multi-layer input sanitization provides defense-in-depth against malicious input.
+Verify that issue assignee (not reporter) can edit issues through the UI, confirming DC-ISSUE-003 ownership model.
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- User is logged in
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- User A (reporter) is logged in
+- Issue exists with User B as assignee
+- User A logs out
 
 **WHEN / TEST_STEPS**
-1. Navigate to create issue page
-2. Enter HTML tags in title field: "<script>alert('xss')</script>"
-3. Verify client-side validation accepts input
-4. Submit form
-5. Verify server-side API schema validation processes input
-6. Verify issue is created with sanitized title
-7. View issue detail page
-8. Verify HTML is escaped (not executed)
-9. Enter SQL injection attempt in search: "'; DROP TABLE issues; --"
-10. Verify client-side accepts input
-11. Submit search
-12. Verify backend parameterizes query (ORM protection)
-13. Verify search returns no results (not error)
-14. Enter special characters in comment: "<img src=x onerror=alert(1)>"
-15. Submit comment
-16. Verify comment is stored sanitized
-17. Verify comment displays escaped HTML
+1. User B logs in
+2. Navigates to issue detail page (created by User A)
+3. Click "Edit" button
+4. Modify issue title, description, status, priority
+5. Submit changes
+6. Verify updated data is displayed
+7. Verify updated_at timestamp changed
 
 **THEN / EXPECTED_RESULT**
-- Client-side validation provides immediate user feedback
-- API schema validation provides authoritative data structure verification
-- Database parameterization protects against SQL injection (ORM usage)
-- Sanitization layers exist as defense-in-depth against malicious input
-- HTML tags are escaped and not executed
-- SQL injection attempts are neutralized by parameterization
-- XSS attempts are prevented by output escaping
-- Multi-layer sanitization improves security
-- Immediate feedback enhances UX
-- No malicious input can compromise system
-- All input layers are protected
+- Edit form is displayed for assignee
+- All editable fields are accessible
+- Changes are saved successfully
+- Detail page shows updated values
+- updated_at timestamp is updated
+- Success notification is shown
+- Assignee (non-reporter) has edit permission
 
 **TRACE**
-- CIS: DC-SEC-002, DC-DATA-004
-- SRS: NFR-SEC-001, NFR-SEC-003
-- SDS: SDS-DES-BE-002, SDS-XCUT-001
+- SRS: FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002
+- SDS: SDS-DES-FE-002, SDS-DES-BE-005
+- CIS: DC-ISSUE-003
 
 ---
+
+### 5.6 Filtering and State E2E Tests
 
 #### STS-TC-E2E-017
 
 **TITLE**
-API Version Compatibility Workflow
+Combined Filter OR Logic
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests disjunctive (OR) filter logic workflow
 
 **DESCRIPTION**
-Verify API versioning enables independent evolution of frontend and backend components.
+Verify that when multiple filters are applied (status and search), issues matching ANY condition are returned (DC-ISSUE-004).
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running with /api/v1/ endpoints
-- Frontend application is running (configured for v1 API)
-- Test database is available
+- Browser is open
+- Application is running
 - User is logged in
-- Browser automation tool is available
+- Issue list contains:
+  - Open issue with "bug" in title
+  - In Progress issue with "feature" in title
+  - Done issue with "bug" in title
 
 **WHEN / TEST_STEPS**
-1. Login with valid credentials
-2. Open browser developer tools Network tab
-3. Navigate to issue list page
-4. Verify API calls use /api/v1/ prefix
-5. Verify responses follow v1 API structure
-6. Create new issue
-7. Verify POST request uses /api/v1/issues
-8. Verify response structure matches v1 schema
-9. Edit issue
-10. Verify PUT request uses /api/v1/issues/{id}
-11. Verify response includes all v1 fields
-12. Delete issue
-13. Verify DELETE request uses /api/v1/issues/{id}
-14. Verify operation completes successfully
-15. Attempt to access endpoint without version (e.g., /api/issues)
-16. Verify appropriate error or redirect to v1
+1. Note total issue count
+2. Select "Open" status filter only (note count)
+3. Clear filter, select "Done" status only (note count)
+4. Enter "bug" in search (note count - should return 2 issues)
+5. Apply both "Open" status AND "bug" search
+6. Verify result includes issues matching EITHER condition
 
 **THEN / EXPECTED_RESULT**
-- API versioning uses URL path versioning (/api/v1/...)
-- Frontend is configured to use specific API version
-- All API calls include version prefix
-- API responses follow consistent version-specific structure
-- Version compatibility is maintained within major version
-- Breaking changes would increment version number
-- Frontend and backend can evolve independently
-- Version deprecation is communicated in advance
-- Version transitions are gradual with overlap support
-- Version isolation allows separate endpoint implementations
-- Independent deployment strategy is supported
+- Individual filters work correctly
+- Combined filters use OR logic (not AND)
+- Result includes Open issues OR issues with "bug" in title
+- Result count reflects OR logic (sum of matching issues, minus duplicates)
+- Filter indicators show both active filters
+- OR behavior is consistent with DC-ISSUE-004
 
 **TRACE**
-- CIS: DC-API-004, DC-DEPLOY-001
-- SRS: NFR-POR-002, NFR-MAI-001
-- SDS: SDS-INT-001, SDS-OPS-001
+- SRS: FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001
+- SDS: SDS-DES-BE-003, SDS-DES-FE-003
+- CIS: DC-ISSUE-004
 
 ---
 
 #### STS-TC-E2E-018
 
 **TITLE**
-Environment-Specific Configuration Workflow
+Frontend Cache Invalidation
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests frontend state cache invalidation workflow
 
 **DESCRIPTION**
-Verify runtime configuration injection enables deployment flexibility across environments.
+Verify that frontend cache is invalidated and synchronized with backend after mutation operations (DC-STATE-001).
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running with test environment configuration
-- Frontend application is running with test environment configuration
-- Test database is available
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- User is logged in
+- Issue list is loaded (cached in frontend state)
+- Issue detail page is displayed
 
 **WHEN / TEST_STEPS**
-1. Open browser developer tools
-2. Navigate to application
-3. Verify frontend loads with test environment API URL
-4. Verify API requests go to test backend server
-5. Login with test credentials
-6. Verify authentication uses test database
-7. Create test issue
-8. Verify data persists in test database
-9. Check application configuration
-10. Verify configuration is loaded from environment variables
-11. Verify security settings are appropriate for test environment
-12. Verify CORS allows test frontend origin
-13. Verify session timeout is configured for testing
-14. Logout and verify session behavior
-15. Verify all configuration is appropriate for test environment
+1. Note current issue data in UI
+2. Open new tab, log in as different user
+3. Modify the same issue (change title/status)
+4. Return to first tab
+5. Navigate to issue list
+6. Navigate back to issue detail
+7. Verify data reflects changes from second user
 
 **THEN / EXPECTED_RESULT**
-- Configuration exists as environment-specific parameters
-- Configuration injection occurs at runtime
-- Frontend API URL is configured for test environment
-- Backend database connection is configured for test environment
-- Security settings are appropriate for test environment
-- CORS allows test frontend origin
-- Configuration validation occurs at startup
-- Sensible defaults can be overridden for specific deployments
-- Environment isolation exists (test, staging, production)
-- No code changes are required for different environments
-- Deployment flexibility is enabled
-- Runtime configuration provides deployment agility
+- Initial data is displayed from cache
+- Cache is invalidated on navigation/reload
+- Updated data is fetched from backend
+- UI shows current state from backend
+- Stale cache is not displayed after mutation
+- Frontend state synchronizes with backend state
+- Confirms DC-STATE-001 caching behavior
 
 **TRACE**
-- CIS: DC-DEPLOY-002, DC-DEPLOY-001
-- SRS: CON-TECH-005, NFR-POR-002
-- SDS: SDS-OPS-001, SDS-OPS-002
+- SRS: FR-ISSUE-003, FR-ISSUE-005, NFR-REL-001
+- SDS: SDS-DES-FE-003, SDS-INT-FE-001
+- CIS: DC-STATE-001
 
 ---
 
 #### STS-TC-E2E-019
 
 **TITLE**
-Component Composition and Reusability Workflow
+Authentication State Route Protection
 
 **LAYER**
-E2E - Tests complete user workflows through UI
+E2E - Tests authentication state-based route accessibility
 
 **DESCRIPTION**
-Verify component-based architecture with reusable, composable UI components.
+Verify that protected routes redirect to login when not authenticated, and login/register routes redirect when authenticated (DC-STATE-002).
 
 **GIVEN / PREREQUISITES**
-- FastAPI server is running
-- Frontend application is running
-- User is logged in
-- Browser automation tool is available
+- Browser is open
+- Application is running
+- No user is logged in
 
 **WHEN / TEST_STEPS**
-1. Navigate to issue list page
-2. Identify reusable components (IssueCard, FilterControl, SearchBox)
-3. Verify IssueCard component displays multiple issues consistently
-4. Click on different IssueCards
-5. Verify each IssueCard maintains independent state
-6. Navigate to create issue page
-7. Identify form components (FormField, Button, Dropdown)
-8. Verify form fields use consistent form components
-9. Navigate to issue detail page
-10. Verify CommentList and CommentForm components are displayed
-11. Add comment and verify CommentForm behavior
-12. Navigate to login page
-13. Verify login form uses same form components (reusability)
-14. Verify component hierarchy is maintained (nested parent-child)
-15. Verify component composition builds complex interfaces from simple components
+1. Navigate to login URL (while not authenticated)
+2. Verify login page is displayed
+3. Log in successfully
+4. Navigate to login URL again (while authenticated)
+5. Verify redirect to home/issue list
+6. Navigate to register URL (while authenticated)
+7. Verify redirect to home/issue list
+8. Logout
+9. Navigate to issue list URL
+10. Verify redirect to login
 
 **THEN / EXPECTED_RESULT**
-- UI components are reusable and composable building blocks
-- Component hierarchy exists as nested parent-child relationships
-- Component state is encapsulated within components
-- Same components are reused across different pages (FormField, Button)
-- Component composition combines simple components into complex interfaces
-- Components maintain independent state
-- Component encapsulation improves maintainability
-- Reusable components reduce duplication
-- Component composition provides flexibility
-- UI is maintainable and testable
-- Rich interactive experiences are supported
+- Login page accessible when not authenticated
+- Login/register redirect to home when authenticated
+- Protected routes redirect to login when not authenticated
+- Original destination is saved for post-login redirect
+- Route accessibility changes with auth state
+- Confirms DC-STATE-002 route protection
 
 **TRACE**
-- CIS: DC-UI-001, DC-UI-003
-- SRS: FR-ISSUE-001, FR-ISSUE-002, FR-COMMENT-001, NFR-USA-001
-- SDS: SDS-DES-FE-001, SDS-DES-FE-002, SDS-DES-FE-003, SDS-DES-FE-004
+- SRS: FR-AUTH-003, FR-AUTH-004, UI-AUTH-001
+- SDS: SDS-DES-FE-004, SDS-XCUT-SEC-001
+- CIS: DC-STATE-002
+
+---
+
+### 5.7 Cascade Deletion E2E Tests
+
+#### STS-TC-E2E-020
+
+**TITLE**
+Issue Deletion Cascades to Comments
+
+**LAYER**
+E2E - Tests cascade deletion of comments when issue is deleted
+
+**DESCRIPTION**
+Verify that when an issue is deleted, all associated comments are automatically deleted (DC-COMMENT-001, DC-DATA-002).
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- User is logged in as issue reporter
+- Issue exists with multiple comments
+- Comment count is noted before deletion
+
+**WHEN / TEST_STEPS**
+1. Navigate to issue detail page
+2. Count visible comments (note the number)
+3. Click "Delete" button on issue
+4. Confirm deletion in modal/dialog
+5. Verify redirection to issue list
+6. Verify issue is removed from list
+7. (Database check) Verify comments are deleted
+
+**THEN / EXPECTED_RESULT**
+- All comments are visible before deletion
+- Confirmation dialog is displayed
+- Confirmed deletion proceeds
+- Issue is removed from list
+- Attempting to access deleted issue shows 404
+- Comments associated with deleted issue are removed
+- No orphaned comments remain in database
+- Confirms DC-COMMENT-001 and DC-DATA-002 cascade behavior
+
+**TRACE**
+- SRS: FR-ISSUE-004, FR-COMMENT-001, DATA-COMMENT-001
+- SDS: SDS-DES-DB-001, SDS-INT-DB-001
+- CIS: DC-COMMENT-001, DC-DATA-002
+
+---
+
+#### STS-TC-E2E-021
+
+**TITLE**
+Cross-User Comment Visibility
+
+**LAYER**
+E2E - Tests comment visibility for all authenticated users
+
+**DESCRIPTION**
+Verify that all authenticated users can view comments on any issue, regardless of user relationship (DC-COMMENT-002).
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- User A is logged in
+- Issue exists created by User A
+- Issue has comments from User B and User C
+- Comment count and authors are noted
+
+**WHEN / TEST_STEPS**
+1. User A views issue detail page
+2. Note all visible comments and authors
+3. User A logs out
+4. User B logs in (not the issue reporter)
+5. User B navigates to same issue detail
+6. Verify all comments are visible
+7. User B logs out
+8. User C logs in (different user)
+9. User C navigates to same issue detail
+10. Verify all comments are visible
+
+**THEN / EXPECTED_RESULT**
+- All authenticated users see all comments
+- Comment visibility is not restricted by ownership
+- Comments show correct author information
+- All comments display in chronological order
+- No private/hidden comments exist
+- Confirms DC-COMMENT-002 open visibility model
+
+**TRACE**
+- SRS: FR-COMMENT-002, UI-ISSUE-002
+- SDS: SDS-DES-BE-005, SDS-DES-FE-002
+- CIS: DC-COMMENT-002
+
+---
+
+---
+
+## 6. Traceability Matrix
+
+### 6.1 STS to SRS Traceability
+
+| STS ID          | Title                         | Satisfied SRS IDs                                      |
+| --------------- | ----------------------------- | ------------------------------------------------------ |
+| STS-TC-UNIT-001 | Password Hashing Function     | FR-AUTH-001, NFR-SEC-001                               |
+| STS-TC-UNIT-002 | Session Token Generation      | FR-AUTH-002, FR-AUTH-003, NFR-SEC-002                  |
+| STS-TC-UNIT-003 | Username Validation           | FR-AUTH-001, BR-AUTH-001                               |
+| STS-TC-UNIT-004 | Password Validation           | FR-AUTH-001, BR-AUTH-002                               |
+| STS-TC-UNIT-005 | Issue Status Validation       | FR-ISSUE-001, BR-ISSUE-001                             |
+| STS-TC-UNIT-006 | Issue Priority Validation     | FR-ISSUE-001, BR-ISSUE-003                             |
+| STS-TC-UNIT-007 | Issue Title Validation        | FR-ISSUE-001, DATA-ISSUE-001                           |
+| STS-TC-UNIT-008 | Query Builder - Status        | FR-ISSUE-006                                           |
+| STS-TC-UNIT-009 | Query Builder - Search        | FR-ISSUE-007                                           |
+| STS-TC-UNIT-010 | Comment Content Validation    | FR-COMMENT-001, DATA-COMMENT-001                       |
+| STS-TC-UNIT-011 | Timestamp Formatting          | FR-COMMENT-002, UI-ISSUE-002                           |
+| STS-TC-UNIT-012 | Auth Reducer - Login          | FR-AUTH-002, FR-AUTH-003                               |
+| STS-TC-UNIT-013 | Auth Reducer - Logout         | FR-AUTH-004                                            |
+| STS-TC-UNIT-014 | Issue Reducer - Filters       | FR-ISSUE-006, FR-ISSUE-007                             |
+| STS-TC-UNIT-015 | API Client - Request          | NFR-SEC-002, FR-AUTH-003                               |
+| STS-TC-UNIT-016 | API Client - Error Handler    | FR-AUTH-003, NFR-SEC-003                               |
+| STS-TC-UNIT-017 | Issue Service - Create        | FR-ISSUE-001, BR-ISSUE-003                             |
+| STS-TC-UNIT-018 | Issue Service - List          | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007               |
+| STS-TC-UNIT-019 | Auth Service - Verify         | FR-AUTH-002, NFR-SEC-001                               |
+| STS-TC-UNIT-020 | Session Manager - Create      | FR-AUTH-002, FR-AUTH-003, NFR-SEC-002                  |
+| STS-TC-UNIT-021 | Session Manager - Validate    | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-UNIT-022 | Validation Exception          | NFR-USB-001, NFR-REL-001                               |
+| STS-TC-UNIT-023 | Unauthorized Exception        | FR-AUTH-003, NFR-SEC-003                               |
+| STS-TC-UNIT-024 | Database Error Handler        | BR-AUTH-001, NFR-REL-002                               |
+| STS-TC-UNIT-025 | Forbidden Exception           | FR-ISSUE-003, FR-ISSUE-004, NFR-SEC-003                |
+| STS-TC-UNIT-026 | Not Found Exception           | FR-ISSUE-002, FR-COMMENT-002                           |
+| STS-TC-UNIT-027 | Button - Renders Variants     | NFR-USB-001                                            |
+| STS-TC-UNIT-028 | Button - Click Handler        | NFR-USB-001                                            |
+| STS-TC-UNIT-029 | Input - Value and Changes     | NFR-USB-001                                            |
+| STS-TC-UNIT-030 | LoginForm - Submission        | FR-AUTH-002, UI-AUTH-001                               |
+| STS-TC-UNIT-031 | RegisterForm - Password       | FR-AUTH-001, BR-AUTH-002, UI-AUTH-002                  |
+| STS-TC-UNIT-032 | IssueList - Renders Issues    | FR-ISSUE-005, UI-ISSUE-001                             |
+| STS-TC-UNIT-033 | IssueCard - Display Data      | FR-ISSUE-005, UI-ISSUE-001                             |
+| STS-TC-UNIT-034 | IssueDetail - Authorization   | FR-ISSUE-002~004, UI-ISSUE-002                         |
+| STS-TC-UNIT-035 | IssueForm - Modes             | FR-ISSUE-001, FR-ISSUE-003                             |
+| STS-TC-UNIT-036 | CommentList - Display         | FR-COMMENT-001~002, UI-ISSUE-002                       |
+| STS-TC-UNIT-037 | Auth Service - Login API      | FR-AUTH-002                                            |
+| STS-TC-UNIT-038 | Issue Service - Create API    | FR-ISSUE-001                                           |
+| STS-TC-UNIT-039 | Comment Service - Create      | FR-COMMENT-001                                         |
+| STS-TC-UNIT-040 | useAuth Hook                  | FR-AUTH-002~004                                        |
+| STS-TC-UNIT-041 | useIssues Hook                | FR-ISSUE-001~007                                       |
+| STS-TC-UNIT-042 | useComments Hook              | FR-COMMENT-001~002                                     |
+| STS-TC-UNIT-043 | User Model - Password         | FR-AUTH-001, NFR-SEC-001                               |
+| STS-TC-UNIT-044 | Issue Model - Defaults        | FR-ISSUE-001, BR-ISSUE-003                             |
+| STS-TC-UNIT-045 | Comment Model - Relations     | FR-COMMENT-001, DATA-COMMENT-001                       |
+| STS-TC-UNIT-046 | Session Model - Expiration    | FR-AUTH-002~003, NFR-SEC-002                           |
+| STS-TC-UNIT-047 | Base Service - CRUD           | All CRUD FRs                                           |
+| STS-TC-UNIT-048 | Comment Service - List        | FR-COMMENT-002                                         |
+| STS-TC-UNIT-049 | get_db Dependency             | NFR-REL-002                                            |
+| STS-TC-UNIT-050 | get_current_user Dependency   | FR-AUTH-003, NFR-SEC-002~003                           |
+| STS-TC-INT-001  | User Registration Flow        | FR-AUTH-001, BR-AUTH-001, BR-AUTH-002                  |
+| STS-TC-INT-002  | User Login Flow               | FR-AUTH-002, NFR-SEC-001, NFR-SEC-002                  |
+| STS-TC-INT-003  | Session Validation            | FR-AUTH-003, NFR-SEC-002, NFR-SEC-003                  |
+| STS-TC-INT-004  | User Logout Flow              | FR-AUTH-004, NFR-SEC-002                               |
+| STS-TC-INT-005  | Create Issue Authorization    | FR-ISSUE-001, NFR-SEC-003                              |
+| STS-TC-INT-006  | List Issues Filters           | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007               |
+| STS-TC-INT-007  | Get Issue Details             | FR-ISSUE-002, NFR-SEC-003                              |
+| STS-TC-INT-008  | Update Issue Authorization    | FR-ISSUE-003, BR-ISSUE-002, NFR-SEC-003                |
+| STS-TC-INT-009  | Delete Issue Authorization    | FR-ISSUE-004, BR-ISSUE-002, NFR-SEC-003                |
+| STS-TC-INT-010  | Add Comment                   | FR-COMMENT-001, DATA-COMMENT-001                       |
+| STS-TC-INT-011  | Get Comments                  | FR-COMMENT-002                                         |
+| STS-TC-INT-012  | Login Page Integration        | FR-AUTH-002, UI-AUTH-001, NFR-USB-001                  |
+| STS-TC-INT-013  | Issue List Integration        | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001 |
+| STS-TC-INT-014  | Create Issue Integration      | FR-ISSUE-001, NFR-USB-001                              |
+| STS-TC-INT-015  | Session Expiry Handling       | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-INT-016  | API Error Handling            | NFR-USB-001, NFR-REL-001                               |
+| STS-TC-INT-017  | Transaction Rollback          | NFR-REL-002                                            |
+| STS-TC-INT-018  | CORS Headers                  | NFR-PORT-001                                           |
+| STS-TC-INT-019  | Stateless Backend             | NFR-REL-002, NFR-SCAL-001                              |
+| STS-TC-INT-020  | Standard Response Format      | NFR-USB-001                                            |
+| STS-TC-INT-021  | Schema Validation             | BR-ISSUE-001~003, BR-AUTH-001~002                      |
+| STS-TC-INT-022  | Service Layer Isolation       | NFR-MAINT-001                                          |
+| STS-TC-INT-023  | ORM Cascade Delete            | FR-ISSUE-004, DATA-COMMENT-001                         |
+| STS-TC-INT-024  | Session Lifecycle             | NFR-REL-002                                            |
+| STS-TC-INT-025  | RESTful Methods               | API-AUTH-001, API-ISSUE-001, API-COMMENT-001           |
+| STS-TC-INT-026  | Session Expiration            | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-INT-027  | State Synchronization         | FR-ISSUE-001, FR-ISSUE-003, FR-ISSUE-004               |
+| STS-TC-E2E-001  | Registration and Login Flow   | FR-AUTH-001, UI-AUTH-001, UI-AUTH-002                  |
+| STS-TC-E2E-002  | Login and Logout Flow         | FR-AUTH-002, FR-AUTH-004, UI-AUTH-001                  |
+| STS-TC-E2E-003  | Session Persistence           | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-E2E-004  | Unauthenticated Access        | FR-AUTH-003, NFR-SEC-003                               |
+| STS-TC-E2E-005  | Create Issue Workflow         | FR-ISSUE-001, UI-ISSUE-001, UI-ISSUE-002               |
+| STS-TC-E2E-006  | View and Navigate Issues      | FR-ISSUE-002, FR-ISSUE-005, UI-ISSUE-001, UI-ISSUE-002 |
+| STS-TC-E2E-007  | Edit Issue Workflow           | FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002               |
+| STS-TC-E2E-008  | Delete Issue Workflow         | FR-ISSUE-004, UI-ISSUE-002, BR-ISSUE-002               |
+| STS-TC-E2E-009  | Filter Issues Workflow        | FR-ISSUE-006, UI-ISSUE-001                             |
+| STS-TC-E2E-010  | Search Issues Workflow        | FR-ISSUE-007, UI-ISSUE-001                             |
+| STS-TC-E2E-011  | Add Comment Workflow          | FR-COMMENT-001, FR-COMMENT-002, UI-ISSUE-002           |
+| STS-TC-E2E-012  | View Comments Workflow        | FR-COMMENT-002, UI-ISSUE-002                           |
+| STS-TC-E2E-013  | Validation Error Display      | NFR-USB-001, BR-ISSUE-001, BR-ISSUE-003                |
+| STS-TC-E2E-014  | Session Expiry Handling       | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-E2E-015  | Network Error Handling        | NFR-REL-001, NFR-USB-001                               |
+| STS-TC-E2E-016  | Assignee Edit Workflow        | FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002               |
+| STS-TC-E2E-017  | Combined Filter OR Logic      | FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001               |
+| STS-TC-E2E-018  | Frontend Cache Invalidation   | FR-ISSUE-003, FR-ISSUE-005, NFR-REL-001                |
+| STS-TC-E2E-019  | Auth State Route Protection   | FR-AUTH-003, FR-AUTH-004, UI-AUTH-001                  |
+| STS-TC-E2E-020  | Issue Delete Cascade          | FR-ISSUE-004, FR-COMMENT-001, DATA-COMMENT-001         |
+| STS-TC-E2E-021  | Cross-User Comment Visibility | FR-COMMENT-002, UI-ISSUE-002                           |
+
+### 6.2 STS to SDS Traceability
+
+| STS Layer         | Count | Traced SDS Sections                                                                                         |
+| ----------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| Unit Tests        | 50    | SDS-XCUT-SEC-001, SDS-DES-BE-003/005, SDS-DES-FE-002/003, SDS-ERR-*, SDS-DES-DB-001, SDS-INT-FE-001         |
+| Integration Tests | 27    | SDS-DES-BE-002, SDS-DES-BE-003, SDS-DES-BE-004, SDS-INT-API-001, SDS-INT-FE-001, SDS-INT-DB-001, SDS-XCUT-* |
+
+### 6.3 Test Coverage Summary
+
+| SRS Category     | Requirements | Unit Tests | Integration Tests | E2E Tests | Total Coverage |
+| ---------------- | ------------ | ---------- | ----------------- | --------- | -------------- |
+| Authentication   | 4 FRs        | 11         | 6                 | 5         | 100%           |
+| Issue Management | 7 FRs        | 17         | 8                 | 9         | 100%           |
+| Comments         | 2 FRs        | 8          | 3                 | 4         | 100%           |
+| Security         | 3 NFRs       | 7          | 4                 | 2         | 100%           |
+| Usability        | 2 NFRs       | 11         | 3                 | 3         | 100%           |
+| Reliability      | 2 NFRs       | 3          | 3                 | 3         | 100%           |
+| Business Rules   | 5 BRs        | 7          | 4                 | 3         | 100%           |
+| Interface Req    | 10 IRs       | 8          | 7                 | 6         | 100%           |
+
+### 6.4 STS to CSS Traceability
+
+This section maps unit tests to CSS structural elements.
+
+| STS ID          | Title                       | CSS Elements Traced |
+| --------------- | --------------------------- | ------------------- |
+| STS-TC-UNIT-025 | Forbidden Exception         | CL-BE-CORE-003      |
+| STS-TC-UNIT-026 | Not Found Exception         | CL-BE-CORE-004      |
+| STS-TC-UNIT-027 | Button - Renders Variants   | CL-FE-COMMON-001    |
+| STS-TC-UNIT-028 | Button - Click Handler      | CL-FE-COMMON-001    |
+| STS-TC-UNIT-029 | Input - Value and Changes   | CL-FE-COMMON-002    |
+| STS-TC-UNIT-030 | LoginForm - Submission      | CL-FE-AUTH-001      |
+| STS-TC-UNIT-031 | RegisterForm - Password     | CL-FE-AUTH-002      |
+| STS-TC-UNIT-032 | IssueList - Renders Issues  | CL-FE-ISSUE-001     |
+| STS-TC-UNIT-033 | IssueCard - Display Data    | CL-FE-ISSUE-002     |
+| STS-TC-UNIT-034 | IssueDetail - Authorization | CL-FE-ISSUE-003     |
+| STS-TC-UNIT-035 | IssueForm - Modes           | CL-FE-ISSUE-004     |
+| STS-TC-UNIT-036 | CommentList - Display       | CL-FE-ISSUE-005     |
+| STS-TC-UNIT-037 | Auth Service - Login API    | FL-FE-004           |
+| STS-TC-UNIT-038 | Issue Service - Create API  | FL-FE-005           |
+| STS-TC-UNIT-039 | Comment Service - Create    | FL-FE-006           |
+| STS-TC-UNIT-040 | useAuth Hook                | FN-FE-HOOK-001      |
+| STS-TC-UNIT-041 | useIssues Hook              | FN-FE-HOOK-002      |
+| STS-TC-UNIT-042 | useComments Hook            | FN-FE-HOOK-003      |
+| STS-TC-UNIT-043 | User Model - Password       | CL-BE-MODEL-001     |
+| STS-TC-UNIT-044 | Issue Model - Defaults      | CL-BE-MODEL-002     |
+| STS-TC-UNIT-045 | Comment Model - Relations   | CL-BE-MODEL-003     |
+| STS-TC-UNIT-046 | Session Model - Expiration  | CL-BE-MODEL-004     |
+| STS-TC-UNIT-047 | Base Service - CRUD         | CL-BE-SERVICE-001   |
+| STS-TC-UNIT-048 | Comment Service - List      | CL-BE-SERVICE-004   |
+| STS-TC-UNIT-049 | get_db Dependency           | FN-BE-DB-001        |
+| STS-TC-UNIT-050 | get_current_user Dependency | FN-BE-CORE-001      |
+
+**CSS Coverage Summary**:
+
+| CSS Category                 | Total Elements | Covered by Unit Tests | Coverage |
+| ---------------------------- | -------------- | --------------------- | -------- |
+| Frontend Classes (CL-FE-*)   | 9              | 9                     | 100%     |
+| Backend Classes (CL-BE-*)    | 9              | 7                     | 78%      |
+| Frontend Functions (FN-FE-*) | 7              | 3                     | 43%      |
+| Backend Functions (FN-BE-*)  | 9              | 2                     | 22%      |
+| Frontend Files (FL-FE-*)     | 8              | 3                     | 38%      |
+| Backend Files (FL-BE-*)      | 20             | 0                     | 0%       |
+
+**Note**: Frontend functions and backend files are primarily covered by integration and E2E tests rather than unit tests.
+
+### 6.5 STS to CAS Traceability (Integration Tests)
+
+This section maps integration tests to CAS architecture constraints.
+
+| STS ID         | Title                      | CAS Elements Traced     |
+| -------------- | -------------------------- | ----------------------- |
+| STS-TC-INT-001 | User Registration Flow     | CAS-DC-001, CAS-DC-002  |
+| STS-TC-INT-002 | User Login Flow            | CAS-DC-001, CAS-DC-002  |
+| STS-TC-INT-003 | Session Validation         | CAS-DC-001, CAS-INT-006 |
+| STS-TC-INT-004 | User Logout Flow           | CAS-DC-001              |
+| STS-TC-INT-005 | Create Issue Authorization | CAS-TC-005              |
+| STS-TC-INT-006 | List Issues Filters        | CAS-INT-001             |
+| STS-TC-INT-007 | Get Issue Details          | CAS-INT-001             |
+| STS-TC-INT-008 | Update Issue Authorization | CAS-TC-005              |
+| STS-TC-INT-009 | Delete Issue Authorization | CAS-TC-005              |
+| STS-TC-INT-010 | Add Comment                | CAS-INT-001             |
+| STS-TC-INT-011 | Get Comments               | CAS-INT-001             |
+| STS-TC-INT-012 | Login Page Integration     | CAS-IC-003              |
+| STS-TC-INT-013 | Issue List Integration     | CAS-IC-003              |
+| STS-TC-INT-014 | Create Issue Integration   | CAS-IC-003              |
+| STS-TC-INT-015 | Session Expiry Handling    | CAS-IC-004              |
+| STS-TC-INT-016 | API Error Handling         | CAS-DC-003, CAS-INT-001 |
+| STS-TC-INT-017 | Transaction Rollback       | CAS-IC-005              |
+| STS-TC-INT-018 | CORS Headers               | CAS-IC-002              |
+| STS-TC-INT-019 | Stateless Backend          | CAS-AC-003              |
+| STS-TC-INT-020 | Standard Response Format   | CAS-INT-001             |
+| STS-TC-INT-021 | Schema Validation          | CAS-DC-004, CAS-INT-002 |
+| STS-TC-INT-022 | Service Layer Isolation    | CAS-AC-002, CAS-AC-006  |
+| STS-TC-INT-023 | ORM Cascade Delete         | CAS-AC-007, CAS-INT-005 |
+| STS-TC-INT-024 | Session Lifecycle          | CAS-INT-006, CAS-IC-005 |
+| STS-TC-INT-025 | RESTful Methods            | CAS-IC-001              |
+| STS-TC-INT-026 | Session Expiration         | CAS-DC-001              |
+| STS-TC-INT-027 | State Synchronization      | CAS-AC-005, CAS-DC-005  |
+
+**CAS Coverage Summary for Integration Tests**:
+
+| CAS Category             | Total Constraints | Covered by INT Tests | Coverage |
+| ------------------------ | ----------------- | -------------------- | -------- |
+| Architecture Constraints | 7                 | 4                    | 57%      |
+| Design Constraints       | 5                 | 4                    | 80%      |
+| Technology Constraints   | 6                 | 1                    | 17%      |
+| Integration Constraints  | 5                 | 5                    | 100%     |
+| Interface Architecture   | 6                 | 4                    | 67%      |
+
+**Note**: Technology Constraints (CAS-TC-*) are primarily verified through static analysis and unit tests rather than integration tests.
+
+### 6.6 STS to CIS Traceability (E2E Tests)
+
+This section maps E2E tests to CIS conceptual decisions.
+
+| STS ID         | Title                         | CIS Decisions Traced           |
+| -------------- | ----------------------------- | ------------------------------ |
+| STS-TC-E2E-001 | Registration and Login Flow   | DC-AUTH-001, DC-AUTH-002       |
+| STS-TC-E2E-002 | Login and Logout Flow         | DC-AUTH-001                    |
+| STS-TC-E2E-003 | Session Persistence           | DC-AUTH-001                    |
+| STS-TC-E2E-004 | Unauthenticated Access        | DC-STATE-002                   |
+| STS-TC-E2E-005 | Create Issue Workflow         | DC-ISSUE-001, DC-ISSUE-002     |
+| STS-TC-E2E-006 | View and Navigate Issues      | DC-STATE-001                   |
+| STS-TC-E2E-007 | Edit Issue Workflow           | DC-ISSUE-001, DC-ISSUE-003     |
+| STS-TC-E2E-008 | Delete Issue Workflow         | DC-ISSUE-003, DC-DATA-002      |
+| STS-TC-E2E-009 | Filter Issues Workflow        | DC-ISSUE-001, DC-ISSUE-004     |
+| STS-TC-E2E-010 | Search Issues Workflow        | DC-ISSUE-004                   |
+| STS-TC-E2E-011 | Add Comment Workflow          | DC-COMMENT-001                 |
+| STS-TC-E2E-012 | View Comments Workflow        | DC-COMMENT-001, DC-COMMENT-002 |
+| STS-TC-E2E-013 | Validation Error Display      | DC-ERROR-001, DC-ERROR-002     |
+| STS-TC-E2E-014 | Session Expiry Handling       | DC-ERROR-003                   |
+| STS-TC-E2E-015 | Network Error Handling        | DC-ERROR-001                   |
+| STS-TC-E2E-016 | Assignee Edit Workflow        | DC-ISSUE-003                   |
+| STS-TC-E2E-017 | Combined Filter OR Logic      | DC-ISSUE-004                   |
+| STS-TC-E2E-018 | Frontend Cache Invalidation   | DC-STATE-001                   |
+| STS-TC-E2E-019 | Auth State Route Protection   | DC-STATE-002                   |
+| STS-TC-E2E-020 | Issue Delete Cascade          | DC-COMMENT-001, DC-DATA-002    |
+| STS-TC-E2E-021 | Cross-User Comment Visibility | DC-COMMENT-002                 |
+
+**CIS Coverage Summary for E2E Tests**:
+
+| CIS Category               | Total Decisions | Covered by E2E Tests | Coverage |
+| -------------------------- | --------------- | -------------------- | -------- |
+| Authentication Decisions   | 2               | 2                    | 100%     |
+| Issue Management Decisions | 4               | 4                    | 100%     |
+| Comment Decisions          | 2               | 2                    | 100%     |
+| State Management Decisions | 2               | 2                    | 100%     |
+| Data Integrity Decisions   | 2               | 1                    | 50%      |
+| Error Handling Decisions   | 3               | 3                    | 100%     |
+
+**Note**: Data Integrity Decisions (DC-DATA-001) regarding transaction boundaries are primarily verified through integration tests rather than E2E tests.
 
 ---
 
@@ -3029,38 +4045,29 @@ Verify component-based architecture with reusable, composable UI components.
 
 > This appendix defines how this STS participates in
 > traceability, verification, and reporting pipelines.
->
-> It does not define test content.
 
 ### A.1 Trace Enablement
 
-This STS enables complete traceability through:
-- Unique Trace IDs for all test cases (STS-TC-UNIT-*, STS-TC-INT-*, STS-TC-E2E-*)
-- References to SRS functional requirements (FR-*)
-- References to SRS non-functional requirements (NFR-*)
-- References to SRS business rules (BR-*)
-- References to SDS design components (SDS-DES-*, SDS-FLW-*, SDS-INT-*, SDS-XCUT-*, SDS-ERR-*)
+Each test case includes a **TRACE** section with:
+- SRS: References to satisfied Software Requirements Specification items
+- SDS: References to satisfied Software Design Specification items
+- CSS: References to tested Coding Structure Specification elements (for unit tests)
+- CAS: References to verified Coding Architecture Specification constraints (for integration tests)
+- CIS: References to validated Conceptual Implementation Specification decisions (for E2E tests)
 
 ### A.2 Trace Scope
 
-**Traceability Coverage**:
-- 100% of test cases have unique Trace IDs
-- 100% of test cases trace to SRS requirements
-- 100% of test cases trace to SDS design components
-- All SDS design components are covered by at least one test case
-- All SRS functional requirements are covered by at least one test case
-
-**Layer-Specific Traceability**:
-- Unit tests trace to SDS design components and SRS requirements
-- Integration tests trace to SDS flows and SRS requirements
-- E2E tests trace to SDS interfaces and SRS requirements
+Traceability is maintained at six levels:
+1. **Test Case to SRS**: Each test case traces to specific functional requirements
+2. **Test Case to SDS**: Each test case traces to specific design components
+3. **Test Case to CSS**: Unit tests trace to specific structural elements (classes, functions, files)
+4. **Test Case to CAS**: Integration tests trace to specific architecture constraints
+5. **Test Case to CIS**: E2E tests trace to specific conceptual decisions
+6. **Test Layer to SDS/CSS/CAS/CIS**: Each test layer traces to relevant specification sections
 
 ### A.3 Partial Trace and Exceptions
 
-**No Exceptions**:
-- All test cases must have complete traceability
-- No test cases without trace to SRS and SDS
-- Traceability is verified before STS is considered complete
+All test cases maintain 100% traceability to SRS and SDS. Unit tests maintain traceability to CSS structural elements. Integration tests maintain traceability to CAS architecture constraints. E2E tests maintain traceability to CIS conceptual decisions. No exceptions exist.
 
 ---
 
@@ -3088,12 +4095,12 @@ This STS enables complete traceability through:
 
 **Uniqueness**:
 - `<ID>` MUST be unique within the same layer
-- Same ID number may exist across layers (e.g., STS-TC-UNIT-001, STS-TC-INT-001)
+- Same ID number may exist across layers (e.g., STS-TC-UNIT-001, STS-TC-INT-001, STS-TC-E2E-001)
 
 **Examples**:
-- STS-TC-UNIT-001: Test `Issue.validateStatus()` function
-- STS-TC-INT-001: Test Issue Controller → Model → Database flow
-- STS-TC-E2E-001: Test login → create issue → logout workflow
+- STS-TC-UNIT-001: Test password hashing function
+- STS-TC-INT-001: Test user registration API flow
+- STS-TC-E2E-001: Test complete registration workflow
 
 ---
 
@@ -3107,10 +4114,23 @@ This STS enables complete traceability through:
 
 ## Appendix D. Notes
 
-This STS document follows the Contract Coding Skill methodology with:
-- Trace ID format: STS-TC-<LAYER>-<ID> where LAYER ∈ {UNIT, INT, E2E}
-- All test scenarios traceable to SRS requirements and SDS design components
-- Single source of truth maintained in task.md and boundary.md
-- Compliance with base.md and spec.md rules
-- Language: English (as configured in project.language.specs)
-- Path: specs/sts.md (as configured in project.paths.specs_dir)
+**Test Execution Order**:
+- Unit tests should run first (fastest)
+- Integration tests should run second
+- E2E tests should run last (slowest)
+
+**Test Data Management**:
+- Each test should create its own test data
+- Tests should not depend on execution order
+- Test data should be cleaned up after each test
+
+**Test Maintenance**:
+- Update tests when requirements change
+- Remove tests for deprecated features
+- Keep test names descriptive and aligned with functionality
+
+---
+
+**END OF STS DOCUMENT**
+
+---

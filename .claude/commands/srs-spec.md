@@ -7,6 +7,12 @@ aliases: ["srs", "generate-srs", "software-requirements"]
 est_execution_time: 120
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-srs-spec
+rules:
+  - base
+  - spec
 ---
 
 # Generate SRS Specification Command
@@ -19,7 +25,7 @@ Execute build-context and generate-srs-spec stages to produce or update Software
 - build-context → generate-srs-spec (2 stages)
 - Extract requirements from prompt or file
 - Assign unique Trace IDs (FR-*, NFR-*, CON-*)
-- Support multiple languages (en, zh-TW, zh-CN)
+- Support multiple languages
 
 ---
 
@@ -56,19 +62,17 @@ command_stages.srs-spec.rules:
 ```bash
 /srs-spec --prompt "Add user authentication with OAuth2"
 /srs-spec --file "existing_srs.md" --prompt "Add API rate limiting"
-/srs-spec --language zh-TW
 ```
 
 ---
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                     |
-| ------------ | ------ | ------- | ------------------------------- |
-| `--prompt`   | string | -       | User goal/description           |
-| `--file`     | string | -       | Existing SRS to analyze/update  |
-| `--language` | enum   | `en`    | SRS language (en, zh-TW, zh-CN) |
-| `--output`   | string | auto    | Output dir (overrides config)   |
+| Parameter  | Type   | Default | Description                    |
+| ---------- | ------ | ------- | ------------------------------ |
+| `--prompt` | string | -       | User goal/description          |
+| `--file`   | string | -       | Existing SRS to analyze/update |
+| `--output` | string | auto    | Output dir (overrides config)  |
 
 **Note**: If both `--prompt` and `--file` provided, analyze file and apply modifications from prompt.
 
@@ -197,8 +201,8 @@ Completed: <N>/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Document language from `project.language.specs`
-- Document path from `project.paths.specs_dir`
+- Document language from `specs.language`
+- Document path from `specs.path`
 - Trace ID format: `<TYPE>-<MODULE>-<NNN>` (FR-AUTH-001, NFR-PERF-001, CON-SEC-001)
 - Types: FR (Functional Requirements), NFR (Non-Functional Requirements), CON (Constraints)
 - Supports new SRS generation and existing SRS updates (via `--file` + `--prompt`)

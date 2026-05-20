@@ -7,6 +7,12 @@ aliases: ["cis", "generate-cis", "conceptual-implementation"]
 est_execution_time: 120
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-cis-spec
+rules:
+  - base
+  - spec
 ---
 
 # Generate CIS Specification Command
@@ -19,7 +25,7 @@ Execute build-context and generate-cis-spec stages to produce or update Conceptu
 - build-context → generate-cis-spec (2 stages)
 - Extract conceptual decisions from prompt or file
 - Assign unique decision IDs (DC-*)
-- Support multiple languages (en, zh-TW, zh-CN)
+- Support multiple languages
 - Define declarative decision structures (not execution flow)
 
 ---
@@ -57,19 +63,17 @@ command_stages.cis-spec.rules:
 ```bash
 /cis-spec --prompt "Define authentication conceptual model"
 /cis-spec --file "existing_cis.md" --prompt "Add error handling"
-/cis-spec --language zh-TW
 ```
 
 ---
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                     |
-| ------------ | ------ | ------- | ------------------------------- |
-| `--prompt`   | string | -       | User goal/description           |
-| `--file`     | string | -       | Existing CIS to analyze/update  |
-| `--language` | enum   | `en`    | CIS language (en, zh-TW, zh-CN) |
-| `--output`   | string | auto    | Output dir (overrides config)   |
+| Parameter  | Type   | Default | Description                    |
+| ---------- | ------ | ------- | ------------------------------ |
+| `--prompt` | string | -       | User goal/description          |
+| `--file`   | string | -       | Existing CIS to analyze/update |
+| `--output` | string | auto    | Output dir (overrides config)  |
 
 **Note**: If both `--prompt` and `--file` provided, analyze file and apply modifications from prompt.
 
@@ -203,8 +207,8 @@ Completed: <N>/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Document language from `project.language.specs`
-- Document path from `project.paths.specs_dir`
+- Document language from `specs.language`
+- Document path from `specs.path`
 - Depends on upstream CAS document
 - Decision ID format: `DC-<MODULE>-<NNN>` (DC-AUTH-001, DC-DATA-002)
 - CIS defines conceptual decisions (WHAT), not implementation (HOW)

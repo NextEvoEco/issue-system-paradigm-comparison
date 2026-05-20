@@ -1,0 +1,253 @@
+"""
+Database Initialization Script
+
+Trace ID: CODE-INIT-DB-001
+SDS Trace: SDS-INT-DB-001
+"""
+
+import sys
+import os
+from pathlib import Path
+
+# Add backend path to Python path
+backend_path = Path(__file__).parent / "backend"
+sys.path.insert(0, str(backend_path))
+
+from app.db.base import init_db, drop_db, engine, Base, SessionLocal
+from app.models.user import User
+from app.core.security import hash_password
+from sqlalchemy import inspect
+
+
+def check_table_exists(table_name: str) -> bool:
+    """Check if a table exists in the database"""
+    inspector = inspect(engine)
+    return table_name in inspector.get_table_names()
+
+
+def get_database_info() -> dict:
+    """Get database information"""
+    inspector = inspect(engine)
+    tables = inspector.get_table_names()
+
+    return {
+        "database": str(engine.url),
+        "tables": tables,
+        "table_count": len(tables)
+    }
+
+
+def show_database_info():
+    """Display database information"""
+    info = get_database_info()
+
+    print("\n" + "="*50)
+    print("Database Information")
+    print("="*50)
+    print(f"Database: {info['database']}")
+    print(f"Table Count: {info['table_count']}")
+
+    if info['tables']:
+        print("\nExisting Tables:")
+        for table in sorted(info['tables']):
+            print(f"  - {table}")
+    else:
+        print("\nNo tables exist")
+    print("="*50 + "\n")
+
+
+def create_admin_user():
+    """Create default admin user"""
+    db = SessionLocal()
+
+    try:
+        # Check if admin user already exists
+        existing_admin = db.query(User).filter(User.username == "admin").first()
+
+        if existing_admin:
+            print("[INFO] Admin user already exists")
+            return False
+
+        # Create admin user
+        admin_user = User(
+            username="admin",
+            password_hash=hash_password("password")
+        )
+
+        db.add(admin_user)
+        db.commit()
+
+        print("[OK] Admin user created successfully")
+        print("      Username: admin")
+        print("      Password: password")
+        return True
+
+    except Exception as e:
+        db.rollback()
+        print(f"[ERROR] Failed to create admin user: {e}")
+        raise
+    finally:
+        db.close()
+
+
+def init_database():
+    """Initialize database with default admin user"""
+    print("\nInitializing database...")
+
+    info = get_database_info()
+    if info['tables']:
+        print(f"\n[WARNING] Database already has {info['table_count']} tables")
+        response = input("Continue? (y/N): ").strip().lower()
+        if response != 'y':
+            print("Initialization cancelled")
+            return
+
+    try:
+        # Create database tables
+        init_db()
+        print("[OK] Database initialized successfully")
+
+        new_info = get_database_info()
+        print(f"[OK] Created {new_info['table_count']} tables")
+
+        for table in sorted(new_info['tables']):
+            print(f"  - {table}")
+
+        # Create admin user
+        print("\nCreating default admin user...")
+        create_admin_user()
+
+    except Exception as e:
+        print(f"[ERROR] Initialization failed: {e}")
+        raise
+
+
+def drop_database():
+    """Drop all database tables"""
+    info = get_database_info()
+
+    if not info['tables']:
+        print("\n[WARNING] No tables to drop")
+        return
+
+    print(f"\n[WARNING] This will delete all {info['table_count']} tables")
+    print("[WARNING] Warning: This action cannot be undone")
+
+    for table in sorted(info['tables']):
+        print(f"  - {table}")
+
+    response = input("\nConfirm deletion? (yes/NO): ").strip().lower()
+
+    if response != 'yes':
+        print("Deletion cancelled")
+        return
+
+    try:
+        drop_db()
+        print("[OK] All tables dropped successfully")
+
+    except Exception as e:
+        print(f"[ERROR] Deletion failed: {e}")
+        raise
+
+
+def reset_database():
+    """Reset database (drop and recreate)"""
+    print("\nResetting database...")
+
+    info = get_database_info()
+
+    if info['tables']:
+        print(f"\n[WARNING] Will delete existing {info['table_count']} tables and recreate")
+        print("[WARNING] Warning: This will delete all data")
+
+        for table in sorted(info['tables']):
+            print(f"  - {table}")
+
+        response = input("\nConfirm reset? (yes/NO): ").strip().lower()
+
+        if response != 'yes':
+            print("Reset cancelled")
+            return
+
+    try:
+        # Drop existing tables
+        if info['tables']:
+            drop_db()
+            print("[OK] Old tables dropped")
+
+        # Create new tables
+        init_db()
+        print("[OK] Database reset successfully")
+
+        new_info = get_database_info()
+        print(f"[OK] Created {new_info['table_count']} tables")
+
+        # Create admin user
+        print("\nCreating default admin user...")
+        create_admin_user()
+
+    except Exception as e:
+        print(f"[ERROR] Reset failed: {e}")
+        raise
+
+
+def show_help():
+    """Display help information"""
+    print("\n" + "="*50)
+    print("Database Initialization Script")
+    print("="*50)
+    print("\nUsage:")
+    print("  python init_db.py [command]")
+    print("\nCommands:")
+    print("  init     Initialize database with default admin user")
+    print("  drop     Drop all database tables")
+    print("  reset    Reset database (drop + init + create admin)")
+    print("  status   Show database status")
+    print("  help     Show this help message")
+    print("\nExamples:")
+    print("  python init_db.py init")
+    print("  python init_db.py status")
+    print("\nNote: Default admin credentials are admin/password")
+    print("="*50 + "\n")
+
+
+def main():
+    """Main program"""
+    if len(sys.argv) < 2:
+        show_help()
+        return
+
+    command = sys.argv[1].lower()
+
+    try:
+        if command == "init":
+            init_database()
+            show_database_info()
+
+        elif command == "drop":
+            drop_database()
+
+        elif command == "reset":
+            reset_database()
+            show_database_info()
+
+        elif command == "status":
+            show_database_info()
+
+        elif command == "help":
+            show_help()
+
+        else:
+            print(f"\n[ERROR] Unknown command: {command}")
+            show_help()
+
+    except KeyboardInterrupt:
+        print("\n\nOperation interrupted by user")
+    except Exception as e:
+        print(f"\n[ERROR] An error occurred: {e}")
+        raise
+
+
+if __name__ == "__main__":
+    main()

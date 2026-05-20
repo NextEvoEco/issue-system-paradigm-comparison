@@ -7,6 +7,12 @@ aliases: ["source", "generate-source", "source-code-generation"]
 est_execution_time: 300
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-source-code
+rules:
+  - base
+  - source_code
 ---
 
 # Source Code Command
@@ -50,7 +56,7 @@ command_stages.source-code.rules:
 ## 3. SYNTAX
 
 ```bash
-/source-code [arguments]
+/source-code [--target=<target>] [options]
 ```
 
 **Prompt mode**: `generate source code`, `adjust source code based on specs`, `implement specifications`
@@ -59,11 +65,53 @@ command_stages.source-code.rules:
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                      |
-| ------------ | ------ | ------- | -------------------------------- |
-| `--file`     | string | -       | Existing source file to modify   |
-| `--prompt`   | string | -       | User prompt/goal description     |
-| `--language` | enum   | auto    | Source code programming language |
+| Parameter  | Type   | Default | Description                                |
+| ---------- | ------ | ------- | ------------------------------------------ |
+| `--target` | enum   | full    | Execution target (full, frontend, backend) |
+| `--file`   | string | -       | Existing source file to modify             |
+| `--prompt` | string | -       | User prompt/goal description               |
+
+### 4.1 Target Parameter
+
+**Values**:
+- `full` (default): Execute based on config mode
+- `frontend`: Process only frontend (must be compatible with mode)
+- `backend`: Process only backend (must be compatible with mode)
+
+**Validation Rules**:
+```yaml
+# MUST EXECUTE: Target Parameter Validation
+
+mode = config.project.mode.type  # fullstack | frontend | backend | separated
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+```
+
+**Examples**:
+```bash
+/source-code                           # Use config mode
+/source-code --target=frontend        # Only frontend source
+/source-code --target=backend         # Only backend source
+/source-code --target=frontend --file=src/app.tsx  # Modify specific file
+```
 
 ---
 
@@ -193,9 +241,9 @@ Completed: <N>/2 stages
 - All commands execute build-context first
 - Rule files location: `skills/contract-coding/rules/`
 - File paths resolved from config.yaml (no hardcoding)
-- Source code language from `project.language.source`
-- Source code path from `project.paths.source_dir` (default: src)
-- Test path from `project.paths.tests_dir` (default: tests)
-- Specs path from `project.paths.specs_dir` (default: specs)
+- Source code language from `project.mode.single.source.language` (or frontend/backend.source.language for separated mode)
+- Source code path from `project.mode.single.source.path` (default: src)
+- Test path from `project.mode.single.tests.path` (default: tests)
+- Specs path from `specs.path` (default: specs)
 - Supported languages: typescript, javascript, python, go
 - Source code must comply with boundary rules (BD, CN, TR, AR, TI)

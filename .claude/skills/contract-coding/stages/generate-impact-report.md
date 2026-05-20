@@ -42,16 +42,20 @@ Analyze specifications and source code based on user goal, produce impact analys
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
+
 project:
-  paths:
-    specs_dir: "specs"
-    source_dir: "src"
-    tests_dir: "tests"
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
+  mode:
+    single:
+      source:
+        path: "src"
+      tests:
+        path: "tests"
 ```
 
-**Language Configuration**: Report language is determined by `project.language.specs` in config.yaml (any language code is supported).
+**Language Configuration**: Report language is determined by `specs.language` in config.yaml (any language code is supported).
 
 ---
 
@@ -60,7 +64,7 @@ project:
 ### 3.1 MUST
 
 - Output matches impact_template.md structure EXACTLY
-- Report language MUST match project.language.specs from config.yaml
+- Report language MUST match specs.language from config.yaml
 - Include: Interpretation, Scope, Anchor Index Chain (AIC), Complete Tracking Chain (CTC)
 - Extract all Trace IDs from existing documents
 - Build traceability relationships between all spec types
@@ -164,7 +168,7 @@ project:
 
 **Actions**:
 1. Read user prompt from task.md
-2. **CRITICAL**: Read language setting from config.yaml → project.language.specs
+2. **CRITICAL**: Read language setting from config.yaml → specs.language
 3. Store language value as variable (do NOT hardcode)
 4. Identify scope: specs only, code only, or full
 5. Extract objective: impact/gap/traceability analysis
@@ -308,9 +312,9 @@ Validation Results:
 
 ### 5.1 Files Created
 
-| Type | Config Path                                            | Resolved Path                      |
-| ---- | ------------------------------------------------------ | ---------------------------------- |
-| spec | `{project.paths.specs_dir}/impact_report-{task_id}.md` | `specs/impact_report-{task_id}.md` |
+| Type | Config Path                               | Resolved Path                      |
+| ---- | ----------------------------------------- | ---------------------------------- |
+| spec | `{specs.path}/impact_report-{task_id}.md` | `specs/impact_report-{task_id}.md` |
 
 ### 5.2 Trace ID Summary
 
@@ -318,7 +322,7 @@ Validation Results:
 
 ### 5.3 Language Configuration
 
-- **Source**: `config.yaml` → `project.language.specs`
+- **Source**: `config.yaml` → `specs.language`
 - **Application**: All report content MUST use this language
 - **Validation**: Post-generation verification confirms consistency
 
@@ -359,7 +363,7 @@ Validation Results:
 
 ### 6.3 Language Validation Process
 
-1. **Read Configuration**: Extract `project.language.specs` value (any language code)
+1. **Read Configuration**: Extract `specs.language` value (any language code)
 2. **Generate Content**: Use language variable for all content generation in that language
 3. **Post-Generation Verification**:
    - Sample report header and section titles
@@ -398,7 +402,7 @@ Validation Results:
 
 - Analysis only: does not generate new specs or code
 - File paths from config.yaml, no hardcoding
-- **Language Enforcement**: Report language MUST match `project.language.specs` in config.yaml (any language code is supported)
+- **Language Enforcement**: Report language MUST match `specs.language` in config.yaml (any language code is supported)
 - **Template structure MUST be validated before generation**
 - **Language MUST be validated after generation**
 - Auto-continue after steps, wait after stage completion
@@ -410,17 +414,17 @@ Validation Results:
 
 ## 9. Related Files
 
-| File Type | Path                                                 | Description         |
-| --------- | ---------------------------------------------------- | ------------------- |
-| Config    | skills/contract-coding/config.yaml                   | Skill configuration |
-| Boundary  | rules/base.md                                        | Base rules          |
-| Boundary  | rules/spec.md                                        | Spec rules          |
-| Boundary  | rules/test_code.md                                   | Test code rules     |
-| Boundary  | rules/source_code.md                                 | Source code rules   |
-| Boundary  | rules/refactor.md                                    | Refactor rules      |
-| Template  | templates/impact_template.md                         | Report template     |
-| Input     | task.md                                              | Task definition     |
-| Input     | {project.paths.specs_dir}/*.md                       | Specs documents     |
-| Input     | {project.paths.source_dir}/**/*                      | Source files        |
-| Input     | {project.paths.tests_dir}/**/*                       | Test files          |
-| Output    | {project.paths.specs_dir}/impact_report-{task_id}.md | Analysis report     |
+| File Type | Path                                    | Description         |
+| --------- | --------------------------------------- | ------------------- |
+| Config    | skills/contract-coding/config.yaml      | Skill configuration |
+| Boundary  | rules/base.md                           | Base rules          |
+| Boundary  | rules/spec.md                           | Spec rules          |
+| Boundary  | rules/test_code.md                      | Test code rules     |
+| Boundary  | rules/source_code.md                    | Source code rules   |
+| Boundary  | rules/refactor.md                       | Refactor rules      |
+| Template  | templates/impact_template.md            | Report template     |
+| Input     | task.md                                 | Task definition     |
+| Input     | {specs.path}/*.md                       | Specs documents     |
+| Input     | {project.mode.single.source.path}/**/*  | Source files        |
+| Input     | {project.mode.single.tests.path}/**/*   | Test files          |
+| Output    | {specs.path}/impact_report-{task_id}.md | Analysis report     |

@@ -38,25 +38,32 @@ Generate task.md and boundary.md as single source of truth for all execution sta
 - Templates exist: task_template.md, boundary_template.md
 - Task ID is valid and unique
 - Rule files exist under skills/contract-coding/rules/
-- Language setting configured in config.yaml (project.language.specs)
+- Language setting configured in config.yaml (specs.language)
 
 ### 2.4 Configuration
 
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
+
 project:
-  paths:
-    specs_dir: "specs"
-    source_dir: "src"
-    tests_dir: "tests"
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
-    source: "typescript"
-    test: "auto"
+  mode:
+    type: "fullstack"  # fullstack | frontend | backend | separated
+    single:
+      source:
+        path: "src"
+        language: "typescript"
+      tests:
+        path: "tests"
+        language: "vitest"
+  task:
+    path: "tasks"
 ```
 
-**Language Configuration**: Content language in task.md and boundary.md is determined by `project.language.specs` in config.yaml (any language code is supported).
+**Language Configuration**: Content language in task.md and boundary.md is determined by `specs.language` in config.yaml (any language code is supported).
 
 ---
 
@@ -87,7 +94,7 @@ project:
 **Actions**:
 1. Get command stages and rule files from config.yaml
 2. Validate all rule files exist and readable
-3. **CRITICAL**: Read language setting from config.yaml → project.language.specs
+3. **CRITICAL**: Read language setting from config.yaml → specs.language
 4. Fill task_template.md:
    - Metadata: task-id, command, author, timestamp
    - Command Info: stages, rule files
@@ -166,7 +173,7 @@ Next: <first-execution-stage>
 - [ ] task.md and boundary.md exist
 - [ ] All execution stages included
 - [ ] All rule files exist and accessible
-- [ ] Language matches project.language.specs
+- [ ] Language matches specs.language
 
 ### 5.2 Quality Gates
 
@@ -229,8 +236,8 @@ Trace IDs: <to be filled after execution>
 ### 7.3 Language Settings
 
 - Command Name: Always English
-- Content language: From project.language.specs (en | zh-TW | zh-CN)
-- **Language Enforcement**: Content language in generated task.md and boundary.md MUST match `project.language.specs` in config.yaml (any language code is supported)
+- Content language: From specs.language (any language code supported)
+- **Language Enforcement**: Content language in generated task.md and boundary.md MUST match `specs.language` in config.yaml (any language code is supported)
 
 ---
 

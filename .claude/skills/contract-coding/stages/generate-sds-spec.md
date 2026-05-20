@@ -48,16 +48,14 @@ Analyze and adjust Software Design Specification (SDS) based on user goal or exi
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
-project:
-  paths:
-    specs_dir: "specs"
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
 ```
 
-**Language Configuration**: Document language is determined by `project.language.specs` in config.yaml (e.g., en, zh-TW, zh-CN, ja, etc.).
+**Language Configuration**: Document language is determined by `specs.language` in config.yaml (any language code is supported).
 
-Resolution: `{project.paths.specs_dir}/sds.md` → `specs/sds.md`
+Resolution: `{specs.path}/sds.md` → `specs/sds.md`
 
 ---
 
@@ -153,7 +151,7 @@ Comply with:
 1. Load sds_template.md
 2. Organize design by category: OVW, DES, FLW, INT, XCUT, ERR, OPS
 3. Assign Trace IDs: SDS-<TYPE>-<ID>
-4. **CRITICAL**: Read language from `project.language.specs` in config.yaml and generate all content in that language
+4. **CRITICAL**: Read language from `specs.language` in config.yaml and generate all content in that language
 5. Fill all required sections using the determined language
 6. Write to specs/sds.md
 7. Verify output language matches config setting
@@ -226,10 +224,10 @@ SRS Traceability: 100%
 
 ### 5.1 Files Created
 
-| Type | Config Path                        | Resolved Path      | Description          |
-| ---- | ---------------------------------- | ------------------ | -------------------- |
-| spec | `{project.paths.specs_dir}/sds.md` | `specs/sds.md`     | SDS document         |
-| task | `task/{task_id}/boundary.md`       | `task/boundary.md` | Actual Scope updated |
+| Type | Config Path                  | Resolved Path      | Description          |
+| ---- | ---------------------------- | ------------------ | -------------------- |
+| spec | `{specs.path}/sds.md`        | `specs/sds.md`     | SDS document         |
+| task | `task/{task_id}/boundary.md` | `task/boundary.md` | Actual Scope updated |
 
 ### 5.2 Trace ID Summary
 
@@ -285,8 +283,8 @@ SRS Traceability: 100%
 
 - Handles new SDS generation and existing SDS adjustment
 - Paths from config.yaml, no hardcoding
-- **Language Enforcement**: Output language MUST match `project.language.specs` in config.yaml (any language code is supported)
-- Path: project.paths.specs_dir
+- **Language Enforcement**: Output language MUST match `specs.language` in config.yaml (any language code is supported)
+- Path: specs.path
 - Auto-continue after steps, confirm after completion
 - Trace ID format: SDS-<TYPE>-<ID>
 - Comply with boundary.md Scope, update Actual Scope

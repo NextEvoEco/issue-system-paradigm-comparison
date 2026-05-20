@@ -7,6 +7,12 @@ aliases: ["test", "generate-tests", "test-code"]
 est_execution_time: 180
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-test-code
+rules:
+  - base
+  - test_code
 ---
 
 # Test Code Command
@@ -53,7 +59,7 @@ command_stages.test-code.rules:
 ## 3. SYNTAX
 
 ```bash
-/test-code [arguments]
+/test-code [--target=<target>] [options]
 ```
 
 **Prompt mode**: `generate test code`, `test code generation`, `produce tests`
@@ -64,17 +70,64 @@ command_stages.test-code.rules:
 
 ## 4. PARAMETERS
 
-| Parameter       | Type   | Default | Description                  |
-| --------------- | ------ | ------- | ---------------------------- |
-| `--file`        | string | -       | Existing test file to modify |
-| `--prompt`      | string | -       | User prompt/goal description |
-| `--framework`   | enum   | auto    | Test framework               |
-| `--no-verify`   | flag   | false   | Skip verification stage      |
-| `--no-run`      | flag   | false   | Skip test execution          |
-| `--no-fix`      | flag   | false   | Disable auto-fix             |
-| `--max-retries` | number | 3       | Max retry attempts           |
-| `--coverage`    | flag   | false   | Generate coverage report     |
-| `--verbose`     | flag   | false   | Detailed output              |
+| Parameter       | Type   | Default | Description                                |
+| --------------- | ------ | ------- | ------------------------------------------ |
+| `--target`      | enum   | full    | Execution target (full, frontend, backend) |
+| `--file`        | string | -       | Existing test file to modify               |
+| `--prompt`      | string | -       | User prompt/goal description               |
+| `--framework`   | enum   | auto    | Test framework                             |
+| `--no-verify`   | flag   | false   | Skip verification stage                    |
+| `--no-run`      | flag   | false   | Skip test execution                        |
+| `--no-fix`      | flag   | false   | Disable auto-fix                           |
+| `--max-retries` | number | 3       | Max retry attempts                         |
+| `--coverage`    | flag   | false   | Generate coverage report                   |
+| `--verbose`     | flag   | false   | Detailed output                            |
+
+### 4.1 Target Parameter
+
+**Values**:
+- `full` (default): Execute based on config mode
+- `frontend`: Process only frontend (must be compatible with mode)
+- `backend`: Process only backend (must be compatible with mode)
+
+**Validation Rules**:
+```yaml
+# MUST EXECUTE: Target Parameter Validation
+
+mode = config.project.mode.type  # fullstack | frontend | backend | separated
+target = parameters.target OR "full"
+
+# Valid combinations
+valid_combinations = {
+  fullstack:  ["full", "frontend", "backend"],
+  frontend:  ["full", "frontend"],
+  backend:   ["full", "backend"],
+  separated: ["full", "frontend", "backend"]
+}
+
+IF target NOT IN valid_combinations[mode]:
+  IF mode == "frontend" AND target == "backend":
+    ERROR "target='backend' is incompatible with mode='frontend'.
+           frontend projects have no backend component.
+           Allowed target values: full, frontend"
+
+  IF mode == "backend" AND target == "frontend":
+    ERROR "target='frontend' is incompatible with mode='backend'.
+           backend projects have no frontend component.
+           Allowed target values: full, backend"
+```
+
+**Trace ID**:
+- Trace IDs are generated automatically based on project configuration
+- Format variables: {prefix}, {level}, {sequence}, {feature}, {target}
+
+**Examples**:
+```bash
+/test-code                           # Use config mode
+/test-code --target=frontend        # Only frontend tests
+/test-code --target=backend         # Only backend tests
+/test-code --target=frontend --coverage  # Frontend tests with coverage
+```
 
 ---
 

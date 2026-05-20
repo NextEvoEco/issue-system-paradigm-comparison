@@ -7,6 +7,15 @@ aliases: ["code", "generate-code", "run-code-pipeline"]
 est_execution_time: 600
 depends_on:
   - "config.yaml"
+stages:
+  - build-context
+  - generate-test-code
+  - generate-source-code
+  - run-tests
+rules:
+  - base
+  - test_code
+  - source_code
 ---
 
 # Code Pipeline
@@ -24,7 +33,7 @@ Execute test-first code generation pipeline: produce test code, source code, run
 
 ## 2. STAGE FLOW
 
-**Stages from config.yaml** (`command_stages.code-pipeline.stages`):
+**Stages from Command Frontmatter**:
 ```
 build-context → generate-test-code → generate-source-code → run-tests
 ```
@@ -51,11 +60,10 @@ build-context → generate-test-code → generate-source-code → run-tests
 
 ## 4. PARAMETERS
 
-| Parameter          | Type   | Default | Description                                        |
-| ------------------ | ------ | ------- | -------------------------------------------------- |
-| `--spec-dir`       | string | auto    | Spec directory (default: `specs_dir` from config)  |
-| `--language`       | enum   | auto    | Programming language (typescript, python, go, etc) |
-| `--test-framework` | enum   | auto    | Test framework (jest, pytest, go-test, auto)       |
+| Parameter          | Type   | Default | Description                                       |
+| ------------------ | ------ | ------- | ------------------------------------------------- |
+| `--spec-dir`       | string | auto    | Spec directory (default: `specs_dir` from config) |
+| `--test-framework` | enum   | auto    | Test framework (jest, pytest, go-test, auto)      |
 
 ---
 

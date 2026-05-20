@@ -1,0 +1,25 @@
+# Issue Management System - Backend Requirements
+# Trace ID: CODE-BE-REQUIREMENTS-001
+# SDS Trace: SDS-OVW-002
+
+# FastAPI Framework
+fastapi>=0.115.0
+uvicorn[standard]==0.27.0
+
+# Database
+sqlalchemy>=2.0.36
+
+# Password Hashing
+passlib[bcrypt]==1.7.4
+bcrypt==3.2.2
+
+# Configuration
+pydantic>=2.10.4
+pydantic-settings>=2.6.1
+
+# HTTP Client (for testing)
+httpx==0.26.0
+
+# Development Dependencies (optional)
+pytest==7.4.4
+pytest-asyncio==0.23.3

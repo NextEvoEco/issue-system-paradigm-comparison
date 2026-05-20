@@ -43,13 +43,17 @@ Generate comprehensive quality report measuring source code implementation cover
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
+specs:
+  path: "specs"
+  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
+
 project:
-  paths:
-    specs_dir: "specs"
-    source_dir: "src"
-    tests_dir: "tests"
-  language:
-    specs: "en"  # Supported: en, zh-TW, zh-CN
+  mode:
+    single:
+      source:
+        path: "src"
+      tests:
+        path: "tests"
 
 quality:
   thresholds:
@@ -67,7 +71,7 @@ quality:
       warning: 80
 ```
 
-**Language Configuration**: Report content language is determined by `project.language.specs` in config.yaml (section titles remain in English).
+**Language Configuration**: Report content language is determined by `specs.language` in config.yaml (section titles remain in English).
 
 ---
 
@@ -76,7 +80,7 @@ quality:
 ### 3.1 MUST
 
 - Output matches quality_template.md structure EXACTLY (6 sections with English titles)
-- Report content language MUST match project.language.specs from config.yaml
+- Report content language MUST match specs.language from config.yaml
 - Include all 6 major sections: Executive Summary, Source Code Coverage, Test Code Coverage, Test Execution Results, Traceability Analysis, Recommendations
 - Calculate source code coverage: (Implemented Spec Items / Total Spec Items) × 100%
 - Calculate test code coverage: (Implemented Test Cases / Total Test Cases) × 100%
@@ -323,7 +327,7 @@ quality:
 ### Step 10: Generate Quality Report
 
 **Actions**:
-1. Read language setting from config.yaml → project.language.specs
+1. Read language setting from config.yaml → specs.language
 2. Generate report content using language variable (section titles remain English)
 3. **CRITICAL**: Ensure all content matches the language specified in config.yaml
 4. Fill all 6 sections following template structure EXACTLY:
@@ -417,9 +421,9 @@ Validation Results:
 
 ### 5.1 Files Created
 
-| Type | Config Path                                             | Resolved Path                       |
-| ---- | ------------------------------------------------------- | ----------------------------------- |
-| spec | `{project.paths.specs_dir}/quality_report-{task_id}.md` | `specs/quality_report-{task_id}.md` |
+| Type | Config Path                                | Resolved Path                       |
+| ---- | ------------------------------------------ | ----------------------------------- |
+| spec | `{specs.path}/quality_report-{task_id}.md` | `specs/quality_report-{task_id}.md` |
 
 ### 5.2 Quality Metrics Summary
 
@@ -436,7 +440,7 @@ Validation Results:
 
 ### 5.4 Language Configuration
 
-- **Source**: `config.yaml` → `project.language.specs`
+- **Source**: `config.yaml` → `specs.language`
 - **Application**: All report content MUST use this language (section titles remain English)
 - **Validation**: Post-generation verification confirms consistency
 
@@ -540,7 +544,7 @@ Completeness = (Complete Chains / Total Chains) × 100%
 
 - Quality analysis only: does not generate new specs or code
 - File paths from config.yaml, no hardcoding
-- **Language Enforcement**: Report content language MUST match `project.language.specs` in config.yaml (any language code is supported)
+- **Language Enforcement**: Report content language MUST match `specs.language` in config.yaml (any language code is supported)
 - **Section Title Enforcement**: Section titles MUST remain in English as per template
 - **Thresholds MUST be loaded from config.yaml**
 - **Template structure MUST be validated before generation**
@@ -556,17 +560,17 @@ Completeness = (Complete Chains / Total Chains) × 100%
 
 ## 9. Related Files
 
-| File Type | Path                                                  | Description             |
-| --------- | ----------------------------------------------------- | ----------------------- |
-| Config    | skills/contract-coding/config.yaml                    | Skill configuration     |
-| Boundary  | rules/base.md                                         | Base rules              |
-| Boundary  | rules/spec.md                                         | Spec rules              |
-| Boundary  | rules/test_code.md                                    | Test code rules         |
-| Boundary  | rules/source_code.md                                  | Source code rules       |
-| Boundary  | rules/quality.md                                      | Quality rules           |
-| Template  | templates/quality_template.md                         | Report template         |
-| Input     | task.md                                               | Task definition         |
-| Input     | {project.paths.specs_dir}/*.md                        | Specs documents         |
-| Input     | {project.paths.source_dir}/**/*                       | Source files            |
-| Input     | {project.paths.tests_dir}/**/*                        | Test files              |
-| Output    | {project.paths.specs_dir}/quality_report-{task_id}.md | Quality analysis report |
+| File Type | Path                                     | Description             |
+| --------- | ---------------------------------------- | ----------------------- |
+| Config    | skills/contract-coding/config.yaml       | Skill configuration     |
+| Boundary  | rules/base.md                            | Base rules              |
+| Boundary  | rules/spec.md                            | Spec rules              |
+| Boundary  | rules/test_code.md                       | Test code rules         |
+| Boundary  | rules/source_code.md                     | Source code rules       |
+| Boundary  | rules/quality.md                         | Quality rules           |
+| Template  | templates/quality_template.md            | Report template         |
+| Input     | task.md                                  | Task definition         |
+| Input     | {specs.path}/*.md                        | Specs documents         |
+| Input     | {project.mode.single.source.path}/**/*   | Source files            |
+| Input     | {project.mode.single.tests.path}/**/*    | Test files              |
+| Output    | {specs.path}/quality_report-{task_id}.md | Quality analysis report |

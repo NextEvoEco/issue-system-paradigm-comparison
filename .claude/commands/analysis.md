@@ -7,6 +7,14 @@ aliases: ["analyze", "impact-analysis", "traceability", "quality-analysis"]
 est_execution_time: 180
 depends_on:
   - "config.yaml"
+stages:
+  - generate-impact-report
+rules:
+  - base
+  - spec
+  - test_code
+  - source_code
+  - refactor
 ---
 
 # Analysis Command
@@ -27,14 +35,18 @@ Execute analysis pipeline to analyze specifications and source code, supporting 
 
 ## 2. STAGE FLOW
 
-### 2.1 Stages from config.yaml
+### 2.1 Stages from Command Frontmatter
 
 ```yaml
-command_stages.analysis.stages:
+stages:
   - generate-impact-report  # executes generate-impact-report or generate-quality-report based on --mode
-command_stages.analysis.rules:
-  - base, spec, test_code, source_code, refactor
-command_stages.analysis.parameters:
+rules:
+  - base
+  - spec
+  - test_code
+  - source_code
+  - refactor
+parameters:
   mode:
     type: "enum"
     values: ["impact", "quality"]
@@ -72,13 +84,12 @@ command_stages.analysis.parameters:
 
 ## 4. PARAMETERS
 
-| Parameter    | Type   | Default | Description                                    |
-| ------------ | ------ | ------- | ---------------------------------------------- |
-| `--mode`     | enum   | impact  | Analysis mode (impact, quality)                |
-| `--goal`     | string | auto    | Analysis objective (impact, gap, traceability) |
-| `--scope`    | enum   | full    | Analysis scope (specs, code, full)             |
-| `--files`    | string | all     | Specific files to analyze                      |
-| `--language` | enum   | `en`    | Report document language                       |
+| Parameter | Type   | Default | Description                                    |
+| --------- | ------ | ------- | ---------------------------------------------- |
+| `--mode`  | enum   | impact  | Analysis mode (impact, quality)                |
+| `--goal`  | string | auto    | Analysis objective (impact, gap, traceability) |
+| `--scope` | enum   | full    | Analysis scope (specs, code, full)             |
+| `--files` | string | all     | Specific files to analyze                      |
 
 **Note**: Quality mode (`--mode quality`) does not support additional parameters. Analysis scope is always full project when using quality mode.
 
