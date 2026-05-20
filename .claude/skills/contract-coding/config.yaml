@@ -1,0 +1,200 @@
+# skills/contract-coding/config.yaml
+# Contract Coding Skill — Skill-level Configuration
+# Version: 1.0.0
+
+version: "1.0.0"
+
+# ========================================
+# Project Configuration
+# ========================================
+project:
+  # Generate Artifacts path — where generated specs, code, and tests will be placed
+  paths:
+    specs_dir: "specs"  # generated specs (SRS, SDS, STS, CAS, CIS, CSS)
+    source_dir: "src"   # source code
+    tests_dir: "tests"  # test code
+  
+  # Artifacts Language — specify the programming language for generated code and tests
+  language:
+    specs: "en"           # en | zh-TW | zh-CN
+
+    # Frontend Configuration (React.js SPA)
+    frontend:
+      source: "typescript"  # Frontend source language
+      test: "jest"         # Frontend test framework
+
+    # Backend Configuration (FastAPI REST API)
+    backend:
+      source: "python"     # Backend source language
+      test: "pytest"       # Backend test framework
+
+# ========================================
+# Task
+# ========================================
+task:
+  # Task ID formats — choose one:
+  #   "YYYYMMDD-{NN}"        — date + sequential number (e.g., 20260407-01)
+  #   "{git_hash8}"          — short git commit hash (e.g., 85ce3690)
+  #   "YYYYMMDD-{git_hash8}" — date + short git hash (e.g., 20260407-85ce3690)
+  #   "random"               — random unique ID (e.g., 4f8b2c1d)
+  id:
+    default_format: "YYYYMMDD-{NN}"
+
+# ========================================
+# Command Stages Configuration
+# ========================================
+command_stages:
+  # =================================
+  # Direct
+  # =================================
+  analysis:
+    stages:
+      - generate-impact-report
+    rules:
+      - base
+      - spec
+      - test_code
+      - source_code
+      - refactor
+    parameters:
+      mode:
+        type: "enum"
+        values: ["impact", "quality"]
+        default: "impact"
+        description: "Report generation mode"
+  srs-spec:
+    stages:
+      - build-context
+      - generate-srs-spec
+    rules:
+      - base
+      - spec
+  sds-spec:
+    stages:
+      - build-context
+      - generate-sds-spec
+    rules:
+      - base
+      - spec
+  sts-spec:
+    stages:
+      - build-context
+      - generate-sts-spec
+    rules:
+      - base
+      - spec
+  cas-spec:
+    stages:
+      - build-context
+      - generate-cas-spec
+    rules:
+      - base
+      - spec
+  cis-spec:
+    stages:
+      - build-context
+      - generate-cis-spec
+    rules:
+      - base
+      - spec
+  css-spec:
+    stages:
+      - build-context
+      - generate-css-spec
+    rules:
+      - base
+      - spec
+  test-code:
+    stages:
+      - build-context
+      - generate-test-code
+    rules:
+      - base
+      - test_code
+  source-code:
+    stages:
+      - build-context
+      - generate-source-code
+    rules:
+      - base
+      - source_code
+  refactor:
+    stages:
+      - build-context
+      - generate-sds-spec
+      - generate-cas-spec
+      - generate-cis-spec
+      - generate-css-spec
+      - refactor-code
+    rules:
+      - base
+      - spec
+      - refactor
+  test:
+    stages:
+      - build-context
+      - run-tests
+    rules:
+      - base
+      - source_code
+      - test_code
+  # =================================
+  # Pipeline
+  # =================================
+  spec-pipeline:
+    stages:
+      - build-context
+      - generate-srs-spec
+      - generate-sds-spec
+      - generate-sts-spec
+      - generate-cas-spec
+      - generate-cis-spec
+      - generate-css-spec
+    rules:
+      - base
+      - spec
+  code-pipeline:
+    stages:
+      - build-context
+      - generate-test-code
+      - generate-source-code
+      - run-tests
+    rules:
+      - base
+      - test_code
+      - source_code
+  contract-coding:
+    stages:
+      - build-context
+      - generate-srs-spec
+      - generate-sds-spec
+      - generate-sts-spec
+      - generate-cas-spec
+      - generate-cis-spec
+      - generate-css-spec
+      - generate-test-code
+      - generate-source-code
+      - run-tests
+    rules:
+      - base
+      - spec
+      - test_code
+      - source_code
+
+# ========================================
+# Quality Thresholds Configuration
+# ========================================
+quality:
+  thresholds:
+    source_coverage:
+      pass: 80
+      warning: 60
+    test_coverage:
+      pass: 90
+      warning: 70
+    test_pass_rate:
+      pass: 95
+      warning: 85
+    traceability:
+      pass: 95
+      warning: 80

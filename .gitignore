@@ -1,18 +1,58 @@
-# Dependencies
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+develop-eggs/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+venv/
+ENV/
+env/
+.venv
+
+# Node.js
 node_modules/
 
 # Build output
-dist
+build/
+dist/
 
 # Logs
 logs
 *.log
-npm-debug.log*
+logging.ini
 
 # Environment
 .env
 .env.*
 !.env.example
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
 
 # TypeScript
 *.tsbuildinfo
@@ -30,6 +70,14 @@ coverage
 .idea/
 *.swp
 *.swo
+.ropeproject/
+.scrapy/
+*.sublime-project
+*.sublime-workspace
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
 
 # OS
 .DS_Store
