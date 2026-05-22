@@ -10,10 +10,23 @@ updated: {{version.date}}
 
 # Conceptual Implementation Specification (CIS)
 
-> This document defines **conceptual decision structures** that describe
-> how a system interprets conditions and produces outcomes.
+> This document defines **conceptual implementation guidance** based on
+> **abstract design (SDS)** and **programming architecture (CAS)**.
 >
-> This document **does NOT define execution flow, algorithms, or implementation details**.
+> **CIS Primary Scope:**
+> - **Implementation Approach** - How to conceptually implement abstract design within architectural constraints
+> - **Design-to-Architecture Mapping** - Mapping SDS components to CAS architectural elements
+> - **Integration Patterns** - How different architectural components should conceptually interact
+> - **Implementation Sequencing** - Conceptual order and dependencies for implementation
+> - **Technical Considerations** - Key technical factors to consider during implementation
+>
+> **Relationship to Other Specifications:**
+> - **SDS** provides abstract design → CIS explains how to conceptually implement it
+> - **CAS** provides architectural framework → CIS guides implementation within that framework
+> - **CSS** provides detailed code structure → CIS informs the structural organization
+>
+> This document **does NOT define execution algorithms, detailed code logic, or specific implementation syntax**.
+> It focuses on **conceptual implementation guidance** that bridges design and architecture with concrete coding.
 
 ---
 
@@ -60,29 +73,34 @@ updated: {{version.date}}
 
 ---
 
-## 3. Decision Structure
+## 3. Implementation Guidance Structure
 
-> Each decision MUST be uniquely identifiable, declarative, and composable.
-> Decision order is NOT significant.
+> Each implementation guidance MUST be uniquely identifiable, actionable, and composable.
+> Guidance order follows implementation dependencies.
 
-#### {{decision.id}}
+#### {{guidance.id}}
 
 **TITLE**
-{{decision.title}}
+{{guidance.title}}
 
 **DESCRIPTION**
-{{decision.description}}
+{{guidance.description}}
 
-**RATIONALE**
-{{decision.rationale}}
+**IMPLEMENTATION APPROACH**
+{{guidance.approach}}
 
-**TRADEOFFS**
-{{decision.tradeoffs}}
+**DESIGN-TO-ARCHITECTURE MAPPING**
+{{guidance.mapping}}
 
-**ALTERNATIVES**
-{{decision.alternatives}}
+**TECHNICAL CONSIDERATIONS**
+{{guidance.considerations}}
 
-**IMPACT**
-{{decision.impact}}
+**INTEGRATION PATTERNS**
+{{guidance.patterns}}
+
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
 
 ---

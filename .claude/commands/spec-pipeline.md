@@ -1,7 +1,7 @@
 ---
 id: "spec-pipeline"
 name: "Spec Pipeline"
-version: "1.0"
+version: "2.1"
 category: "pipeline"
 aliases: ["spec", "generate-specs", "run-spec-pipeline"]
 est_execution_time: 300

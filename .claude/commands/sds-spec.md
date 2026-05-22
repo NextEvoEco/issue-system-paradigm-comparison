@@ -1,7 +1,7 @@
 ---
 id: "sds-spec"
 name: "SDS Spec"
-version: "1.0"
+version: "2.1"
 category: "direct"
 aliases: ["sds", "generate-sds", "design-spec"]
 est_execution_time: 120

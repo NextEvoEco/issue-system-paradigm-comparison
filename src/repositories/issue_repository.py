@@ -1,6 +1,6 @@
 """
 Issue Repository
-Trace IDs: CL-BE-ISSUE-002, CAS-AC-005, CAS-DC-004, SDS-DES-DB-002
+Trace IDs: CL-BE-ISSUE-002, CAS-AC-001, CAS-DC-004, SDS-DES-DB-002
 """
 
 from typing import Optional, List
@@ -13,7 +13,7 @@ class IssueRepository:
     """
     Repository class that abstracts database operations for issue entities
     Trace ID: CL-BE-ISSUE-002
-    CAS: CAS-AC-005, CAS-DC-004
+    CAS: CAS-AC-001, CAS-DC-004
     SDS: SDS-DES-DB-002
     CIS: DC-DATA-001, DC-DATA-002
     """

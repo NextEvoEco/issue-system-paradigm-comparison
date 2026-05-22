@@ -15,6 +15,7 @@ sys.path.insert(0, str(backend_path))
 
 from app.db.base import init_db, drop_db, engine, Base, SessionLocal
 from app.models.user import User
+from app.models.issue import Issue
 from app.core.security import hash_password
 from sqlalchemy import inspect
 
@@ -124,6 +125,70 @@ def create_test_user():
         db.close()
 
 
+def create_test_issues():
+    """Create sample issues for E2E testing"""
+    db = SessionLocal()
+
+    try:
+        # Get test user
+        test_user = db.query(User).filter(User.username == "testuser").first()
+
+        if not test_user:
+            print("[WARNING] Test user not found, skipping test issues creation")
+            return False
+
+        # Check if test issues already exist
+        existing_issues = db.query(Issue).filter(Issue.title.like("Test Issue%")).count()
+        if existing_issues > 0:
+            print(f"[INFO] Test issues already exist ({existing_issues} issues)")
+            return False
+
+        # Create test issues
+        test_issues = [
+            Issue(
+                title="Test Issue 1",
+                description="This is the first test issue for E2E testing",
+                status="open",
+                priority="medium",
+                reporter_id=test_user.id,
+                assignee_id=test_user.id
+            ),
+            Issue(
+                title="Test Issue 2",
+                description="This is the second test issue for E2E testing",
+                status="in_progress",
+                priority="high",
+                reporter_id=test_user.id,
+                assignee_id=test_user.id
+            ),
+            Issue(
+                title="Test Issue 3",
+                description="This is the third test issue for E2E testing",
+                status="done",
+                priority="low",
+                reporter_id=test_user.id,
+                assignee_id=test_user.id
+            )
+        ]
+
+        for issue in test_issues:
+            db.add(issue)
+
+        db.commit()
+
+        print(f"[OK] {len(test_issues)} test issues created successfully")
+        for issue in test_issues:
+            print(f"  - {issue.title} (ID: {issue.id})")
+        return True
+
+    except Exception as e:
+        db.rollback()
+        print(f"[ERROR] Failed to create test issues: {e}")
+        raise
+    finally:
+        db.close()
+
+
 def init_database():
     """Initialize database with default admin user"""
     print("\nInitializing database...")
@@ -154,6 +219,10 @@ def init_database():
         # Create test user for E2E tests
         print("\nCreating test user for E2E testing...")
         create_test_user()
+
+        # Create test issues for E2E tests
+        print("\nCreating test issues for E2E testing...")
+        create_test_issues()
 
     except Exception as e:
         print(f"[ERROR] Initialization failed: {e}")

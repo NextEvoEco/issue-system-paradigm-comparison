@@ -149,7 +149,7 @@ test:
     # Backend service settings
     backend:
       base_url: "http://localhost:8000"
-      health_check_path: "/api/health"
+      health_check_path: "/health"
       startup_timeout: 10000  # milliseconds to wait for backend to be ready
       connection_timeout: 5000  # milliseconds
       max_retries: 3
@@ -159,15 +159,15 @@ test:
     services:
       auto_start: false  # Automatically start services if not running
       shutdown_after: false  # Shutdown services after tests complete
-      # docker_compose: "docker-compose.yml"  # Path to docker-compose file (optional)
+      docker_compose: null  # Path to docker-compose file (optional)
       environment: "development"  # development, staging, production
 
     # Database configuration (for backend E2E tests)
-    # database:
-    #   type: "postgresql"  # postgresql, mysql, mongodb, redis, etc.
-    #   connection_url: "postgresql://localhost:5432/test_db"
-    #   cleanup: true  # Clean up test data after tests
-    #   migrations: true  # Run migrations before tests
+    database:
+      type: "sqlite"  # Using SQLite for development
+      connection_url: "sqlite:///./data/test.db"
+      cleanup: true  # Clean up test data after tests
+      migrations: true  # Run migrations before tests
 
     # API authentication (optional)
     # authentication:

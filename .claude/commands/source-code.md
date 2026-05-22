@@ -1,7 +1,7 @@
 ---
 id: "source-code"
 name: "Source Code"
-version: "1.0"
+version: "2.1"
 category: "execution"
 aliases: ["source", "generate-source", "source-code-generation"]
 est_execution_time: 300

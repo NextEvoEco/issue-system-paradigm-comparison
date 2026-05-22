@@ -1,6 +1,6 @@
 """
 Session Repository
-Trace IDs: CAS-AC-005, CAS-DC-004, SDS-DES-DB-002, DC-AUTH-003
+Trace IDs: CAS-AC-001, CAS-DC-004, SDS-DES-DB-002, DC-AUTH-003
 """
 
 from typing import Optional, List
@@ -13,7 +13,7 @@ class SessionRepository:
     """
     Repository class that abstracts database operations for session entities
     Trace ID: SDS-DES-DB-002, DC-AUTH-003
-    CAS: CAS-AC-005, CAS-DC-004
+    CAS: CAS-AC-001, CAS-DC-004
     CIS: DC-AUTH-001, DC-AUTH-003
     """
 

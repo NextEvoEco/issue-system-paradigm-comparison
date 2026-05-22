@@ -1,7 +1,7 @@
 ---
 id: "test-code"
 name: "Test Code"
-version: "1.0"
+version: "2.1"
 category: "execution"
 aliases: ["test", "generate-tests", "test-code"]
 est_execution_time: 180

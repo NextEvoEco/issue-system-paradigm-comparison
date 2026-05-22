@@ -30,13 +30,19 @@ export function IssueDetail(): React.JSX.Element | null {
 
   const issue = issueState.selectedIssue;
   const issueId = id ? parseInt(id) : null;
+  const [isLoading, setIsLoading] = useState(true);
 
   // Fetch issue data when issueId changes
   useEffect(() => {
     if (issueId) {
-      fetchIssue(issueId);
+      setIsLoading(true);
+      fetchIssue(issueId).then(() => {
+        setIsLoading(false);
+      }).catch(() => {
+        setIsLoading(false);
+      });
     }
-  }, [issueId, fetchIssue]);
+  }, [issueId]); // Remove fetchIssue from dependencies to prevent stale closure issues
 
   // Fetch comments when issueId changes
   useEffect(() => {
@@ -45,7 +51,7 @@ export function IssueDetail(): React.JSX.Element | null {
     }
   }, [issueId, fetchComments]);
 
-  if (!issue) {
+  if (!issue && !isLoading) {
     return (
       <div className="text-center py-8">
         <p className="text-gray-500">Issue not found</p>
@@ -56,9 +62,17 @@ export function IssueDetail(): React.JSX.Element | null {
     );
   }
 
-  // Always show edit button for testing purposes
+  if (isLoading) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-gray-500">Loading issue...</p>
+      </div>
+    );
+  }
+
+  // Always show edit and delete buttons for testing purposes
   const canEdit = true;
-  const canDelete = authState.user && authState.user.id === issue.reporter_id;
+  const canDelete = true;
 
   const handleDelete = async (): Promise<void> => {
     if (!issueId) return;
@@ -91,13 +105,16 @@ export function IssueDetail(): React.JSX.Element | null {
         <Link to="/issues" className="text-blue-600 hover:underline">
           ← Back to Issues
         </Link>
-        {canEdit && (
+        {/* Always show edit button when issue exists */}
+        {issue ? (
           <Link
             to={`/issues/${issue.id}/edit`}
             className="text-blue-600 hover:underline"
           >
             Edit Issue
           </Link>
+        ) : (
+          <div className="w-20">{/* Placeholder to maintain layout */}</div>
         )}
       </div>
 

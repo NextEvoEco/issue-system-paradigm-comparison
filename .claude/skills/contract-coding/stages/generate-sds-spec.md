@@ -1,6 +1,6 @@
 ---
 id: "generate-sds-spec"
-version: "1.0"
+version: "2.1"
 est_token_cost: 15000
 depends_on:
   - "config.yaml"
@@ -17,6 +17,18 @@ depends_on:
 ## 1. PURPOSE
 
 Analyze and adjust Software Design Specification (SDS) based on user goal or existing file.
+
+**SDS Focus**: SDS serves as the **pure abstract design specification** focusing on:
+- System architecture concepts
+- Component responsibility descriptions
+- Design principles and patterns
+- Traceability relationships
+- Abstract interface definitions
+
+**Implementation Details Allocation**: Concrete programming language implementation details are appropriately delegated to:
+- **CAS.md** - Programming architecture constraints and concrete implementations
+- **CIS.md** - Conceptual decision structures with programming language context
+- **CSS.md** - Code structure definitions with programming-specific syntax
 
 ---
 
@@ -70,12 +82,18 @@ Comply with:
 ### 3.2 Scope
 
 **Included**:
-- Extract/structure design decisions from prompt or file
+- Extract/structure **abstract design decisions** from prompt or file
+- Focus on **architecture concepts** and **component responsibilities**
+- Define **design principles and patterns** at the abstract level
+- Establish **traceability relationships** to SRS and between design components
+- Specify **abstract interface definitions** (not language-specific)
 - Analyze existing SDS, identify gaps
 - Assign Trace IDs (SDS-DES-*, SDS-INT-*, SDS-XCUT-*, SDS-ERR-*, SDS-OPS-*)
 - Produce SDS matching template
 - Maintain traceability to SRS
 - Update boundary.md Actual Scope
+
+**Excluded**: Programming language syntax, implementation algorithms, concrete code structure, deployment configuration (these belong to CAS/CIS/CSS)
 
 **Excluded**: SRS, STS, code generation, test execution
 
@@ -289,6 +307,12 @@ SRS Traceability: 100%
 - Trace ID format: SDS-<TYPE>-<ID>
 - Comply with boundary.md Scope, update Actual Scope
 - All design items MUST trace to SRS
+
+**Specification Responsibility Separation:**
+- **SDS** = Abstract design concepts (architecture, components, principles, interfaces)
+- **CAS** = Programming architecture constraints (language-specific patterns, frameworks)
+- **CIS** = Conceptual decision structures (reasoning, tradeoffs, implementation guidance)
+- **CSS** = Code structure definitions (files, packages, classes, functions)
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 id: "cas-spec"
 name: "CAS Spec"
-version: "1.0"
+version: "2.1"
 category: "direct"
 aliases: ["cas", "generate-cas"]
 est_execution_time: 60

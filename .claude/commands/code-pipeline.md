@@ -1,7 +1,7 @@
 ---
 id: "code-pipeline"
 name: "Code Pipeline"
-version: "1.0"
+version: "2.1"
 category: "pipeline"
 aliases: ["code", "generate-code", "run-code-pipeline"]
 est_execution_time: 600

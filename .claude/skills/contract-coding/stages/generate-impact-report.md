@@ -1,6 +1,6 @@
 ---
 id: "generate-impact-report"
-version: "1.2"
+version: "2.1"
 est_token_cost: 8000
 depends_on:
   - "config.yaml"

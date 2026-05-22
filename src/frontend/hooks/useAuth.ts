@@ -3,7 +3,7 @@
  *
  * Trace ID: CODE-FE-HOOK-AUTH-001
  * SDS Trace: SDS-DES-FE-003
- * CAS Trace: CAS-AC-005, CAS-DC-005
+ * CAS Trace: CAS-AC-004, CAS-DC-005
  * CIS Trace: DC-STATE-002
  */
 

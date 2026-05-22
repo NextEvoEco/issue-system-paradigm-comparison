@@ -10,11 +10,23 @@ updated: {{version.date}}
 
 # Coding Architecture Specification (CAS)
 
-> This document defines a **structural architecture constraint specification**.
-> It expresses **human-defined architectural boundaries** that govern how
-> implementation artifacts may be produced or transformed by automation.
+> This document defines the **programming architecture specification** focusing on
+> **concrete implementation patterns** and **language-specific architectural decisions**.
 >
-> This document **does not define business logic, algorithms, or implementation details**.
+> **CAS Primary Scope:**
+> - **Programming Architecture Constraints** - Language-specific architectural boundaries
+> - **Concrete Implementation Patterns** - Framework-specific implementation approaches
+> - **Technology Stack Decisions** - Programming languages, frameworks, libraries
+> - **Integration Architecture** - Language-level integration patterns and APIs
+> - **Module Organization** - Programming-level module structure and dependencies
+>
+> **Relationship to Other Specifications:**
+> - **SDS** provides abstract design concepts → CAS implements them concretely
+> - **CIS** provides conceptual reasoning → CAS applies it to specific technologies
+> - **CSS** provides detailed code structure → CAS defines the architectural framework
+>
+> This document **does not define abstract design concepts (SDS), conceptual decisions without
+> language context (CIS), or detailed code structure (CSS)**.
 
 ---
 
@@ -82,6 +94,11 @@ updated: {{version.date}}
 **DEPENDENCIES**
 {{module.dependencies}}
 
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CIS: {{trace.cis}}
+
 ---
 
 ## 4. Architectural Constraints
@@ -89,14 +106,21 @@ updated: {{version.date}}
 > Each architectural constraint MUST be uniquely identifiable,
 > declarative, and enforceable at the structural level.
 
-### 4.1 Design Constraints
-{{constraint.design}}
+#### {{constraint.id}}
 
-### 4.2 Technology Constraints
-{{constraint.technology}}
+**TYPE**
+{{constraint.type}}
 
-### 4.3 Integration Constraints
-{{constraint.integration}}
+**DESCRIPTION**
+{{constraint.description}}
+
+**CONSTRAINT**
+{{constraint.constraint}}
+
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CIS: {{trace.cis}}
 
 ---
 
@@ -114,5 +138,10 @@ updated: {{version.date}}
 
 **CONTRACT**
 {{interface.contract}}
+
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CIS: {{trace.cis}}
 
 ---

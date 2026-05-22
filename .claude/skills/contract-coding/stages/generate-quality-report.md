@@ -1,6 +1,6 @@
 ---
 id: "generate-quality-report"
-version: "1.0"
+version: "2.1"
 est_token_cost: 10000
 depends_on:
   - "config.yaml"

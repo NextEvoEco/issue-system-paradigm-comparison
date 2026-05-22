@@ -1,7 +1,7 @@
 ---
 id: "cis-spec"
 name: "CIS Spec"
-version: "1.0"
+version: "2.1"
 category: "direct"
 aliases: ["cis", "generate-cis", "conceptual-implementation"]
 est_execution_time: 120

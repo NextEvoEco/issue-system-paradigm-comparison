@@ -1,6 +1,6 @@
 ---
 id: "generate-css-spec"
-version: "1.0"
+version: "2.1"
 est_token_cost: 10000
 depends_on:
   - "config.yaml"
@@ -9,6 +9,8 @@ depends_on:
   - "templates/css_template.md"
   - "task/{task_id}/task.md"
   - "task/{task_id}/boundary.md"
+  - "specs/cas.md"
+  - "specs/cis.md"
 ---
 
 # Generate CSS Spec Stage
@@ -16,6 +18,17 @@ depends_on:
 ## 1. PURPOSE
 
 Analyze and adjust Coding Structure Specification (CSS) based on user goal or existing file.
+
+**CSS Focus**: CSS serves as the **code structure definition** focusing on:
+- **File Organization Structure** - Physical code organization and file hierarchies
+- **Package and Module Structure** - Language-specific package organization
+- **Class and Function Signatures** - Structural element definitions and interfaces
+- **Structural Responsibilities** - WHAT structural elements exist, not HOW they work
+- **Implementation Blueprint** - Concrete code structure that implements CAS/CIS decisions
+
+**Relationship to Other Specs**: CSS provides the **detailed structural blueprint** that implements
+the **programming architecture (CAS)** according to **implementation guidance (CIS)** which bridges
+**abstract design (SDS)** and **architectural constraints (CAS)**.
 
 ---
 
@@ -39,8 +52,9 @@ Analyze and adjust Coding Structure Specification (CSS) based on user goal or ex
 
 - config.yaml exists and parseable
 - task.md and boundary.md exist
+- specs/cas.md exists (provides programming architecture)
+- specs/cis.md exists (provides implementation guidance)
 - build-context stage complete
-- Upstream specs available
 
 ### 2.4 Configuration
 
@@ -288,6 +302,12 @@ Responsibility-Only: PASSED
 - CSS defines structural responsibilities (WHAT), not behaviors (HOW)
 - Each element: title, description, responsibilities
 - Do not define behaviors, logic, algorithms, or implementation details
+
+**Specification Responsibility Separation:**
+- **SDS** = Abstract design concepts (architecture, components, principles, interfaces)
+- **CAS** = Programming architecture constraints (language-specific patterns, frameworks)
+- **CIS** = Conceptual decision structures (reasoning, tradeoffs, implementation guidance)
+- **CSS** = Code structure definitions (files, packages, classes, functions)
 
 ---
 

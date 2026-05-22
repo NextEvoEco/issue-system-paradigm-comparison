@@ -1,7 +1,7 @@
 ---
 id: "css-spec"
 name: "CSS Spec"
-version: "1.0"
+version: "2.1"
 category: "direct"
 aliases: ["css", "generate-css", "coding-structure"]
 est_execution_time: 120

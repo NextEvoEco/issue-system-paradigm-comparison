@@ -170,6 +170,9 @@ UNIT - Tests isolated function behavior with mocked dependencies
 **TRACE**
 - SRS: {{trace.srs}}
 - SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
+- CSS: {{trace.css}}
 
 ---
 
@@ -207,6 +210,9 @@ INTEGRATION - Tests component interactions with real dependencies
 **TRACE**
 - SRS: {{trace.srs}}
 - SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
+- CSS: {{trace.css}}
 
 ---
 
@@ -244,6 +250,9 @@ E2E - Tests complete user workflows through UI
 **TRACE**
 - SRS: {{trace.srs}}
 - SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
+- CSS: {{trace.css}}
 
 ---
 

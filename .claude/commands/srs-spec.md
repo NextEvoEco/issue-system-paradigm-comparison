@@ -1,7 +1,7 @@
 ---
 id: "srs-spec"
 name: "SRS Spec"
-version: "1.0"
+version: "2.1"
 category: "direct"
 aliases: ["srs", "generate-srs", "software-requirements"]
 est_execution_time: 120

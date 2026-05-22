@@ -1,7 +1,7 @@
 ---
 id: "sts-spec"
 name: "STS Spec"
-version: "1.0"
+version: "2.1"
 category: "direct"
 aliases: ["sts", "generate-sts", "software-test"]
 est_execution_time: 180

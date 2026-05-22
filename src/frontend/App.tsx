@@ -3,7 +3,7 @@
  *
  * Trace ID: CODE-FE-APP-001
  * SDS Trace: SDS-DES-FE-002, SDS-DES-FE-004
- * CAS Trace: CAS-AC-004, CAS-AC-005
+ * CAS Trace: CAS-AC-004, CAS-AC-001
  */
 
 import { Routes, Route, Navigate } from 'react-router-dom';
@@ -43,7 +43,7 @@ function PublicRoute({ children }: { children: React.JSX.Element }): React.JSX.E
 
 /**
  * Root App component with routing
- * Trace: FL-FE-002, CAS-AC-005, CAS-DC-002
+ * Trace: FL-FE-002, CAS-AC-004, CAS-DC-002
  */
 export default function App(): React.JSX.Element {
   return (

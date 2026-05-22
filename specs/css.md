@@ -1,35 +1,52 @@
 ---
-id: s06-css
+id: r04-css
 document: Coding Structure Specification (CSS)
-version: 1.0
+version: 2.0
 status: Draft
 author: Spark Tsai
 created: 2026-05-17
-updated: 2026-05-17
+updated: 2026-05-22
 srs_version: 1.0
 srs_id: s01-srs
-sds_version: 1.0
-sds_id: s02-sds
-cas_version: 1.0
-cas_id: s04-cas
-cis_version: 1.0
-cis_id: s05-cis
+sds_version: 2.0
+sds_id: r01-sds
+cas_version: 2.0
+cas_id: r02-cas
+cis_version: 2.0
+cis_id: r03-cis
 sts_version: 1.0
 sts_id: s03-sts
 ---
 
 # Coding Structure Specification (CSS)
 
-> This document defines **coding-level structural responsibilities**.
-> It contains **no implied behavior, logic, algorithm, or implementation detail**.
+> This document defines **code structure definitions** that implement the
+> **programming architecture (CAS)** based on **conceptual decisions (CIS)**
+> derived from **abstract design (SDS)**.
+>
+> **CSS Primary Scope:**
+> - **File Organization Structure** - Physical code organization and file hierarchies
+> - **Package and Module Structure** - Language-specific package organization
+> - **Class and Function Signatures** - Structural element definitions and interfaces
+> - **Structural Responsibilities** - WHAT structural elements exist, not HOW they work
+> - **Implementation Blueprint** - Concrete code structure implementing higher-level decisions
+>
+> **Relationship to Other Specifications:**
+> - **SDS** provides abstract design → CSS provides the concrete structural implementation
+> - **CAS** provides programming architecture → CSS defines the detailed structure
+> - **CIS** provides conceptual decisions → CSS implements the decision outcomes
+>
+> This document defines **structural responsibilities (WHAT structures exist)** and contains
+> **no implied behavior, logic, algorithm, or implementation detail (HOW they work)**.
 
 ---
 
 ## Change History
 
-| Version | Date       | Author     | Description                  |
-| ------- | ---------- | ---------- | ---------------------------- |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial CSS for Issue System |
+| Version | Date       | Author     | Description                             |
+| ------- | ---------- | ---------- | --------------------------------------- |
+| 2.0     | 2026-05-22 | Spark Tsai | Restructured to CSS 2.1 template format |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial CSS for Issue System            |
 
 ---
 
@@ -67,26 +84,25 @@ The CSS covers:
 | Document      | Location                                   |
 | ------------- | ------------------------------------------ |
 | SRS v1.0      | specs/srs.md                               |
-| SDS v1.0      | specs/sds.md                               |
-| CAS v1.0      | specs/cas.md                               |
-| CIS v1.0      | specs/cis.md                               |
+| SDS v2.0      | specs/sds.md                               |
+| CAS v2.0      | specs/cas.md                               |
+| CIS v2.0      | specs/cis.md                               |
 | STS v1.0      | specs/sts.md                               |
 | Configuration | .claude/skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
 
-This document is organized into six main sections:
+This document is organized into three main sections:
 1. Introduction - Purpose, scope, and terminology
 2. Structure Overview - Structural context and hierarchy
-3. Packages - Module organization and responsibilities
-4. Classes - Class definitions and responsibilities
-5. Functions - Key function signatures
-6. Files - Important files and their purposes
-7. Traceability Matrix - Mapping to SRS, SDS, CAS, CIS, and STS
+3. Structural Elements - Packages, classes, functions, and files with detailed traceability
 
 ---
 
 ## 2. Structure Overview
+
+> This section describes **structural context and hierarchy only**.
+> It MUST NOT describe behavioral specifications or implementation details.
 
 ### 2.1 Structural Context
 
@@ -144,367 +160,274 @@ Package (PK-BE-*) → Class (CL-BE-*) → Function (FN-BE-*)
 
 ---
 
-## 3. Packages
+## 3. Structural Elements
 
-> Each package defines a module boundary with related structural responsibilities.
+> Each structural element defines **one and only one responsibility**.
 
-### 3.1 Frontend Packages
+### 3.1 Packages
 
-#### PK-FE-001: Main Application Package
+#### PK-FE-001
+
+**TITLE**
+Main Application Package
 
 **DESCRIPTION**
 The main application package contains the application entry point and root component.
-
-**PATH**
-`src/frontend/`
-
-**RESPONSIBILITIES**
-- Application initialization
-- Root component rendering
-- Global provider setup
-- Application-wide configuration
 
 **TRACE**
 - SRS: All FRs requiring frontend
 - SDS: SDS-DES-FE-001
 - CAS: CAS-AC-001, CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### PK-FE-COMMON-001: Common Components Package
+#### PK-FE-COMMON-001
+
+**TITLE**
+Common Components Package
 
 **DESCRIPTION**
 Reusable UI components that are shared across multiple features.
-
-**PATH**
-`src/frontend/components/common/`
-
-**RESPONSIBILITIES**
-- Common UI element components
-- Reusable form components
-- Modal and overlay components
-- Utility components
 
 **TRACE**
 - SRS: NFR-USB-001
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### PK-FE-AUTH-001: Authentication Components Package
+#### PK-FE-AUTH-001
+
+**TITLE**
+Authentication Components Package
 
 **DESCRIPTION**
 Components related to user authentication UI.
-
-**PATH**
-`src/frontend/components/auth/`
-
-**RESPONSIBILITIES**
-- Login form component
-- Registration form component
-- Authentication state display
-- Protected route wrapper
 
 **TRACE**
 - SRS: FR-AUTH-001, FR-AUTH-002, UI-AUTH-001, UI-AUTH-002
 - SDS: SDS-DES-FE-002
 - CAS: CAS-DC-001
+- CIS: DC-AUTH-001
 
 ---
 
-#### PK-FE-ISSUE-001: Issue Components Package
+#### PK-FE-ISSUE-001
+
+**TITLE**
+Issue Components Package
 
 **DESCRIPTION**
 Components related to issue management UI.
-
-**PATH**
-`src/frontend/components/issues/`
-
-**RESPONSIBILITIES**
-- Issue list component
-- Issue card component
-- Issue detail component
-- Issue form component
-- Comment list component
 
 **TRACE**
 - SRS: FR-ISSUE-001 to FR-ISSUE-007, UI-ISSUE-001, UI-ISSUE-002
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### PK-FE-VIEW-001: Views Package
+#### PK-FE-VIEW-001
+
+**TITLE**
+Views Package
 
 **DESCRIPTION**
 Page-level components that represent application routes.
-
-**PATH**
-`src/frontend/views/`
-
-**RESPONSIBILITIES**
-- Login page component
-- Register page component
-- Issue list page component
-- Issue detail page component
 
 **TRACE**
 - SRS: All UI FRs
 - SDS: SDS-DES-FE-002, SDS-DES-FE-004
 - CAS: CAS-AC-004, CAS-AC-005
+- CIS: N/A
 
 ---
 
-#### PK-FE-SERVICE-001: API Services Package
+#### PK-FE-SERVICE-001
+
+**TITLE**
+API Services Package
 
 **DESCRIPTION**
 Service layer for API communication.
-
-**PATH**
-`src/frontend/services/`
-
-**RESPONSIBILITIES**
-- API client configuration
-- Authentication API calls
-- Issue API calls
-- Comment API calls
-- Request/response transformation
 
 **TRACE**
 - SRS: All FRs requiring API communication
 - SDS: SDS-INT-FE-001
 - CAS: CAS-IC-003, CAS-IC-004
+- CIS: N/A
 
 ---
 
-#### PK-FE-HOOK-001: Custom Hooks Package
+#### PK-FE-HOOK-001
+
+**TITLE**
+Custom Hooks Package
 
 **DESCRIPTION**
 Custom React hooks for state access and mutations.
-
-**PATH**
-`src/frontend/hooks/`
-
-**RESPONSIBILITIES**
-- Authentication state hook
-- Issue data hook
-- Comment data hook
-- Side effect encapsulation
 
 **TRACE**
 - SRS: FR-AUTH-003, FR-ISSUE-006, FR-ISSUE-007
 - SDS: SDS-DES-FE-003
 - CAS: CAS-AC-005, CAS-DC-005
+- CIS: DC-STATE-001, DC-STATE-002
 
 ---
 
-#### PK-FE-STATE-001: State Management Package
+#### PK-FE-STATE-001
+
+**TITLE**
+State Management Package
 
 **DESCRIPTION**
 Global state management using React Context API.
-
-**PATH**
-`src/frontend/store/`
-
-**RESPONSIBILITIES**
-- State container configuration
-- Auth state slice
-- Issue state slice
-- Action definitions
-- Reducer implementations
 
 **TRACE**
 - SRS: FR-ISSUE-006, FR-ISSUE-007
 - SDS: SDS-DES-FE-003
 - CAS: CAS-AC-005, CAS-DC-005
+- CIS: DC-STATE-001, DC-STATE-002
 
 ---
 
-#### PK-FE-TYPE-001: Type Definitions Package
+#### PK-FE-TYPE-001
+
+**TITLE**
+Type Definitions Package
 
 **DESCRIPTION**
 TypeScript type definitions for frontend types.
-
-**PATH**
-`src/frontend/types/`
-
-**RESPONSIBILITIES**
-- Authentication types
-- Issue types
-- Comment types
-- API request/response types
 
 **TRACE**
 - SRS: All FRs with data interfaces
 - SDS: SDS-INT-FE-001
 - CAS: CAS-TC-001, CAS-INT-003
+- CIS: N/A
 
 ---
 
-### 3.2 Backend Packages
+#### PK-BE-001
 
-#### PK-BE-001: Backend Application Package
+**TITLE**
+Backend Application Package
 
 **DESCRIPTION**
 The main backend application package.
-
-**PATH**
-`src/backend/`
-
-**RESPONSIBILITIES**
-- Application entry point
-- FastAPI application factory
-- Application configuration
-- Server lifecycle management
 
 **TRACE**
 - SRS: All backend FRs
 - SDS: SDS-DES-BE-001
 - CAS: CAS-AC-001, CAS-AC-003
+- CIS: N/A
 
 ---
 
-#### PK-BE-API-001: API Routes Package
+#### PK-BE-API-001
+
+**TITLE**
+API Routes Package
 
 **DESCRIPTION**
 API endpoint route handlers.
-
-**PATH**
-`src/backend/app/api/`
-
-**RESPONSIBILITIES**
-- Authentication endpoints
-- Issue endpoints
-- Comment endpoints
-- Request validation
-- Response formatting
-- Dependency injection
 
 **TRACE**
 - SRS: API-AUTH-001, API-ISSUE-001, API-COMMENT-001
 - SDS: SDS-DES-BE-002, SDS-INT-API-001
 - CAS: CAS-AC-006, CAS-IC-001
+- CIS: N/A
 
 ---
 
-#### PK-BE-CORE-001: Core Functionality Package
+#### PK-BE-CORE-001
+
+**TITLE**
+Core Functionality Package
 
 **DESCRIPTION**
 Core application functionality shared across modules.
-
-**PATH**
-`src/backend/app/core/`
-
-**RESPONSIBILITIES**
-- Security functions (password hashing)
-- Session management
-- Custom exceptions
-- Configuration management
 
 **TRACE**
 - SRS: FR-AUTH-001, NFR-SEC-001, NFR-SEC-002
 - SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
 - CAS: CAS-DC-001, CAS-DC-002, CAS-DC-003
+- CIS: DC-AUTH-001, DC-AUTH-002, DC-ERROR-001
 
 ---
 
-#### PK-BE-MODEL-001: ORM Models Package
+#### PK-BE-MODEL-001
+
+**TITLE**
+ORM Models Package
 
 **DESCRIPTION**
 SQLAlchemy ORM model definitions.
-
-**PATH**
-`src/backend/app/models/`
-
-**RESPONSIBILITIES**
-- User model definition
-- Issue model definition
-- Comment model definition
-- Session model definition
-- Relationship definitions
-- Table schema definitions
 
 **TRACE**
 - SRS: DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001
 - SDS: SDS-DES-DB-001
 - CAS: CAS-AC-007, CAS-INT-005, CAS-TC-006
+- CIS: DC-DATA-001, DC-DATA-002
 
 ---
 
-#### PK-BE-SCHEMA-001: Pydantic Schemas Package
+#### PK-BE-SCHEMA-001
+
+**TITLE**
+Pydantic Schemas Package
 
 **DESCRIPTION**
 Pydantic schemas for request/response validation.
-
-**PATH**
-`src/backend/app/schemas/`
-
-**RESPONSIBILITIES**
-- User request/response schemas
-- Issue request/response schemas
-- Comment request/response schemas
-- Authentication schemas
-- Field validation rules
 
 **TRACE**
 - SRS: All BRs
 - SDS: SDS-XCUT-VAL-001
 - CAS: CAS-DC-004, CAS-INT-002
+- CIS: DC-ERROR-002
 
 ---
 
-#### PK-BE-SERVICE-001: Service Layer Package
+#### PK-BE-SERVICE-001
+
+**TITLE**
+Service Layer Package
 
 **DESCRIPTION**
 Business logic service classes.
-
-**PATH**
-`src/backend/app/services/`
-
-**RESPONSIBILITIES**
-- Authentication service
-- Issue service
-- Comment service
-- Transaction management
-- Business rule enforcement
 
 **TRACE**
 - SRS: All FRs requiring business logic
 - SDS: SDS-DES-BE-003
 - CAS: CAS-AC-006, CAS-IC-005
+- CIS: DC-DATA-001
 
 ---
 
-#### PK-BE-DB-001: Database Session Package
+#### PK-BE-DB-001
+
+**TITLE**
+Database Session Package
 
 **DESCRIPTION**
 Database session management and connection handling.
-
-**PATH**
-`src/backend/app/db/`
-
-**RESPONSIBILITIES**
-- Database engine configuration
-- Session factory
-- Session dependency
-- Base model definition
-- Connection lifecycle
 
 **TRACE**
 - SRS: NFR-REL-002
 - SDS: SDS-DES-BE-004, SDS-INT-DB-001
 - CAS: CAS-IC-005, CAS-INT-006
+- CIS: DC-DATA-001
 
 ---
 
-## 4. Classes
+### 3.2 Classes
 
-> Each class defines a cohesive unit of data and behavior with clear responsibilities.
+#### CL-FE-COMMON-001
 
-### 4.1 Frontend Classes
-
-#### CL-FE-COMMON-001: Button Component Class
+**TITLE**
+Button Component Class
 
 **DESCRIPTION**
 Reusable button component with variant styling.
@@ -519,10 +442,14 @@ Reusable button component with variant styling.
 - SRS: NFR-USB-001
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-COMMON-002: Input Component Class
+#### CL-FE-COMMON-002
+
+**TITLE**
+Input Component Class
 
 **DESCRIPTION**
 Reusable input form component with validation.
@@ -537,10 +464,14 @@ Reusable input form component with validation.
 - SRS: NFR-USB-001
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-AUTH-001: LoginForm Component Class
+#### CL-FE-AUTH-001
+
+**TITLE**
+LoginForm Component Class
 
 **DESCRIPTION**
 Login form component for user authentication.
@@ -555,10 +486,14 @@ Login form component for user authentication.
 - SRS: FR-AUTH-002, UI-AUTH-001
 - SDS: SDS-DES-FE-002
 - CAS: CAS-DC-001
+- CIS: N/A
 
 ---
 
-#### CL-FE-AUTH-002: RegisterForm Component Class
+#### CL-FE-AUTH-002
+
+**TITLE**
+RegisterForm Component Class
 
 **DESCRIPTION**
 Registration form component for new user accounts.
@@ -573,10 +508,14 @@ Registration form component for new user accounts.
 - SRS: FR-AUTH-001, UI-AUTH-002
 - SDS: SDS-DES-FE-002
 - CAS: CAS-DC-001, CAS-DC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-ISSUE-001: IssueList Component Class
+#### CL-FE-ISSUE-001
+
+**TITLE**
+IssueList Component Class
 
 **DESCRIPTION**
 Component for displaying a list of issues.
@@ -591,10 +530,14 @@ Component for displaying a list of issues.
 - SRS: FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-ISSUE-002: IssueCard Component Class
+#### CL-FE-ISSUE-002
+
+**TITLE**
+IssueCard Component Class
 
 **DESCRIPTION**
 Component for displaying a single issue in a list.
@@ -609,10 +552,14 @@ Component for displaying a single issue in a list.
 - SRS: FR-ISSUE-005, UI-ISSUE-001
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-ISSUE-003: IssueDetail Component Class
+#### CL-FE-ISSUE-003
+
+**TITLE**
+IssueDetail Component Class
 
 **DESCRIPTION**
 Component for displaying complete issue information.
@@ -627,10 +574,14 @@ Component for displaying complete issue information.
 - SRS: FR-ISSUE-002, FR-ISSUE-003, FR-ISSUE-004, UI-ISSUE-002
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-ISSUE-004: IssueForm Component Class
+#### CL-FE-ISSUE-004
+
+**TITLE**
+IssueForm Component Class
 
 **DESCRIPTION**
 Form component for creating and editing issues.
@@ -645,10 +596,14 @@ Form component for creating and editing issues.
 - SRS: FR-ISSUE-001, FR-ISSUE-003
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004, CAS-DC-004
+- CIS: N/A
 
 ---
 
-#### CL-FE-ISSUE-005: CommentList Component Class
+#### CL-FE-ISSUE-005
+
+**TITLE**
+CommentList Component Class
 
 **DESCRIPTION**
 Component for displaying and adding comments.
@@ -663,12 +618,14 @@ Component for displaying and adding comments.
 - SRS: FR-COMMENT-001, FR-COMMENT-002, UI-ISSUE-002
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-### 4.2 Backend Classes
+#### CL-BE-CORE-001
 
-#### CL-BE-CORE-001: AppException Class
+**TITLE**
+AppException Class
 
 **DESCRIPTION**
 Base exception class for application-specific errors.
@@ -682,10 +639,14 @@ Base exception class for application-specific errors.
 - SRS: NFR-USB-001, NFR-REL-001
 - SDS: SDS-ERR-BE-001
 - CAS: CAS-DC-003
+- CIS: DC-ERROR-001
 
 ---
 
-#### CL-BE-CORE-002: UnauthorizedException Class
+#### CL-BE-CORE-002
+
+**TITLE**
+UnauthorizedException Class
 
 **DESCRIPTION**
 Exception raised for authentication failures.
@@ -698,10 +659,14 @@ Exception raised for authentication failures.
 - SRS: FR-AUTH-003, NFR-SEC-003
 - SDS: SDS-ERR-BE-001
 - CAS: CAS-DC-003
+- CIS: DC-ERROR-003
 
 ---
 
-#### CL-BE-CORE-003: ForbiddenException Class
+#### CL-BE-CORE-003
+
+**TITLE**
+ForbiddenException Class
 
 **DESCRIPTION**
 Exception raised for authorization failures.
@@ -714,10 +679,14 @@ Exception raised for authorization failures.
 - SRS: FR-ISSUE-003, FR-ISSUE-004, NFR-SEC-003
 - SDS: SDS-ERR-BE-001
 - CAS: CAS-DC-003
+- CIS: N/A
 
 ---
 
-#### CL-BE-CORE-004: NotFoundException Class
+#### CL-BE-CORE-004
+
+**TITLE**
+NotFoundException Class
 
 **DESCRIPTION**
 Exception raised when a requested resource is not found.
@@ -730,10 +699,14 @@ Exception raised when a requested resource is not found.
 - SRS: All FRs with resource retrieval
 - SDS: SDS-ERR-BE-001
 - CAS: CAS-DC-003
+- CIS: N/A
 
 ---
 
-#### CL-BE-CORE-005: ValidationException Class
+#### CL-BE-CORE-005
+
+**TITLE**
+ValidationException Class
 
 **DESCRIPTION**
 Exception raised for input validation failures.
@@ -747,10 +720,14 @@ Exception raised for input validation failures.
 - SRS: All BRs
 - SDS: SDS-ERR-BE-001, SDS-XCUT-VAL-001
 - CAS: CAS-DC-003, CAS-DC-004
+- CIS: DC-ERROR-002
 
 ---
 
-#### CL-BE-MODEL-001: User Model Class
+#### CL-BE-MODEL-001
+
+**TITLE**
+User Model Class
 
 **DESCRIPTION**
 SQLAlchemy model for user accounts.
@@ -766,10 +743,14 @@ SQLAlchemy model for user accounts.
 - SRS: FR-AUTH-001, DATA-USER-001
 - SDS: SDS-DES-DB-001
 - CAS: CAS-AC-007, CAS-INT-005
+- CIS: N/A
 
 ---
 
-#### CL-BE-MODEL-002: Issue Model Class
+#### CL-BE-MODEL-002
+
+**TITLE**
+Issue Model Class
 
 **DESCRIPTION**
 SQLAlchemy model for issues.
@@ -785,10 +766,14 @@ SQLAlchemy model for issues.
 - SRS: FR-ISSUE-001, DATA-ISSUE-001
 - SDS: SDS-DES-DB-001
 - CAS: CAS-AC-007, CAS-INT-005
+- CIS: N/A
 
 ---
 
-#### CL-BE-MODEL-003: Comment Model Class
+#### CL-BE-MODEL-003
+
+**TITLE**
+Comment Model Class
 
 **DESCRIPTION**
 SQLAlchemy model for comments.
@@ -804,10 +789,14 @@ SQLAlchemy model for comments.
 - SRS: FR-COMMENT-001, DATA-COMMENT-001
 - SDS: SDS-DES-DB-001
 - CAS: CAS-AC-007, CAS-INT-005
+- CIS: DC-COMMENT-001, DC-DATA-002
 
 ---
 
-#### CL-BE-MODEL-004: Session Model Class
+#### CL-BE-MODEL-004
+
+**TITLE**
+Session Model Class
 
 **DESCRIPTION**
 SQLAlchemy model for user sessions.
@@ -822,10 +811,14 @@ SQLAlchemy model for user sessions.
 - SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
 - SDS: SDS-DES-BE-005, SDS-DES-DB-001
 - CAS: CAS-DC-001, CAS-AC-007
+- CIS: DC-AUTH-001
 
 ---
 
-#### CL-BE-SERVICE-001: BaseService Class
+#### CL-BE-SERVICE-001
+
+**TITLE**
+BaseService Class
 
 **DESCRIPTION**
 Generic base service class providing common CRUD operations.
@@ -841,10 +834,14 @@ Generic base service class providing common CRUD operations.
 - SRS: All CRUD FRs
 - SDS: SDS-DES-BE-003
 - CAS: CAS-AC-006
+- CIS: N/A
 
 ---
 
-#### CL-BE-SERVICE-002: AuthService Class
+#### CL-BE-SERVICE-002
+
+**TITLE**
+AuthService Class
 
 **DESCRIPTION**
 Service class for authentication operations.
@@ -860,10 +857,14 @@ Service class for authentication operations.
 - SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
 - SDS: SDS-DES-BE-003, SDS-DES-BE-005
 - CAS: CAS-AC-006, CAS-DC-001, CAS-DC-002
+- CIS: DC-AUTH-001, DC-AUTH-002
 
 ---
 
-#### CL-BE-SERVICE-003: IssueService Class
+#### CL-BE-SERVICE-003
+
+**TITLE**
+IssueService Class
 
 **DESCRIPTION**
 Service class for issue operations.
@@ -880,10 +881,14 @@ Service class for issue operations.
 - SRS: FR-ISSUE-001 to FR-ISSUE-007, BR-ISSUE-002
 - SDS: SDS-DES-BE-003
 - CAS: CAS-AC-006
+- CIS: DC-ISSUE-003, DC-ISSUE-004
 
 ---
 
-#### CL-BE-SERVICE-004: CommentService Class
+#### CL-BE-SERVICE-004
+
+**TITLE**
+CommentService Class
 
 **DESCRIPTION**
 Service class for comment operations.
@@ -898,70 +903,16 @@ Service class for comment operations.
 - SRS: FR-COMMENT-001, FR-COMMENT-002
 - SDS: SDS-DES-BE-003
 - CAS: CAS-AC-006
+- CIS: DC-COMMENT-001, DC-COMMENT-002
 
 ---
 
-## 5. Functions
+### 3.3 Functions
 
-> Each function defines a specific operation with its signature.
+#### FN-FE-HOOK-001
 
-### 5.1 Frontend Functions
-
-#### FN-FE-CORE-001: hash_password Function
-
-**DESCRIPTION**
-Hash a plain text password using bcrypt.
-
-**SIGNATURE**
-```python
-def hash_password(password: str) -> str
-```
-
-**TRACE**
-- SRS: FR-AUTH-001, NFR-SEC-001
-- SDS: SDS-XCUT-SEC-001
-- CAS: CAS-DC-002
-- CIS: DC-AUTH-002
-
----
-
-#### FN-FE-CORE-002: verify_password Function
-
-**DESCRIPTION**
-Verify a plain text password against a stored hash.
-
-**SIGNATURE**
-```python
-def verify_password(password: str, hashed: str) -> bool
-```
-
-**TRACE**
-- SRS: FR-AUTH-002, NFR-SEC-001
-- SDS: SDS-XCUT-SEC-001
-- CAS: CAS-DC-002
-- CIS: DC-AUTH-002
-
----
-
-#### FN-FE-CORE-003: generate_session_token Function
-
-**DESCRIPTION**
-Generate a cryptographically secure session token.
-
-**SIGNATURE**
-```python
-def generate_session_token() -> str
-```
-
-**TRACE**
-- SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-XCUT-SEC-001
-- CAS: CAS-DC-001
-- CIS: DC-AUTH-001
-
----
-
-#### FN-FE-HOOK-001: useAuth Hook Function
+**TITLE**
+useAuth Hook Function
 
 **DESCRIPTION**
 Custom hook for accessing authentication state and actions.
@@ -979,7 +930,10 @@ function useAuth(): UseAuthReturn
 
 ---
 
-#### FN-FE-HOOK-002: useIssues Hook Function
+#### FN-FE-HOOK-002
+
+**TITLE**
+useIssues Hook Function
 
 **DESCRIPTION**
 Custom hook for accessing issue state and actions.
@@ -997,7 +951,10 @@ function useIssues(): UseIssuesReturn
 
 ---
 
-#### FN-FE-HOOK-003: useComments Hook Function
+#### FN-FE-HOOK-003
+
+**TITLE**
+useComments Hook Function
 
 **DESCRIPTION**
 Custom hook for accessing comment state and actions.
@@ -1011,10 +968,14 @@ function useComments(issueId: number): UseCommentsReturn
 - SRS: FR-COMMENT-001, FR-COMMENT-002
 - SDS: SDS-DES-FE-003
 - CAS: CAS-AC-005
+- CIS: N/A
 
 ---
 
-#### FN-FE-STATE-001: authReducer Function
+#### FN-FE-STATE-001
+
+**TITLE**
+authReducer Function
 
 **DESCRIPTION**
 Reducer function for authentication state updates.
@@ -1032,7 +993,10 @@ function authReducer(state: AuthState, action: AuthAction): AuthState
 
 ---
 
-#### FN-FE-STATE-002: issueReducer Function
+#### FN-FE-STATE-002
+
+**TITLE**
+issueReducer Function
 
 **DESCRIPTION**
 Reducer function for issue state updates.
@@ -1050,9 +1014,10 @@ function issueReducer(state: IssueState, action: IssueAction): IssueState
 
 ---
 
-### 5.2 Backend Functions
+#### FN-BE-DB-001
 
-#### FN-BE-DB-001: get_db Function
+**TITLE**
+get_db Function
 
 **DESCRIPTION**
 Dependency function that provides a database session.
@@ -1070,7 +1035,10 @@ def get_db() -> Generator[Session, None, None]
 
 ---
 
-#### FN-BE-CORE-001: get_current_user Function
+#### FN-BE-CORE-001
+
+**TITLE**
+get_current_user Function
 
 **DESCRIPTION**
 Dependency function that validates session and returns current user.
@@ -1088,7 +1056,10 @@ def get_current_user(db: Session = Depends(get_db), session_cookie: str = Cookie
 
 ---
 
-#### FN-BE-API-001: register Function
+#### FN-BE-API-001
+
+**TITLE**
+register Function
 
 **DESCRIPTION**
 API endpoint for user registration.
@@ -1106,7 +1077,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)) -> User
 
 ---
 
-#### FN-BE-API-002: login Function
+#### FN-BE-API-002
+
+**TITLE**
+login Function
 
 **DESCRIPTION**
 API endpoint for user login.
@@ -1124,7 +1098,10 @@ def login(credentials: LoginRequest, db: Session = Depends(get_db)) -> User
 
 ---
 
-#### FN-BE-API-003: logout Function
+#### FN-BE-API-003
+
+**TITLE**
+logout Function
 
 **DESCRIPTION**
 API endpoint for user logout.
@@ -1142,7 +1119,10 @@ def logout(db: Session = Depends(get_db), response: Response = None) -> dict
 
 ---
 
-#### FN-BE-API-004: list_issues Function
+#### FN-BE-API-004
+
+**TITLE**
+list_issues Function
 
 **DESCRIPTION**
 API endpoint for listing issues with optional filtering.
@@ -1160,7 +1140,10 @@ def list_issues(status: Optional[str], search: Optional[str], skip: int, limit: 
 
 ---
 
-#### FN-BE-API-005: create_issue Function
+#### FN-BE-API-005
+
+**TITLE**
+create_issue Function
 
 **DESCRIPTION**
 API endpoint for creating a new issue.
@@ -1178,7 +1161,10 @@ def create_issue(issue_data: IssueCreate, current_user: User = Depends(get_curre
 
 ---
 
-#### FN-BE-API-006: update_issue Function
+#### FN-BE-API-006
+
+**TITLE**
+update_issue Function
 
 **DESCRIPTION**
 API endpoint for updating an existing issue.
@@ -1196,7 +1182,10 @@ def update_issue(id: int, issue_data: IssueUpdate, current_user: User = Depends(
 
 ---
 
-#### FN-BE-API-007: delete_issue Function
+#### FN-BE-API-007
+
+**TITLE**
+delete_issue Function
 
 **DESCRIPTION**
 API endpoint for deleting an issue.
@@ -1214,7 +1203,10 @@ def delete_issue(id: int, current_user: User = Depends(get_current_user), db: Se
 
 ---
 
-#### FN-BE-API-008: list_comments Function
+#### FN-BE-API-008
+
+**TITLE**
+list_comments Function
 
 **DESCRIPTION**
 API endpoint for listing comments for an issue.
@@ -1232,7 +1224,10 @@ def list_comments(id: int, current_user: User = Depends(get_current_user), db: S
 
 ---
 
-#### FN-BE-API-009: create_comment Function
+#### FN-BE-API-009
+
+**TITLE**
+create_comment Function
 
 **DESCRIPTION**
 API endpoint for creating a new comment.
@@ -1250,13 +1245,9 @@ def create_comment(id: int, comment_data: CommentCreate, current_user: User = De
 
 ---
 
-## 6. Files
+### 3.4 Files
 
-> Each file defines a physical file location and its purpose.
-
-### 6.1 Frontend Files
-
-#### FL-FE-001: main.tsx File
+#### FL-FE-001
 
 **PATH**
 `src/frontend/main.tsx`
@@ -1264,20 +1255,15 @@ def create_comment(id: int, comment_data: CommentCreate, current_user: User = De
 **DESCRIPTION**
 Application entry point that initializes React application and mounts to DOM.
 
-**RESPONSIBILITIES**
-- Import dependencies
-- Create root element
-- Render App component
-- Enable strict mode
-
 **TRACE**
 - SRS: All frontend FRs
 - SDS: SDS-DES-FE-001
 - CAS: CAS-AC-004
+- CIS: N/A
 
 ---
 
-#### FL-FE-002: App.tsx File
+#### FL-FE-002
 
 **PATH**
 `src/frontend/App.tsx`
@@ -1285,20 +1271,15 @@ Application entry point that initializes React application and mounts to DOM.
 **DESCRIPTION**
 Root component that sets up providers and routing.
 
-**RESPONSIBILITIES**
-- Set up routing configuration
-- Provide authentication context
-- Provide API context
-- Define route guards
-
 **TRACE**
 - SRS: All frontend FRs
 - SDS: SDS-DES-FE-002, SDS-DES-FE-004
 - CAS: CAS-AC-004, CAS-AC-005
+- CIS: N/A
 
 ---
 
-#### FL-FE-003: api.ts File
+#### FL-FE-003
 
 **PATH**
 `src/frontend/services/api.ts`
@@ -1306,21 +1287,15 @@ Root component that sets up providers and routing.
 **DESCRIPTION**
 Axios client configuration for API communication.
 
-**RESPONSIBILITIES**
-- Create axios instance
-- Configure base URL
-- Enable credentials
-- Set up request interceptors
-- Set up response error interceptors
-
 **TRACE**
 - SRS: FR-AUTH-003, NFR-SEC-002
 - SDS: SDS-INT-FE-001, SDS-ERR-FE-001
 - CAS: CAS-IC-003, CAS-IC-004
+- CIS: N/A
 
 ---
 
-#### FL-FE-004: auth.service.ts File
+#### FL-FE-004
 
 **PATH**
 `src/frontend/services/auth.service.ts`
@@ -1328,20 +1303,15 @@ Axios client configuration for API communication.
 **DESCRIPTION**
 Service for authentication API calls.
 
-**RESPONSIBILITIES**
-- Register API call
-- Login API call
-- Logout API call
-- Get current user API call
-
 **TRACE**
 - SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-004
 - SDS: SDS-INT-FE-001
 - CAS: CAS-INT-004
+- CIS: N/A
 
 ---
 
-#### FL-FE-005: issue.service.ts File
+#### FL-FE-005
 
 **PATH**
 `src/frontend/services/issue.service.ts`
@@ -1349,21 +1319,15 @@ Service for authentication API calls.
 **DESCRIPTION**
 Service for issue API calls.
 
-**RESPONSIBILITIES**
-- List issues API call
-- Get issue API call
-- Create issue API call
-- Update issue API call
-- Delete issue API call
-
 **TRACE**
 - SRS: FR-ISSUE-001 to FR-ISSUE-007
 - SDS: SDS-INT-FE-001
 - CAS: CAS-INT-004
+- CIS: N/A
 
 ---
 
-#### FL-FE-006: comment.service.ts File
+#### FL-FE-006
 
 **PATH**
 `src/frontend/services/comment.service.ts`
@@ -1371,30 +1335,21 @@ Service for issue API calls.
 **DESCRIPTION**
 Service for comment API calls.
 
-**RESPONSIBILITIES**
-- List comments API call
-- Create comment API call
-
 **TRACE**
 - SRS: FR-COMMENT-001, FR-COMMENT-002
 - SDS: SDS-INT-FE-001
 - CAS: CAS-INT-004
+- CIS: N/A
 
 ---
 
-#### FL-FE-007: authSlice.ts File
+#### FL-FE-007
 
 **PATH**
 `src/frontend/store/authSlice.ts`
 
 **DESCRIPTION**
 Authentication state slice with reducer and actions.
-
-**RESPONSIBILITIES**
-- Define auth state interface
-- Define auth action types
-- Implement auth reducer
-- Export actions and hooks
 
 **TRACE**
 - SRS: FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
@@ -1404,19 +1359,13 @@ Authentication state slice with reducer and actions.
 
 ---
 
-#### FL-FE-008: issueSlice.ts File
+#### FL-FE-008
 
 **PATH**
 `src/frontend/store/issueSlice.ts`
 
 **DESCRIPTION**
 Issue state slice with reducer and actions.
-
-**RESPONSIBILITIES**
-- Define issue state interface
-- Define issue action types
-- Implement issue reducer
-- Export actions and hooks
 
 **TRACE**
 - SRS: FR-ISSUE-006, FR-ISSUE-007
@@ -1426,9 +1375,7 @@ Issue state slice with reducer and actions.
 
 ---
 
-### 6.2 Backend Files
-
-#### FL-BE-001: main.py File
+#### FL-BE-001
 
 **PATH**
 `src/backend/main.py`
@@ -1436,21 +1383,15 @@ Issue state slice with reducer and actions.
 **DESCRIPTION**
 Backend application entry point.
 
-**RESPONSIBILITIES**
-- Create FastAPI application
-- Configure CORS middleware
-- Include API routers
-- Define startup and shutdown events
-- Run development server
-
 **TRACE**
 - SRS: All backend FRs
 - SDS: SDS-DES-BE-001, SDS-XCUT-CORS-001
 - CAS: CAS-IC-002
+- CIS: N/A
 
 ---
 
-#### FL-BE-002: main.py File (app module)
+#### FL-BE-002
 
 **PATH**
 `src/backend/app/main.py`
@@ -1458,32 +1399,21 @@ Backend application entry point.
 **DESCRIPTION**
 FastAPI application factory.
 
-**RESPONSIBILITIES**
-- Create FastAPI app instance
-- Configure middleware
-- Register route handlers
-- Configure exception handlers
-
 **TRACE**
 - SRS: All backend FRs
 - SDS: SDS-DES-BE-001
 - CAS: CAS-IC-001
+- CIS: N/A
 
 ---
 
-#### FL-BE-003: security.py File
+#### FL-BE-003
 
 **PATH**
 `src/backend/app/core/security.py`
 
 **DESCRIPTION**
 Security functions for password hashing and session token generation.
-
-**RESPONSIBILITIES**
-- Password hashing function
-- Password verification function
-- Session token generation function
-- Cryptographic utilities
 
 **TRACE**
 - SRS: FR-AUTH-001, NFR-SEC-001, NFR-SEC-002
@@ -1493,19 +1423,13 @@ Security functions for password hashing and session token generation.
 
 ---
 
-#### FL-BE-004: session.py File
+#### FL-BE-004
 
 **PATH**
 `src/backend/app/core/session.py`
 
 **DESCRIPTION**
 Session management utilities.
-
-**RESPONSIBILITIES**
-- Session creation
-- Session validation
-- Session termination
-- Session expiration handling
 
 **TRACE**
 - SRS: FR-AUTH-002, FR-AUTH-003, FR-AUTH-004, NFR-SEC-002
@@ -1515,20 +1439,13 @@ Session management utilities.
 
 ---
 
-#### FL-BE-005: exceptions.py File
+#### FL-BE-005
 
 **PATH**
 `src/backend/app/core/exceptions.py`
 
 **DESCRIPTION**
 Custom exception definitions.
-
-**RESPONSIBILITIES**
-- AppException base class
-- UnauthorizedException class
-- ForbiddenException class
-- NotFoundException class
-- ValidationException class
 
 **TRACE**
 - SRS: NFR-USB-001, NFR-REL-001
@@ -1538,19 +1455,13 @@ Custom exception definitions.
 
 ---
 
-#### FL-BE-006: base.py File
+#### FL-BE-006
 
 **PATH**
 `src/backend/app/db/base.py`
 
 **DESCRIPTION**
 Database base model and session configuration.
-
-**RESPONSIBILITIES**
-- Create SQLAlchemy engine
-- Create SessionLocal factory
-- Define Base class for models
-- Provide database initialization functions
 
 **TRACE**
 - SRS: NFR-REL-002
@@ -1560,7 +1471,7 @@ Database base model and session configuration.
 
 ---
 
-#### FL-BE-007: user.py File
+#### FL-BE-007
 
 **PATH**
 `src/backend/app/models/user.py`
@@ -1568,20 +1479,15 @@ Database base model and session configuration.
 **DESCRIPTION**
 User ORM model definition.
 
-**RESPONSIBILITIES**
-- Define User class
-- Define users table schema
-- Define relationships to issues, comments, sessions
-- Define string representation
-
 **TRACE**
 - SRS: FR-AUTH-001, DATA-USER-001
 - SDS: SDS-DES-DB-001
 - CAS: CAS-AC-007, CAS-INT-005
+- CIS: N/A
 
 ---
 
-#### FL-BE-008: issue.py File
+#### FL-BE-008
 
 **PATH**
 `src/backend/app/models/issue.py`
@@ -1589,32 +1495,21 @@ User ORM model definition.
 **DESCRIPTION**
 Issue ORM model definition.
 
-**RESPONSIBILITIES**
-- Define Issue class
-- Define issues table schema
-- Define relationships to comments, reporter, assignee
-- Define string representation
-
 **TRACE**
 - SRS: FR-ISSUE-001, DATA-ISSUE-001
 - SDS: SDS-DES-DB-001
 - CAS: CAS-AC-007, CAS-INT-005
+- CIS: N/A
 
 ---
 
-#### FL-BE-009: comment.py File
+#### FL-BE-009
 
 **PATH**
 `src/backend/app/models/comment.py`
 
 **DESCRIPTION**
 Comment ORM model definition.
-
-**RESPONSIBILITIES**
-- Define Comment class
-- Define comments table schema
-- Define relationships to issue, author
-- Define cascade behavior
 
 **TRACE**
 - SRS: FR-COMMENT-001, DATA-COMMENT-001
@@ -1624,19 +1519,13 @@ Comment ORM model definition.
 
 ---
 
-#### FL-BE-010: session.py File (models)
+#### FL-BE-010
 
 **PATH**
 `src/backend/app/models/session.py`
 
 **DESCRIPTION**
 Session ORM model definition.
-
-**RESPONSIBILITIES**
-- Define Session class
-- Define sessions table schema
-- Define relationship to user
-- Define cascade behavior
 
 **TRACE**
 - SRS: FR-AUTH-002, FR-AUTH-003, NFR-SEC-002
@@ -1646,19 +1535,13 @@ Session ORM model definition.
 
 ---
 
-#### FL-BE-011: auth.py File (schemas)
+#### FL-BE-011
 
 **PATH**
 `src/backend/app/schemas/user.py`
 
 **DESCRIPTION**
 User-related Pydantic schemas.
-
-**RESPONSIBILITIES**
-- UserCreate schema for registration
-- UserResponse schema for API responses
-- LoginRequest schema for login
-- Define field validation rules
 
 **TRACE**
 - SRS: FR-AUTH-001, FR-AUTH-002, BR-AUTH-001, BR-AUTH-002
@@ -1668,19 +1551,13 @@ User-related Pydantic schemas.
 
 ---
 
-#### FL-BE-012: issue.py File (schemas)
+#### FL-BE-012
 
 **PATH**
 `src/backend/app/schemas/issue.py`
 
 **DESCRIPTION**
 Issue-related Pydantic schemas.
-
-**RESPONSIBILITIES**
-- IssueCreate schema for creation
-- IssueUpdate schema for updates
-- IssueResponse schema for API responses
-- Define field validation rules
 
 **TRACE**
 - SRS: FR-ISSUE-001, FR-ISSUE-003, BR-ISSUE-001 to BR-ISSUE-003
@@ -1690,7 +1567,7 @@ Issue-related Pydantic schemas.
 
 ---
 
-#### FL-BE-013: comment.py File (schemas)
+#### FL-BE-013
 
 **PATH**
 `src/backend/app/schemas/comment.py`
@@ -1698,33 +1575,21 @@ Issue-related Pydantic schemas.
 **DESCRIPTION**
 Comment-related Pydantic schemas.
 
-**RESPONSIBILITIES**
-- CommentCreate schema for creation
-- CommentResponse schema for API responses
-- Define field validation rules
-
 **TRACE**
 - SRS: FR-COMMENT-001
 - SDS: SDS-XCUT-VAL-001
 - CAS: CAS-DC-004, CAS-INT-002
+- CIS: N/A
 
 ---
 
-#### FL-BE-014: auth_service.py File
+#### FL-BE-014
 
 **PATH**
 `src/backend/app/services/auth_service.py`
 
 **DESCRIPTION**
 Authentication service implementation.
-
-**RESPONSIBILITIES**
-- AuthService class
-- User credential verification
-- User registration
-- Session creation
-- Session validation
-- Session termination
 
 **TRACE**
 - SRS: FR-AUTH-001 to FR-AUTH-004
@@ -1734,7 +1599,7 @@ Authentication service implementation.
 
 ---
 
-#### FL-BE-015: issue_service.py File
+#### FL-BE-015
 
 **PATH**
 `src/backend/app/services/issue_service.py`
@@ -1742,36 +1607,21 @@ Authentication service implementation.
 **DESCRIPTION**
 Issue service implementation.
 
-**RESPONSIBILITIES**
-- IssueService class
-- Issue listing with filters
-- Issue retrieval
-- Issue creation
-- Issue update
-- Issue deletion
-- Ownership enforcement
-
 **TRACE**
 - SRS: FR-ISSUE-001 to FR-ISSUE-007, BR-ISSUE-002
 - SDS: SDS-DES-BE-003
 - CAS: CAS-AC-006
-- CIS: DC-ISSUE-003
+- CIS: DC-ISSUE-003, DC-ISSUE-004
 
 ---
 
-#### FL-BE-016: comment_service.py File
+#### FL-BE-016
 
 **PATH**
 `src/backend/app/services/comment_service.py`
 
 **DESCRIPTION**
 Comment service implementation.
-
-**RESPONSIBILITIES**
-- CommentService class
-- Comment listing
-- Comment creation
-- Association with issues
 
 **TRACE**
 - SRS: FR-COMMENT-001, FR-COMMENT-002
@@ -1781,20 +1631,13 @@ Comment service implementation.
 
 ---
 
-#### FL-BE-017: auth.py File (API routes)
+#### FL-BE-017
 
 **PATH**
 `src/backend/app/api/auth.py`
 
 **DESCRIPTION**
 Authentication API route handlers.
-
-**RESPONSIBILITIES**
-- POST /register endpoint
-- POST /login endpoint
-- POST /logout endpoint
-- GET /me endpoint
-- Session cookie management
 
 **TRACE**
 - SRS: API-AUTH-001
@@ -1804,20 +1647,13 @@ Authentication API route handlers.
 
 ---
 
-#### FL-BE-018: issues.py File (API routes)
+#### FL-BE-018
 
 **PATH**
 `src/backend/app/api/issues.py`
 
 **DESCRIPTION**
 Issue API route handlers.
-
-**RESPONSIBILITIES**
-- GET /issues endpoint (list)
-- GET /issues/{id} endpoint (detail)
-- POST /issues endpoint (create)
-- PUT /issues/{id} endpoint (update)
-- DELETE /issues/{id} endpoint (delete)
 
 **TRACE**
 - SRS: API-ISSUE-001
@@ -1827,18 +1663,13 @@ Issue API route handlers.
 
 ---
 
-#### FL-BE-019: comments.py File (API routes)
+#### FL-BE-019
 
 **PATH**
 `src/backend/app/api/comments.py`
 
 **DESCRIPTION**
 Comment API route handlers.
-
-**RESPONSIBILITIES**
-- GET /issues/{id}/comments endpoint (list)
-- POST /issues/{id}/comments endpoint (create)
-- Comment nesting under issues
 
 **TRACE**
 - SRS: API-COMMENT-001
@@ -1848,18 +1679,13 @@ Comment API route handlers.
 
 ---
 
-#### FL-BE-020: dependencies.py File
+#### FL-BE-020
 
 **PATH**
 `src/backend/app/api/dependencies.py`
 
 **DESCRIPTION**
 Common FastAPI dependencies.
-
-**RESPONSIBILITIES**
-- get_db dependency
-- get_current_user dependency
-- Reusable dependency functions
 
 **TRACE**
 - SRS: FR-AUTH-003, NFR-SEC-003
@@ -1869,115 +1695,4 @@ Common FastAPI dependencies.
 
 ---
 
-## 7. Traceability Matrix
-
-### 7.1 CSS to SRS Traceability
-
-| CSS ID            | Description           | Satisfied SRS IDs                            |
-| ----------------- | --------------------- | -------------------------------------------- |
-| PK-FE-001         | Main Frontend Package | All frontend FRs                             |
-| PK-FE-SERVICE-001 | API Services          | All FRs requiring API communication          |
-| PK-FE-HOOK-001    | Custom Hooks          | FR-AUTH-003, FR-ISSUE-006, FR-ISSUE-007      |
-| PK-FE-STATE-001   | State Management      | FR-ISSUE-006, FR-ISSUE-007                   |
-| PK-BE-API-001     | API Routes Package    | API-AUTH-001, API-ISSUE-001, API-COMMENT-001 |
-| PK-BE-SERVICE-001 | Service Layer         | All FRs requiring business logic             |
-| CL-BE-SERVICE-002 | AuthService           | FR-AUTH-001~004                              |
-| CL-BE-SERVICE-003 | IssueService          | FR-ISSUE-001~007, BR-ISSUE-002               |
-| FN-BE-CORE-001    | get_current_user      | FR-AUTH-003, NFR-SEC-002, NFR-SEC-003        |
-| FN-BE-API-004     | list_issues           | FR-ISSUE-005~007                             |
-| FL-BE-003         | security.py           | FR-AUTH-001, NFR-SEC-001, NFR-SEC-002        |
-
-### 7.2 CSS to SDS Traceability
-
-| CSS ID                                 | Description           | Satisfied SDS IDs               |
-| -------------------------------------- | --------------------- | ------------------------------- |
-| PK-FE-001                              | Main Frontend Package | SDS-DES-FE-001                  |
-| PK-FE-COMMON-001                       | Common Components     | SDS-DES-FE-002                  |
-| PK-FE-SERVICE-001                      | API Services          | SDS-INT-FE-001                  |
-| PK-BE-API-001                          | API Routes Package    | SDS-DES-BE-002, SDS-INT-API-001 |
-| PK-BE-MODEL-001                        | ORM Models            | SDS-DES-DB-001                  |
-| PK-BE-SCHEMA-001                       | Pydantic Schemas      | SDS-XCUT-VAL-001                |
-| PK-BE-SERVICE-001                      | Service Layer         | SDS-DES-BE-003                  |
-| PK-BE-DB-001                           | Database Package      | SDS-DES-BE-004, SDS-INT-DB-001  |
-| CL-BE-MODEL-001 to CL-BE-MODEL-004     | ORM Models            | SDS-DES-DB-001                  |
-| CL-BE-SERVICE-001 to CL-BE-SERVICE-004 | Services              | SDS-DES-BE-003                  |
-| FL-BE-003                              | security.py           | SDS-XCUT-SEC-001                |
-| FL-BE-006                              | base.py               | SDS-DES-BE-004, SDS-INT-DB-001  |
-
-### 7.3 CSS to CAS Traceability
-
-| CSS Category | Count | Traced CAS Sections                              |
-| ------------ | ----- | ------------------------------------------------ |
-| Frontend PK  | 9     | CAS-AC-004, CAS-AC-005, CAS-DC-005               |
-| Backend PK   | 8     | CAS-AC-006, CAS-AC-007, CAS-DC-001, CAS-DC-004   |
-| Frontend CL  | 9     | CAS-AC-004, CAS-INT-003                          |
-| Backend CL   | 9     | CAS-AC-007, CAS-DC-003, CAS-INT-005              |
-| Frontend FN  | 7     | CAS-AC-005, CAS-DC-005                           |
-| Backend FN   | 9     | CAS-TC-005, CAS-IC-001, CAS-INT-001, CAS-INT-002 |
-| Frontend FL  | 8     | CAS-AC-004, CAS-IC-003, CAS-IC-004               |
-| Backend FL   | 20    | All CAS sections                                 |
-
-### 7.4 CSS to CIS Traceability
-
-| CSS ID                           | CIS Mapping                |
-| -------------------------------- | -------------------------- |
-| CL-BE-SERVICE-002                | DC-AUTH-001, DC-AUTH-002   |
-| CL-BE-SERVICE-003                | DC-ISSUE-003, DC-ISSUE-004 |
-| PK-BE-MODEL-001                  | DC-DATA-002                |
-| FN-BE-CORE-001 to FN-BE-CORE-003 | DC-AUTH-001, DC-AUTH-002   |
-| FN-FE-STATE-001                  | DC-STATE-002               |
-| FN-FE-STATE-002                  | DC-STATE-001               |
-| PK-BE-SERVICE-001                | DC-DATA-001                |
-| PK-FE-STATE-001                  | DC-STATE-001, DC-STATE-002 |
-| PK-FE-SERVICE-001                | DC-ERROR-001, DC-ERROR-003 |
-
-### 7.5 CSS to STS Traceability
-
-| CSS Category      | Count | Traced STS Sections                |
-| ----------------- | ----- | ---------------------------------- |
-| Backend Functions | 9     | STS-TC-INT-001 to STS-TC-INT-011   |
-| Backend Services  | 4     | STS-TC-UNIT-017 to STS-TC-UNIT-021 |
-| Frontend Hooks    | 3     | STS-TC-UNIT-012 to STS-TC-UNIT-014 |
-| All FL IDs        | 20    | All integration and E2E tests      |
-
----
-
-## 8. Summary
-
-### 8.1 Structural Element Counts
-
-| Category       | Frontend | Backend | Total  |
-| -------------- | -------- | ------- | ------ |
-| Packages (PK)  | 9        | 8       | 17     |
-| Classes (CL)   | 9        | 9       | 18     |
-| Functions (FN) | 7        | 9       | 16     |
-| Files (FL)     | 8        | 20      | 28     |
-| **TOTAL**      | **33**   | **46**  | **79** |
-
-### 8.2 Module Distribution
-
-**Frontend Modules** (33 elements):
-- Main Application: 2 elements
-- Common Components: 2 elements
-- Authentication Components: 2 elements
-- Issue Components: 5 elements
-- Views: 0 elements (contained in packages)
-- Services: 3 elements
-- Hooks: 3 elements
-- State: 2 elements
-- Types: 1 package
-
-**Backend Modules** (46 elements):
-- Main Application: 2 elements
-- API Routes: 9 elements
-- Core: 8 elements
-- Models: 9 elements
-- Schemas: 3 elements
-- Services: 8 elements
-- Database: 7 elements
-
----
-
 **END OF CSS DOCUMENT**
-
----

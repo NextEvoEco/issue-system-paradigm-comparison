@@ -1,7 +1,7 @@
 ---
 id: "analysis"
 name: "Analysis"
-version: "1.1"
+version: "2.1"
 category: "execution"
 aliases: ["analyze", "impact-analysis", "traceability", "quality-analysis"]
 est_execution_time: 180

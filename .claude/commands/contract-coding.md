@@ -1,7 +1,7 @@
 ---
 id: "contract-coding"
 name: "Contract Coding"
-version: "1.0"
+version: "2.1"
 category: "pipeline"
 aliases: ["contract", "full-pipeline", "generate-all", "run-full-pipeline"]
 est_execution_time: 900

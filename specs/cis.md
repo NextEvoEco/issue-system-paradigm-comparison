@@ -1,33 +1,47 @@
 ---
-id: s05-cis
+id: r03-cis
 document: Conceptual Implementation Specification (CIS)
-version: 1.0
+version: 2.0
 status: Draft
 author: Spark Tsai
-created: 2026-05-17
-updated: 2026-05-17
+created: 2026-05-22
+updated: 2026-05-22
 srs_version: 1.0
 srs_id: s01-srs
-sds_version: 1.0
+sds_version: 2.0
 sds_id: s02-sds
-cas_version: 1.0
-cas_id: s04-cas
+cas_version: 2.0
+cas_id: r02-cas
 ---
 
 # Conceptual Implementation Specification (CIS)
 
-> This document defines **conceptual decision structures** that describe
-> how a system interprets conditions and produces outcomes.
+> This document defines **conceptual implementation guidance** based on
+> **abstract design (SDS)** and **programming architecture (CAS)**.
 >
-> This document **does NOT define execution flow, algorithms, or implementation details**.
+> **CIS Primary Scope:**
+> - **Implementation Approach** - How to conceptually implement abstract design within architectural constraints
+> - **Design-to-Architecture Mapping** - Mapping SDS components to CAS architectural elements
+> - **Integration Patterns** - How different architectural components should conceptually interact
+> - **Implementation Sequencing** - Conceptual order and dependencies for implementation
+> - **Technical Considerations** - Key technical factors to consider during implementation
+>
+> **Relationship to Other Specifications:**
+> - **SDS** provides abstract design → CIS explains how to conceptually implement it
+> - **CAS** provides architectural framework → CIS guides implementation within that framework
+> - **CSS** provides detailed code structure → CIS informs the structural organization
+>
+> This document **does NOT define execution algorithms, detailed code logic, or specific implementation syntax**.
+> It focuses on **conceptual implementation guidance** that bridges design and architecture with concrete coding.
 
 ---
 
 ## Change History
 
-| Version | Date       | Author     | Description                  |
-| ------- | ---------- | ---------- | ---------------------------- |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial CIS for Issue System |
+| Version | Date       | Author     | Description                        |
+| ------- | ---------- | ---------- | ---------------------------------- |
+| 2.0     | 2026-05-22 | Spark Tsai | Refactored to v2.1 template format |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial CIS for Issue System       |
 
 ---
 
@@ -35,17 +49,21 @@ cas_id: s04-cas
 
 ### 1.1 Purpose
 
-This Conceptual Implementation Specification (CIS) document defines the conceptual decision structures for the Issue Management System. It describes how the system interprets conditions and produces outcomes at a conceptual level, without prescribing execution flow or implementation details.
+This Conceptual Implementation Specification (CIS) document provides conceptual implementation guidance for the Issue Management System. It explains how to implement the abstract design concepts from the SDS within the architectural constraints defined by the CAS, focusing on the reasoning behind implementation approaches without prescribing specific algorithms or code syntax.
 
 ### 1.2 Scope
 
 The CIS covers:
-- **Authentication Decisions**: Session-based authentication conceptual model
-- **Issue Management Decisions**: Issue lifecycle and ownership concepts
-- **Comment Decisions**: Comment association and visibility concepts
-- **State Management Decisions**: Frontend state synchronization concepts
-- **Data Integrity Decisions**: Transaction and cascade concepts
-- **Error Handling Decisions**: Error propagation and user feedback concepts
+- **Implementation Approach** - How to conceptually implement abstract design within architectural constraints
+- **Design-to-Architecture Mapping** - Mapping SDS components to CAS architectural elements
+- **Integration Patterns** - How different architectural components should conceptually interact
+- **Implementation Sequencing** - Conceptual order and dependencies for implementation
+- **Technical Considerations** - Key technical factors to consider during implementation
+
+The CIS excludes:
+- Execution algorithms and detailed code logic (delegated to CSS and implementation)
+- Abstract design concepts without implementation context (delegated to SDS)
+- Programming architecture constraints (delegated to CAS)
 
 ### 1.3 Definitions, Acronyms, Abbreviations
 
@@ -56,27 +74,24 @@ The CIS covers:
 | SRS  | Software Requirements Specification     |
 | SDS  | Software Design Specification           |
 | CAS  | Coding Architecture Specification       |
+| CSS  | Code Structure Specification            |
+| ORM  | Object-Relational Mapping               |
 
 ### 1.4 References
 
 | Document      | Location                           |
 | ------------- | ---------------------------------- |
 | SRS v1.0      | specs/srs.md                       |
-| SDS v1.0      | specs/sds.md                       |
-| CAS v1.0      | specs/cas.md                       |
+| SDS v2.0      | specs/sds.md                       |
+| CAS v2.0      | specs/cas.md                       |
 | Configuration | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
 
-This document is organized into seven main sections:
+This document is organized into three main sections:
 1. Introduction - Purpose, scope, and terminology
-2. Authentication Decisions - Session and password conceptual model
-3. Issue Management Decisions - Lifecycle, filtering, and ownership concepts
-4. Comment Decisions - Association and visibility concepts
-5. State Management Decisions - Frontend state concepts
-6. Data Integrity Decisions - Transaction and cascade concepts
-7. Error Handling Decisions - Propagation and feedback concepts
-8. Traceability Matrix - Mapping to SRS, SDS, and CAS
+2. Conceptual Model Overview - Conceptual context, approach, and patterns
+3. Implementation Guidance Structure - Conceptual guidance for implementing each domain area
 
 ---
 
@@ -91,6 +106,8 @@ The Issue Management System operates as a separated frontend/backend architectur
 - **Session** represents the authentication contract between frontend and backend
 - **API** serves as the state synchronization mechanism
 
+This separation enables independent development and scaling while maintaining clear state ownership boundaries.
+
 ### 2.2 Conceptual Approach
 
 The system interprets conditions through **declarative decision structures**:
@@ -99,6 +116,8 @@ The system interprets conditions through **declarative decision structures**:
 - **Authorization**: Ownership relationships determine modification permission
 - **State**: Frontend state is a cached projection of backend state
 - **Integrity**: Database transactions ensure atomic state transitions
+
+Each decision represents a conceptual rule that guides implementation without specifying execution flow.
 
 ### 2.3 Conceptual Patterns
 
@@ -112,78 +131,96 @@ The system interprets conditions through **declarative decision structures**:
 
 ---
 
-## 3. Decision Structure
+## 3. Implementation Guidance Structure
 
-> Each decision MUST be uniquely identifiable, declarative, and composable.
-> Decision order is NOT significant.
+> Each implementation guidance MUST be uniquely identifiable, actionable, and composable.
+> Guidance order follows implementation dependencies.
 
-### 3.1 Authentication Decisions
+### 3.1 Authentication Implementation Guidance
 
-#### DC-AUTH-001: Session-Based Authentication Decision
+#### DC-AUTH-001
 
 **TITLE**
-Session Determines Authentication State
+Session-Based Authentication Implementation
 
 **DESCRIPTION**
-A user is considered authenticated when a valid session exists. A session is valid when:
-- Session token matches a stored session record
-- Session expiration timestamp is in the future
-- Associated user account exists
+A user is considered authenticated when a valid session exists. A session is valid when the session token matches a stored session record, the session expiration timestamp is in the future, and the associated user account exists.
 
-**RATIONALE**
-Session-based authentication provides server-controlled security with centralized invalidation capability. Unlike token-based approaches, sessions can be revoked immediately.
+**IMPLEMENTATION APPROACH**
+Session-based authentication provides server-controlled security with centralized invalidation capability. Sessions are created on successful login, validated on each protected request, and terminated on logout. The session token is transmitted via HTTP cookies for automatic inclusion with requests.
 
-**TRADEOFFS**
-- **Advantage**: Immediate session revocation capability
-- **Advantage**: Server-controlled expiration
-- **Disadvantage**: Requires database lookup on each authenticated request
-- **Disadvantage**: Doesn't scale horizontally without session sharing
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-XCUT-SEC-001 (Security Cross-Cutting) → CAS-IC-002 (CORS Configuration), CAS-IC-003 (Axios Client Configuration)
+- CAS-DC-001 (Session-Based Authentication Design) defines the architectural pattern
 
-**ALTERNATIVES**
-1. **JWT Token-Based**: Stateless but harder to revoke
-2. **API Key**: Simpler but less secure for web applications
-3. **OAuth 2.0**: Overkill for single-tenant application
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Immediate session revocation capability
+- Server-controlled expiration
+- Centralized authentication state management
 
-**IMPACT**
-- Every protected endpoint requires session validation
-- Session creation occurs on successful login
-- Session termination occurs on logout
-- Frontend must include session cookie with each request
+*Disadvantages*:
+- Requires database lookup on each authenticated request
+- Doesn't scale horizontally without session sharing mechanism
+- Increased server-side state storage
+
+*Alternatives Considered*:
+1. JWT Token-Based: Stateless but harder to revoke immediately
+2. API Key: Simpler but less secure for web applications
+3. OAuth 2.0: Overkill for single-tenant application
+
+**INTEGRATION PATTERNS**
+- Every protected endpoint requires session validation middleware
+- Session creation occurs after successful credential validation
+- Session termination occurs on explicit logout or expiration
+- Frontend axios client automatically includes session cookie with each request
+- Failed session validation returns 401 status code
 
 **TRACE**
 - SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
 - SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
-- CAS: CAS-DC-001, CAS-INT-006
+- CAS: CAS-DC-001, CAS-INT-API-001
 
 ---
 
-#### DC-AUTH-002: Password Hashing Decision
+#### DC-AUTH-002
 
 **TITLE**
-Passwords Are Stored Hashed With Salt
+Password Hashing Implementation
 
 **DESCRIPTION**
-User passwords are never stored in plain text. Passwords are hashed using bcrypt algorithm with automatic salt generation before storage. Password verification compares hash of provided password against stored hash.
+User passwords are never stored in plain text. Passwords are hashed using the bcrypt algorithm with automatic salt generation before storage. Password verification compares the hash of the provided password against the stored hash using a constant-time comparison algorithm.
 
-**RATIONALE**
-Storing passwords in plain text or with reversible encryption is a security vulnerability. Hashing with salt protects against rainbow table attacks and database compromise.
+**IMPLEMENTATION APPROACH**
+Password hashing occurs before storage (registration) and before verification (login). The bcrypt algorithm is intentionally slow to protect against brute-force attacks. Salt is generated automatically by the bcrypt library to protect against rainbow table attacks.
 
-**TRADEOFFS**
-- **Advantage**: Database compromise doesn't reveal passwords
-- **Advantage**: Salt protection against rainbow tables
-- **Disadvantage**: Hashing is computationally expensive (intentionally)
-- **Disadvantage**: Password recovery requires reset, not retrieval
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-XCUT-SEC-001 (Security Cross-Cutting) → CAS-TC-005 (FastAPI Dependency Injection)
+- CAS-DC-002 (Password Hashing Requirement) defines the mandatory hashing constraint
 
-**ALTERNATIVES**
-1. **Plain Text**: Simple but extremely insecure
-2. **Reversible Encryption**: Allows recovery but vulnerable to key compromise
-3. **Argon2**: More modern but less widely supported
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Database compromise doesn't reveal actual passwords
+- Salt protection against rainbow table attacks
+- Automatic work factor adjustment for hardware improvements
 
-**IMPACT**
-- Password validation requires hashing during login
-- Password storage requires hashing during registration
-- Password length must be validated before hashing
-- Hash comparison must use constant-time algorithm
+*Disadvantages*:
+- Hashing is computationally expensive (intentionally)
+- Password recovery requires reset flow, not retrieval
+- Adds latency to login and registration operations
+
+*Alternatives Considered*:
+1. Plain Text: Simple but extremely insecure
+2. Reversible Encryption: Allows recovery but vulnerable to key compromise
+3. Argon2: More modern algorithm but less widely supported than bcrypt
+
+**INTEGRATION PATTERNS**
+- Password validation occurs during authentication service login method
+- Password hashing occurs during user registration service method
+- Password length must be validated before hashing to prevent DoS
+- Hash comparison must use constant-time algorithm to prevent timing attacks
+- Hashing work factor is configured via application settings
 
 **TRACE**
 - SRS: FR-AUTH-001, NFR-SEC-001
@@ -192,35 +229,45 @@ Storing passwords in plain text or with reversible encryption is a security vuln
 
 ---
 
-### 3.2 Issue Management Decisions
+### 3.2 Issue Management Implementation Guidance
 
-#### DC-ISSUE-001: Issue Status Values Decision
+#### DC-ISSUE-001
 
 **TITLE**
-Issue Status Is An Enum With Three Values
+Issue Status Values Implementation
 
 **DESCRIPTION**
-Issue status is constrained to three valid values: Open, In Progress, Done. Status is a required field with default value Open. Any transition between status values is permitted.
+Issue status is constrained to three valid values: Open, In Progress, Done. Status is a required field with default value Open. Any transition between status values is permitted without workflow enforcement.
 
-**RATIONALE**
-Three status values provide sufficient granularity for MVP workflow without complexity. Free transitions allow flexibility without rigid workflow enforcement.
+**IMPLEMENTATION APPROACH**
+Status is implemented as an enumerated type in both backend (Python Enum) and frontend (TypeScript enum). The three values provide sufficient granularity for MVP workflow without complexity. Free transitions allow flexibility without rigid workflow state machine.
 
-**TRADEOFFS**
-- **Advantage**: Simple mental model for users
-- **Advantage**: No complex workflow state machine
-- **Disadvantage**: No enforced process (can skip from Open to Done)
-- **Disadvantage**: Limited visibility into work progress
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- CAS-DC-004 (Schema-Based Validation) defines the validation constraint
 
-**ALTERNATIVES**
-1. **Five Values**: Add "Verified" and "Closed" for more workflow states
-2. **Workflow-Based**: Enforce valid transitions (e.g., must go through In Progress)
-3. **Custom Statuses**: Allow user-defined statuses
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Simple mental model for users
+- No complex workflow state machine implementation
+- Easy to extend with additional values later
 
-**IMPACT**
-- Status field is displayed with color coding in UI
+*Disadvantages*:
+- No enforced process (can skip from Open to Done)
+- Limited visibility into work progress granularity
+- Potential for inconsistent status usage
+
+*Alternatives Considered*:
+1. Five Values: Add "Verified" and "Closed" for more workflow states
+2. Workflow-Based: Enforce valid transitions (e.g., must go through In Progress)
+3. Custom Statuses: Allow user-defined statuses
+
+**INTEGRATION PATTERNS**
+- Status field displayed with color coding in UI (Open: gray, In Progress: blue, Done: green)
 - Status filter allows selecting any of the three values
-- Status update accepts any valid value
-- Database constraint enforces only valid values
+- Status update accepts any valid value without transition validation
+- Database constraint enforces only valid enum values
+- Frontend and backend enums must stay synchronized
 
 **TRACE**
 - SRS: FR-ISSUE-001, FR-ISSUE-006, BR-ISSUE-001
@@ -229,33 +276,43 @@ Three status values provide sufficient granularity for MVP workflow without comp
 
 ---
 
-#### DC-ISSUE-002: Issue Priority Values Decision
+#### DC-ISSUE-002
 
 **TITLE**
-Issue Priority Is An Enum With Three Levels
+Issue Priority Values Implementation
 
 **DESCRIPTION**
-Issue priority is constrained to three valid values: Low, Medium, High. Priority is a required field with default value Medium. Priority has no functional impact on behavior; it is informational only.
+Issue priority is constrained to three valid values: Low, Medium, High. Priority is a required field with default value Medium. Priority has no functional impact on system behavior; it is informational only for display and sorting.
 
-**RATIONALE**
-Three priority levels provide sufficient categorization without overwhelming complexity. Default to Medium avoids skewing toward extreme values.
+**IMPLEMENTATION APPROACH**
+Priority is implemented as an enumerated type in both backend and frontend. The three levels provide sufficient categorization without overwhelming complexity. Default to Medium to avoid skewing toward extreme values (bikeshedding prevention).
 
-**TRADEOFFS**
-- **Advantage**: Simple prioritization scheme
-- **Advantage**: Medium default avoids bikeshedding
-- **Disadvantage**: No urgency-based auto-sorting
-- **Disadvantage**: Limited granularity for fine-grained prioritization
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- CAS-DC-004 (Schema-Based Validation) defines the validation constraint
 
-**ALTERNATIVES**
-1. **Five Levels**: Add "Critical" and "Trivial" for more range
-2. **Numeric Priority**: Allow 1-100 for precise ranking
-3. **Impact-Based**: Link priority to business impact categories
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Simple prioritization scheme
+- Medium default avoids bikeshedding
+- Easy to understand for users
 
-**IMPACT**
-- Priority field is displayed with visual indicators in UI
+*Disadvantages*:
+- No urgency-based auto-sorting or escalation
+- Limited granularity for fine-grained prioritization
+- Potential for most issues to be marked "High"
+
+*Alternatives Considered*:
+1. Five Levels: Add "Critical" and "Trivial" for more range
+2. Numeric Priority: Allow 1-100 for precise ranking
+3. Impact-Based: Link priority to business impact categories
+
+**INTEGRATION PATTERNS**
+- Priority field displayed with visual indicators in UI (Low: down arrow, Medium: dash, High: up arrow)
 - Priority update accepts any valid value
-- Database constraint enforces only valid values
-- Priority does not affect system behavior (informational only)
+- Database constraint enforces only valid enum values
+- Priority does not affect any system behavior (informational only)
+- Sorting by priority orders as High > Medium > Low
 
 **TRACE**
 - SRS: FR-ISSUE-001, BR-ISSUE-003
@@ -264,140 +321,181 @@ Three priority levels provide sufficient categorization without overwhelming com
 
 ---
 
-#### DC-ISSUE-003: Issue Ownership Decision
+#### DC-ISSUE-003
 
 **TITLE**
-Issue Ownership Determines Modification Permission
+Issue Ownership Implementation
 
 **DESCRIPTION**
-An issue has two ownership roles: reporter (creator) and assignee (responsible party). Only the reporter can delete the issue. Both reporter and assignee can edit the issue.
+An issue has two ownership roles: reporter (creator) and assignee (responsible party). Only the reporter can delete the issue. Both reporter and assignee can edit the issue. This dual ownership model balances data protection with collaboration flexibility.
 
-**RATIONALE**
-Reporter ownership for deletion prevents accidental data loss by non-creators. Assignee edit permission allows collaboration and status updates.
+**IMPLEMENTATION APPROACH**
+Ownership is enforced at the service layer before data modification. The reporter field is immutable after creation. Authorization checks compare the authenticated user's session against the reporter and assignee fields. Permission denial returns 403 Forbidden status.
 
-**TRADEOFFS**
-- **Advantage**: Clear ownership model
-- **Advantage**: Prevents unauthorized deletion
-- **Disadvantage**: No admin override capability
-- **Disadvantage**: Assignee cannot delete even if reporter is unavailable
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-DES-BE-003 (Issue Service) → CAS-MOD-APP-002 (Issue Service Module)
+- CAS-AC-003 (Stateless Backend Design) enables per-request authorization
 
-**ALTERNATIVES**
-1. **Reporter-Only Edit**: Only reporter can modify (more restrictive)
-2. **Any Authenticated User**: Open editing model (less secure)
-3. **Role-Based**: Admin users have special permissions (more complex)
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Clear ownership model
+- Prevents unauthorized deletion
+- Allows collaboration through assignee edit permission
 
-**IMPACT**
-- Edit/delete permissions are validated on each request
-- Frontend shows/hides action buttons based on ownership
+*Disadvantages*:
+- No admin override capability
+- Assignee cannot delete even if reporter is unavailable
+- Reporter field immutability requires database constraint
+
+*Alternatives Considered*:
+1. Reporter-Only Edit: Only reporter can modify (more restrictive)
+2. Any Authenticated User: Open editing model (less secure)
+3. Role-Based: Admin users have special permissions (more complex)
+
+**INTEGRATION PATTERNS**
+- Edit/delete permissions validated on each request in service layer
+- Frontend shows/hides action buttons based on ownership check
 - Authorization check returns 403 for unauthorized modification attempts
-- Reporter field is immutable after creation
+- Reporter field immutable after creation enforced at ORM and API levels
+- Session provides current user identity for ownership comparison
 
 **TRACE**
 - SRS: FR-ISSUE-003, FR-ISSUE-004, BR-ISSUE-002
 - SDS: SDS-DES-BE-005
-- CAS: CAS-AC-006
+- CAS: CAS-AC-003
 
 ---
 
-#### DC-ISSUE-004: Issue Filtering Decision
+#### DC-ISSUE-004
 
 **TITLE**
-Issue Filtering Is Disjunctive (OR Logic)
+Issue Filtering Implementation
 
 **DESCRIPTION**
-When multiple filters are applied (status and search), issues matching ANY condition are returned. Search matches on title substring (case-insensitive). Status filter matches exact value.
+When multiple filters are applied (status and search), issues matching ANY condition are returned. Search matches on title substring (case-insensitive). Status filter matches exact value. This disjunctive (OR) logic provides broader results to reduce false negatives.
 
-**RATIONALE**
-Disjunctive filtering provides broader results, reducing chance of missing relevant issues. Substring search accommodates approximate matching.
+**IMPLEMENTATION APPROACH**
+Filtering is implemented at the database query level for efficiency. Disjunctive filtering uses SQL OR operators. Substring search uses ILIKE for case-insensitive matching. Filter parameters are optional; absence returns all issues.
 
-**TRADEOFFS**
-- **Advantage**: Broader result set reduces false negatives
-- **Advantage**: Substring search is forgiving
-- **Disadvantage**: May return more results than user intends
-- **Disadvantage**: No conjunctive (AND) filtering option
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-BE-003 (Issue Service) → CAS-MOD-APP-002 (Issue Service Module)
+- CAS-IC-004 (Database Transaction Management) enables query optimization
 
-**ALTERNATIVES**
-1. **Conjunctive (AND) Logic**: All filters must match
-2. **Configurable Logic**: User selects AND/OR behavior
-3. **Advanced Query**: Full query language for complex filtering
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Broader result set reduces false negatives
+- Substring search is forgiving of typos
+- Simple query implementation
 
-**IMPACT**
-- Filter API parameters are optional
+*Disadvantages*:
+- May return more results than user intends
+- No conjunctive (AND) filtering option
+- Substring search can be slow on large datasets without indexing
+
+*Alternatives Considered*:
+1. Conjunctive (AND) Logic: All filters must match
+2. Configurable Logic: User selects AND/OR behavior
+3. Advanced Query: Full query language for complex filtering
+
+**INTEGRATION PATTERNS**
+- Filter API parameters are optional (status, search)
 - Empty filters return all issues
-- Search uses ILIKE for case-insensitive matching
+- Search uses ILIKE for case-insensitive matching on title field
 - Frontend displays active filter indicators
+- Database indexes on title field optimize search performance
 
 **TRACE**
 - SRS: FR-ISSUE-006, FR-ISSUE-007
 - SDS: SDS-DES-BE-003
-- CAS: CAS-AC-006
+- CAS: CAS-IC-004
 
 ---
 
-### 3.3 Comment Decisions
+### 3.3 Comment Implementation Guidance
 
-#### DC-COMMENT-001: Comment Association Decision
+#### DC-COMMENT-001
 
 **TITLE**
-Comments Are Owned By Issues
+Comment Association Implementation
 
 **DESCRIPTION**
-A comment belongs to exactly one issue. When an issue is deleted, all associated comments are deleted (cascade). Comments are displayed in chronological order (oldest first).
+A comment belongs to exactly one issue. When an issue is deleted, all associated comments are deleted (cascade). Comments are displayed in chronological order (oldest first). This association ensures data consistency and natural conversation flow.
 
-**RATIONALE**
-Issue ownership provides clear data model. Cascade deletion prevents orphaned comments. Chronological order shows conversation progression.
+**IMPLEMENTATION APPROACH**
+Comment-issue relationship is implemented as a foreign key constraint with CASCADE deletion at the ORM level. Comment queries automatically filter by issue ID and order by creation timestamp. Cascade deletion prevents orphaned comments.
 
-**TRADEOFFS**
-- **Advantage**: Clean data model without orphaned records
-- **Advantage**: Natural conversation flow
-- **Disadvantage**: Comments lost if issue deleted
-- **Disadvantage**: No comment recovery after issue deletion
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- CAS-IC-004 (Database Transaction Management) ensures cascade atomicity
 
-**ALTERNATIVES**
-1. **Soft Delete**: Comments preserved when issue deleted
-2. **Threaded Comments**: Allow reply-to structure
-3. **Independent Comments**: Comments can exist without issues
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Clean data model without orphaned records
+- Natural conversation flow through chronological ordering
+- Automatic cascade prevents data inconsistency
 
-**IMPACT**
-- Comment creation requires valid issue ID
-- Issue deletion cascades to comments
-- Comment query returns results ordered by created_at
+*Disadvantages*:
+- Comments lost if issue deleted (no soft delete)
+- No comment recovery after issue deletion
+- No reply-to structure for threaded conversations
+
+*Alternatives Considered*:
+1. Soft Delete: Comments preserved when issue deleted
+2. Threaded Comments: Allow reply-to structure
+3. Independent Comments: Comments can exist without issues
+
+**INTEGRATION PATTERNS**
+- Comment creation requires valid issue ID in request body
+- Issue deletion cascades to comments via ORM relationship
+- Comment query returns results ordered by created_at ASC
 - Frontend displays comments in received order
+- Comment count included in issue list response
 
 **TRACE**
 - SRS: FR-COMMENT-001, FR-COMMENT-002
 - SDS: SDS-DES-DB-001
-- CAS: CAS-AC-007, CAS-IC-005
+- CAS: CAS-IC-004
 
 ---
 
-#### DC-COMMENT-002: Comment Visibility Decision
+#### DC-COMMENT-002
 
 **TITLE**
-Comments Are Visible To All Authenticated Users
+Comment Visibility Implementation
 
 **DESCRIPTION**
-Any authenticated user can view comments on any issue. Comment visibility is not restricted based on user relationship to the issue or comment author.
+Any authenticated user can view comments on any issue. Comment visibility is not restricted based on user relationship to the issue or comment author. Authentication is required but authorization is not performed for comment viewing.
 
-**RATIONALE**
-Open visibility promotes transparency and collaboration. Authentication requirement prevents anonymous access.
+**IMPLEMENTATION APPROACH**
+Comment retrieval endpoint requires valid session but does not check ownership. This promotes transparency and simplifies permission model. Comments are included in issue detail API response for efficient data loading.
 
-**TRADEOFFS**
-- **Advantage**: Full transparency across team
-- **Advantage**: Simple permission model
-- **Disadvantage**: No private comment capability
-- **Disadvantage**: No visibility restrictions for sensitive issues
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- CAS-DC-001 (Session-Based Authentication Design) applies authentication check
 
-**ALTERNATIVES**
-1. **Restricted Visibility**: Only issue participants can view comments
-2. **Private Comments**: Allow marking comments as private
-3. **Role-Based Visibility**: Different visibility based on user role
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Full transparency across team
+- Simple permission model (authentication only)
+- Reduced authorization check overhead
 
-**IMPACT**
+*Disadvantages*:
+- No private comment capability
+- No visibility restrictions for sensitive issues
+- All authenticated users see all comments
+
+*Alternatives Considered*:
+1. Restricted Visibility: Only issue participants can view comments
+2. Private Comments: Allow marking comments as private
+3. Role-Based Visibility: Different visibility based on user role
+
+**INTEGRATION PATTERNS**
 - Comment retrieval requires authentication but no ownership check
 - Frontend displays all comments for visible issues
 - No conditional rendering based on user relationship
-- Comments are included in issue detail API response
+- Comments included in issue detail API response (embedded data)
+- Comment creation endpoint also has open visibility
 
 **TRACE**
 - SRS: FR-COMMENT-002
@@ -406,70 +504,90 @@ Open visibility promotes transparency and collaboration. Authentication requirem
 
 ---
 
-### 3.4 State Management Decisions
+### 3.4 State Management Implementation Guidance
 
-#### DC-STATE-001: Frontend State Caching Decision
+#### DC-STATE-001
 
 **TITLE**
-Frontend Caches Backend State Projections
+Frontend State Caching Implementation
 
 **DESCRIPTION**
-Frontend maintains cached copies of issue lists and issue details. Cache is synchronized with backend on user actions and periodic refresh. Cache is invalidated on mutation operations.
+Frontend maintains cached copies of issue lists and issue details. Cache is synchronized with backend on user actions and periodic refresh. Cache is invalidated on mutation operations to ensure consistency with authoritative backend state.
 
-**RATIONALE**
-Caching reduces API calls and improves perceived performance. Invalidating on mutation ensures consistency with backend state.
+**IMPLEMENTATION APPROACH**
+State management uses React Context with useReducer for predictable updates. Cache is stored as plain JavaScript objects. Mutations (create/update/delete) update local cache optimistically and re-sync with backend. Periodic refresh ensures consistency across multiple browser tabs.
 
-**TRADEOFFS**
-- **Advantage**: Faster UI response for cached data
-- **Advantage**: Reduced server load
-- **Disadvantage**: Potential cache inconsistency
-- **Disadvantage**: Complexity of cache invalidation logic
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-FE-003 (State Management) → CAS-MOD-PRES-002 (State Management Module)
+- CAS-DC-005 (Reducer Pattern for State Updates) defines the update mechanism
 
-**ALTERNATIVES**
-1. **No Caching**: Always fetch from backend (simpler but slower)
-2. **Optimistic Updates**: Assume success, rollback on failure
-3. **Real-Time Sync**: WebSocket-based state synchronization
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Faster UI response for cached data
+- Reduced server load through caching
+- Offline capability for cached data
 
-**IMPACT**
-- Frontend state is initialized from backend on load
-- Mutations (create/update/delete) update local cache
+*Disadvantages*:
+- Potential cache inconsistency
+- Complexity of cache invalidation logic
+- Memory usage for large cached datasets
+
+*Alternatives Considered*:
+1. No Caching: Always fetch from backend (simpler but slower)
+2. Optimistic Updates: Assume success, rollback on failure
+3. Real-Time Sync: WebSocket-based state synchronization
+
+**INTEGRATION PATTERNS**
+- Frontend state initialized from backend on app load
+- Mutations (create/update/delete) update local cache immediately
 - List views filter cached data client-side
 - Refresh action re-syncs with backend
+- Cache invalidation occurs on mutation operations
 
 **TRACE**
 - SRS: FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007
 - SDS: SDS-DES-FE-003
-- CAS: CAS-AC-005, CAS-DC-005
+- CAS: CAS-DC-005
 
 ---
 
-#### DC-STATE-002: Authentication State Decision
+#### DC-STATE-002
 
 **TITLE**
-Authentication State Determines Route Accessibility
+Authentication State Implementation
 
 **DESCRIPTION**
-Frontend maintains authentication state (isAuthenticated, user). Protected routes are inaccessible when not authenticated. Unauthenticated routes are inaccessible when authenticated.
+Frontend maintains authentication state (isAuthenticated, user). Protected routes are inaccessible when not authenticated. Unauthenticated routes are inaccessible when authenticated. This provides clear UX flow and prevents unauthorized access.
 
-**RATIONALE**
-Route-level authentication gating prevents unauthorized access and provides appropriate UI for authentication state.
+**IMPLEMENTATION APPROACH**
+Authentication state stored in React Context with localStorage persistence. Route guards check authentication state before rendering protected components. Auth state changes trigger route re-evaluation and automatic redirects.
 
-**TRADEOFFS**
-- **Advantage**: Clear separation of public/protected UI
-- **Advantage**: Single source of truth for auth state
-- **Disadvantage**: Frontend-only enforcement (backend validates too)
-- **Disadvantage**: Requires redirect on auth state change
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-FE-004 (Authentication Component) → CAS-MOD-PRES-001 (Issue Management Module)
+- CAS-AC-005 (Stateless Backend Design) enables frontend-only auth routing
 
-**ALTERNATIVES**
-1. **Component-Level Guards**: Check auth within each component
-2. **Backend-Only Routing**: All routes accessible, backend rejects
-3. **Mixed Mode**: Some routes have conditional visibility
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Clear separation of public/protected UI
+- Single source of truth for auth state
+- Persistent auth across page reloads
 
-**IMPACT**
+*Disadvantages*:
+- Frontend-only enforcement (backend validates too)
+- Requires redirect on auth state change
+- localStorage vulnerable to XSS (mitigated by httpOnly cookies)
+
+*Alternatives Considered*:
+1. Component-Level Guards: Check auth within each component
+2. Backend-Only Routing: All routes accessible, backend rejects
+3. Mixed Mode: Some routes have conditional visibility
+
+**INTEGRATION PATTERNS**
 - Protected routes redirect to login if not authenticated
 - Login/register routes redirect to home if authenticated
-- Auth state is persisted across page reloads
+- Auth state persisted across page reloads via localStorage
 - Auth state changes trigger route re-evaluation
+- Session validation occurs on each protected API request
 
 **TRACE**
 - SRS: FR-AUTH-003, FR-AUTH-004
@@ -478,142 +596,182 @@ Route-level authentication gating prevents unauthorized access and provides appr
 
 ---
 
-### 3.5 Data Integrity Decisions
+### 3.5 Data Integrity Implementation Guidance
 
-#### DC-DATA-001: Transaction Boundary Decision
+#### DC-DATA-001
 
 **TITLE**
-Service Methods Define Transaction Boundaries
+Transaction Boundary Implementation
 
 **DESCRIPTION**
-Each service method that modifies data executes within a database transaction. Successful operations commit; failed operations rollback. Transaction scope is limited to the service method.
+Each service method that modifies data executes within a database transaction. Successful operations commit; failed operations rollback. Transaction scope is limited to the service method to ensure atomicity of multi-step operations.
 
-**RATIONALE**
-Service-level transactions ensure atomic multi-step operations. Clear transaction boundaries prevent partial updates and inconsistent state.
+**IMPLEMENTATION APPROACH**
+Database transactions managed via SQLAlchemy session. Each service method accepts a database session parameter. Transaction begins on session creation. Successful operations commit explicitly; exceptions trigger automatic rollback. Service layer defines transaction boundaries.
 
-**TRADEOFFS**
-- **Advantage**: Atomic operations prevent data corruption
-- **Advantage**: Clear transaction scope
-- **Disadvantage**: Longer transaction duration for complex operations
-- **Disadvantage**: Database connection held during execution
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-BE-004 (Service Layer) → CAS-MOD-APP-001, CAS-MOD-APP-002, CAS-MOD-APP-003 (Service Modules)
+- CAS-IC-004 (Database Transaction Management) defines the transaction pattern
 
-**ALTERNATIVES**
-1. **Request-Level Transactions**: Single transaction for entire HTTP request
-2. **Manual Transactions**: Explicit transaction control in API routes
-3. **Saga Pattern**: Distributed transactions for multi-service operations
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Atomic operations prevent data corruption
+- Clear transaction scope at service layer
+- Automatic rollback on exceptions
 
-**IMPACT**
-- Service methods accept database session as parameter
-- Database commit occurs after successful operation
-- Database rollback occurs on exception
-- No partial updates are persisted
+*Disadvantages*:
+- Longer transaction duration for complex operations
+- Database connection held during execution
+- Potential for deadlocks in concurrent operations
+
+*Alternatives Considered*:
+1. Request-Level Transactions: Single transaction for entire HTTP request
+2. Manual Transactions: Explicit transaction control in API routes
+3. Saga Pattern: Distributed transactions for multi-service operations
+
+**INTEGRATION PATTERNS**
+- Service methods accept database session as dependency injection parameter
+- Database commit occurs after successful operation completion
+- Database rollback occurs on exception (automatic)
+- No partial updates are persisted (all-or-nothing)
+- API layer creates session per request
 
 **TRACE**
 - SRS: NFR-REL-002
 - SDS: SDS-DES-BE-004, SDS-ERR-DB-001
-- CAS: CAS-IC-005, CAS-INT-005
+- CAS: CAS-IC-004
 
 ---
 
-#### DC-DATA-002: Cascade Deletion Decision
+#### DC-DATA-002
 
 **TITLE**
-Related Entities Cascade On Parent Deletion
+Cascade Deletion Implementation
 
 **DESCRIPTION**
-When an entity is deleted, related entities are automatically deleted. Comments cascade on issue deletion. Sessions cascade on user deletion. Cascades are defined at the ORM relationship level.
+When an entity is deleted, related entities are automatically deleted. Comments cascade on issue deletion. Sessions cascade on user deletion. Cascades are defined at the ORM relationship level to ensure referential integrity and prevent orphaned records.
 
-**RATIONALE**
-Cascade deletion prevents orphaned records. Database-level cascades ensure consistency even if application logic fails.
+**IMPLEMENTATION APPROACH**
+Cascade behavior defined in SQLAlchemy relationship definitions using cascade="all, delete-orphan". Database-level foreign key constraints with ON DELETE CASCADE provide additional safety. Application explicitly accounts for cascading data in delete operations.
 
-**TRADEOFFS**
-- **Advantage**: No orphaned records
-- **Advantage**: Declarative cascade definition
-- **Disadvantage**: Data loss if deletion is unintended
-- **Disadvantage**: No soft delete option
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- CAS-IC-004 (Database Transaction Management) ensures cascade atomicity
 
-**ALTERNATIVES**
-1. **Restrict Deletion**: Prevent deletion if related entities exist
-2. **Nullify References**: Set foreign keys to NULL on deletion
-3. **Soft Delete**: Mark records as deleted without removing
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- No orphaned records
+- Declarative cascade definition at model level
+- Database-level cascades ensure consistency
 
-**IMPACT**
+*Disadvantages*:
+- Data loss if deletion is unintended
+- No soft delete option
+- Cascading deletes can be slow for deep hierarchies
+
+*Alternatives Considered*:
+1. Restrict Deletion: Prevent deletion if related entities exist
+2. Nullify References: Set foreign keys to NULL on deletion
+3. Soft Delete: Mark records as deleted without removing
+
+**INTEGRATION PATTERNS**
 - ORM relationships define cascade behavior
 - Delete operations must account for cascading data
-- Frontend should confirm deletion actions
+- Frontend should confirm deletion actions with user
 - No recovery of cascaded data after deletion
+- Cascade operations occur within transaction boundary
 
 **TRACE**
 - SRS: FR-ISSUE-004, NFR-REL-002
 - SDS: SDS-DES-DB-001
-- CAS: CAS-AC-007
+- CAS: CAS-IC-004
 
 ---
 
-### 3.6 Error Handling Decisions
+### 3.6 Error Handling Implementation Guidance
 
-#### DC-ERROR-001: Error Response Decision
+#### DC-ERROR-001
 
 **TITLE**
-Errors Are Returned With Consistent Structure
+Error Response Implementation
 
 **DESCRIPTION**
-All error responses follow a consistent structure with error code, human-readable message, and optional details. HTTP status codes indicate error category. Error messages are sanitized for client consumption.
+All error responses follow a consistent structure with error code, human-readable message, and optional details. HTTP status codes indicate error category. Error messages are sanitized for client consumption to prevent information leakage.
 
-**RATIONALE**
-Consistent error structure enables frontend error handling automation. Sanitized messages prevent information leakage.
+**IMPLEMENTATION APPROACH**
+Error handling uses FastAPI exception handlers. Standardized error structure defined in response schema. HTTP status codes map to error categories (400: client error, 401: auth, 403: forbidden, 404: not found, 500: server error). Error messages sanitized to exclude internal details.
 
-**TRADEOFFS**
-- **Advantage**: Predictable error handling
-- **Advantage**: Security through sanitization
-- **Disadvantage**: Generic messages may obscure root cause
-- **Disadvantage**: Error codes must be documented
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-ERR-BE-001 (Backend Error Handling) → CAS-DC-003 (Exception-Based Error Handling)
+- SDS SDS-INT-API-001 (API Interface) → CAS-INT-API-001 (Standardized Response Format)
 
-**ALTERNATIVES**
-1. **Per-Endpoint Error Format**: Custom error structure per endpoint
-2. **Detailed Errors**: Include stack traces (development only)
-3. **Status Only**: Only HTTP code, no structured response
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Predictable error handling for frontend
+- Security through sanitization
+- Clear error categorization via HTTP codes
 
-**IMPACT**
+*Disadvantages*:
+- Generic messages may obscure root cause
+- Error codes must be documented
+- Sanitization can hinder debugging
+
+*Alternatives Considered*:
+1. Per-Endpoint Error Format: Custom error structure per endpoint
+2. Detailed Errors: Include stack traces (development only)
+3. Status Only: Only HTTP code, no structured response
+
+**INTEGRATION PATTERNS**
 - Frontend can parse errors generically
 - Error codes map to user-facing messages
 - Validation errors include field-level details
 - 401 errors trigger automatic redirect to login
+- 500 errors logged server-side but return generic message
 
 **TRACE**
 - SRS: NFR-USB-001, NFR-REL-001
 - SDS: SDS-ERR-BE-001, SDS-INT-API-001
-- CAS: CAS-DC-003, CAS-IC-004
+- CAS: CAS-DC-003, CAS-INT-API-001
 
 ---
 
-#### DC-ERROR-002: Validation Error Decision
+#### DC-ERROR-002
 
 **TITLE**
-Validation Errors Are Field-Specific
+Validation Error Implementation
 
 **DESCRIPTION**
-Input validation errors specify which fields failed validation and why. Multiple validation errors are returned together. Validation occurs before business logic execution.
+Input validation errors specify which fields failed validation and why. Multiple validation errors are returned together. Validation occurs before business logic execution. This provides clear user feedback and allows batch correction.
 
-**RATIONALE**
-Field-specific validation errors provide clear user feedback. Returning all errors together allows batch correction.
+**IMPLEMENTATION APPROACH**
+Validation performed using Pydantic schemas. Schema definitions define validation rules. Multiple validation errors collected and returned as array. Validation occurs before service layer invocation. Field-specific error messages guide correction.
 
-**TRADEOFFS**
-- **Advantage**: Precise error location
-- **Advantage**: Batch error correction
-- **Disadvantage**: More complex error structure
-- **Disadvantage**: Requires schema definitions
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-XCUT-VAL-001 (Input Validation) → CAS-DC-004 (Schema-Based Validation)
+- CAS-INT-API-002 (Request Schema Definition) enables validation
 
-**ALTERNATIVES**
-1. **Generic Validation Error**: Single message for all validation failures
-2. **First-Error-Only**: Return only first validation error encountered
-3. **Deferred Validation**: Validate during business logic execution
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Precise error location for user feedback
+- Batch error correction (all errors returned together)
+- Declarative validation rules
 
-**IMPACT**
+*Disadvantages*:
+- More complex error structure
+- Requires schema definitions for all inputs
+- Validation logic separate from business logic
+
+*Alternatives Considered*:
+1. Generic Validation Error: Single message for all validation failures
+2. First-Error-Only: Return only first validation error encountered
+3. Deferred Validation: Validate during business logic execution
+
+**INTEGRATION PATTERNS**
 - Frontend displays errors inline with form fields
-- Multiple errors are displayed simultaneously
+- Multiple errors displayed simultaneously
 - Schema definitions define validation rules
 - Validation errors have 400 status code
+- Field names in error response match API schema
 
 **TRACE**
 - SRS: BR-ISSUE-001, BR-ISSUE-002, BR-ISSUE-003, BR-AUTH-001, BR-AUTH-002, UI-ISSUE-001
@@ -622,102 +780,48 @@ Field-specific validation errors provide clear user feedback. Returning all erro
 
 ---
 
-#### DC-ERROR-003: Session Expiry Decision
+#### DC-ERROR-003
 
 **TITLE**
-Expired Sessions Trigger Re-Authentication
+Session Expiry Implementation
 
 **DESCRIPTION**
-Requests with expired sessions return 401 Unauthorized. Frontend responds to 401 by clearing local auth state and redirecting to login. User must re-authenticate to continue.
+Requests with expired sessions return 401 Unauthorized. Frontend responds to 401 by clearing local auth state and redirecting to login. User must re-authenticate to continue. This enforces security boundaries while providing clear UX flow.
 
-**RATIONALE**
-Session expiry requires user action to re-establish trust. Automatic redirect provides clear next step.
+**IMPLEMENTATION APPROACH**
+Session expiration checked on each request. Expired sessions trigger 401 response. Frontend axios interceptor catches 401 responses. Interceptor clears auth state and redirects to login. User must provide credentials again.
 
-**TRADEOFFS**
-- **Advantage**: Security through expiry enforcement
-- **Advantage**: Clear user action required
-- **Disadvantage**: Interruption of user workflow
-- **Disadvantage**: Potential data loss in unsaved forms
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-ERR-FE-001 (Frontend Error Handling) → CAS-IC-003 (Axios Client Configuration)
 
-**ALTERNATIVES**
-1. **Silent Refresh**: Auto-refresh session before expiry
-2. **Graceful Extension**: Extend session on user activity
-3. **Background Reauth**: Re-authenticate without user interaction
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Security through expiry enforcement
+- Clear user action required (re-authenticate)
+- Automatic cleanup of stale sessions
 
-**IMPACT**
+*Disadvantages*:
+- Interruption of user workflow
+- Potential data loss in unsaved forms
+- User frustration with frequent re-authentication
+
+*Alternatives Considered*:
+1. Silent Refresh: Auto-refresh session before expiry
+2. Graceful Extension: Extend session on user activity
+3. Background Reauth: Re-authenticate without user interaction
+
+**INTEGRATION PATTERNS**
 - 401 responses trigger logout flow
 - Frontend clears auth state on 401
 - Unsaved form data may be lost
 - User must re-enter credentials
+- Session duration configurable via application settings
 
 **TRACE**
 - SRS: FR-AUTH-003, FR-AUTH-004, NFR-SEC-002
 - SDS: SDS-DES-BE-005, SDS-ERR-FE-001
-- CAS: CAS-IC-003, CAS-IC-004
-
----
-
-## 4. Traceability Matrix
-
-### 4.1 CIS to SRS Traceability
-
-| CIS ID         | Description              | Satisfied SRS IDs                               |
-| -------------- | ------------------------ | ----------------------------------------------- |
-| DC-AUTH-001    | Session Authentication   | FR-AUTH-001~004, NFR-SEC-002                    |
-| DC-AUTH-002    | Password Hashing         | FR-AUTH-001, NFR-SEC-001                        |
-| DC-ISSUE-001   | Issue Status Values      | FR-ISSUE-001, FR-ISSUE-006, BR-ISSUE-001        |
-| DC-ISSUE-002   | Issue Priority Values    | FR-ISSUE-001, BR-ISSUE-003                      |
-| DC-ISSUE-003   | Issue Ownership          | FR-ISSUE-003, FR-ISSUE-004, BR-ISSUE-002        |
-| DC-ISSUE-004   | Issue Filtering          | FR-ISSUE-006, FR-ISSUE-007                      |
-| DC-COMMENT-001 | Comment Association      | FR-COMMENT-001, FR-COMMENT-002                  |
-| DC-COMMENT-002 | Comment Visibility       | FR-COMMENT-002                                  |
-| DC-STATE-001   | Frontend State Caching   | FR-ISSUE-005~007                                |
-| DC-STATE-002   | Authentication State     | FR-AUTH-003, FR-AUTH-004                        |
-| DC-DATA-001    | Transaction Boundaries   | NFR-REL-002                                     |
-| DC-DATA-002    | Cascade Deletion         | FR-ISSUE-004, NFR-REL-002                       |
-| DC-ERROR-001   | Error Response Structure | NFR-USB-001, NFR-REL-001                        |
-| DC-ERROR-002   | Validation Errors        | BR-ISSUE-001~003, BR-AUTH-001~002, UI-ISSUE-001 |
-| DC-ERROR-003   | Session Expiry           | FR-AUTH-003, FR-AUTH-004, NFR-SEC-002           |
-
-### 4.2 CIS to SDS Traceability
-
-| CIS ID         | Description              | Satisfied SDS IDs                |
-| -------------- | ------------------------ | -------------------------------- |
-| DC-AUTH-001    | Session Authentication   | SDS-DES-BE-005, SDS-XCUT-SEC-001 |
-| DC-AUTH-002    | Password Hashing         | SDS-XCUT-SEC-001                 |
-| DC-ISSUE-001   | Issue Status Values      | SDS-DES-DB-001                   |
-| DC-ISSUE-002   | Issue Priority Values    | SDS-DES-DB-001                   |
-| DC-ISSUE-003   | Issue Ownership          | SDS-DES-BE-005                   |
-| DC-ISSUE-004   | Issue Filtering          | SDS-DES-BE-003                   |
-| DC-COMMENT-001 | Comment Association      | SDS-DES-DB-001                   |
-| DC-COMMENT-002 | Comment Visibility       | SDS-DES-BE-005                   |
-| DC-STATE-001   | Frontend State Caching   | SDS-DES-FE-003                   |
-| DC-STATE-002   | Authentication State     | SDS-DES-FE-004                   |
-| DC-DATA-001    | Transaction Boundaries   | SDS-DES-BE-004, SDS-ERR-DB-001   |
-| DC-DATA-002    | Cascade Deletion         | SDS-DES-DB-001                   |
-| DC-ERROR-001   | Error Response Structure | SDS-ERR-BE-001, SDS-INT-API-001  |
-| DC-ERROR-002   | Validation Errors        | SDS-XCUT-VAL-001                 |
-| DC-ERROR-003   | Session Expiry           | SDS-DES-BE-005, SDS-ERR-FE-001   |
-
-### 4.3 CIS to CAS Traceability
-
-| CIS ID         | Description              | Satisfied CAS IDs       |
-| -------------- | ------------------------ | ----------------------- |
-| DC-AUTH-001    | Session Authentication   | CAS-DC-001, CAS-INT-006 |
-| DC-AUTH-002    | Password Hashing         | CAS-DC-002              |
-| DC-ISSUE-001   | Issue Status Values      | CAS-DC-004              |
-| DC-ISSUE-002   | Issue Priority Values    | CAS-DC-004              |
-| DC-ISSUE-003   | Issue Ownership          | CAS-AC-006              |
-| DC-ISSUE-004   | Issue Filtering          | CAS-AC-006              |
-| DC-COMMENT-001 | Comment Association      | CAS-AC-007, CAS-IC-005  |
-| DC-COMMENT-002 | Comment Visibility       | CAS-DC-001              |
-| DC-STATE-001   | Frontend State Caching   | CAS-AC-005, CAS-DC-005  |
-| DC-STATE-002   | Authentication State     | CAS-AC-005              |
-| DC-DATA-001    | Transaction Boundaries   | CAS-IC-005, CAS-INT-005 |
-| DC-DATA-002    | Cascade Deletion         | CAS-AC-007              |
-| DC-ERROR-001   | Error Response Structure | CAS-DC-003, CAS-IC-004  |
-| DC-ERROR-002   | Validation Errors        | CAS-DC-004              |
-| DC-ERROR-003   | Session Expiry           | CAS-IC-003, CAS-IC-004  |
+- CAS: CAS-IC-003
 
 ---
 

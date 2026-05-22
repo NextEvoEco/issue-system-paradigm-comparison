@@ -1,7 +1,7 @@
 ---
 id: "refactor"
 name: "Refactor"
-version: "1.0"
+version: "2.1"
 category: "execution"
 aliases: ["refactor-code", "code-refactor", "improve-code"]
 est_execution_time: 480

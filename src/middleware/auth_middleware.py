@@ -1,6 +1,6 @@
 """
 Authentication Middleware for Session Validation
-Trace IDs: CAS-XCUT-001, CAS-SEC-001, CIS-DC-AUTH-003, DC-AUTH-004
+Trace IDs: CAS-XCUT-001, CAS-SEC-002, CIS-DC-AUTH-003, DC-AUTH-004
 """
 
 from fastapi import HTTPException, Depends, status
@@ -22,7 +22,7 @@ async def get_current_user(
     """
     Validate session token and return current user info
 
-    Trace IDs: CAS-XCUT-001, CAS-SEC-001
+    Trace IDs: CAS-XCUT-001, CAS-SEC-002
     CIS: DC-AUTH-003, DC-AUTH-004
 
     Raises:

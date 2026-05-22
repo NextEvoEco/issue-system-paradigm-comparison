@@ -1,33 +1,45 @@
 ---
-id: s04-cas
+id: r02-cas
 document: Coding Architecture Specification (CAS)
-version: 1.0
+version: 2.0
 status: Draft
 author: Spark Tsai
-created: 2026-05-17
-updated: 2026-05-17
+created: 2026-05-21
+updated: 2026-05-21
 srs_version: 1.0
 srs_id: s01-srs
-sds_version: 1.0
+sds_version: 2.0
 sds_id: s02-sds
-sts_version: 1.0
-sts_id: s03-sts
 ---
 
 # Coding Architecture Specification (CAS)
 
-> This document defines **structural architecture constraints** for implementation artifacts.
+> This document defines the **programming architecture specification** focusing on
+> **concrete implementation patterns** and **language-specific architectural decisions**.
 >
-> It specifies **architectural rules and constraints** that must be followed during code generation
-> and implementation, ensuring consistency with the design specification (SDS) and testable by the test specification (STS).
+> **CAS Primary Scope:**
+> - **Programming Architecture Constraints** - Language-specific architectural boundaries
+> - **Concrete Implementation Patterns** - Framework-specific implementation approaches
+> - **Technology Stack Decisions** - Programming languages, frameworks, libraries
+> - **Integration Architecture** - Language-level integration patterns and APIs
+> - **Module Organization** - Programming-level module structure and dependencies
+>
+> **Relationship to Other Specifications:**
+> - **SDS** provides abstract design concepts → CAS implements them concretely
+> - **CIS** provides conceptual reasoning → CAS applies it to specific technologies
+> - **CSS** provides detailed code structure → CAS defines the architectural framework
+>
+> This document **does not define abstract design concepts (SDS), conceptual decisions without
+> language context (CIS), or detailed code structure (CSS)**.
 
 ---
 
 ## Change History
 
-| Version | Date       | Author     | Description                  |
-| ------- | ---------- | ---------- | ---------------------------- |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial CAS for Issue System |
+| Version | Date       | Author     | Description                        |
+| ------- | ---------- | ---------- | ---------------------------------- |
+| 2.0     | 2026-05-21 | Spark Tsai | Refactored to v2.1 template format |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial CAS for Issue System       |
 
 ---
 
@@ -35,16 +47,21 @@ sts_id: s03-sts
 
 ### 1.1 Purpose
 
-This Coding Architecture Specification (CAS) document defines the structural architecture constraints that must be followed during implementation of the Issue Management System. It translates the design decisions from the SDS into concrete coding rules and constraints that guide code generation and development.
+This Coding Architecture Specification (CAS) document defines the programming architecture constraints that must be followed during implementation of the Issue Management System. It translates the abstract design decisions from the SDS into concrete coding rules, language-specific patterns, and framework-level architectural decisions that guide code generation and development.
 
 ### 1.2 Scope
 
 The CAS covers:
-- **Architecture Constraints**: High-level structural rules for system architecture
-- **Design Constraints**: Design patterns and implementation approaches
-- **Technology Constraints**: Technology-specific coding standards
-- **Integration Constraints**: Rules for component integration
-- **Interface Architecture**: API and component interface constraints
+- **Programming Architecture Constraints** - Language-specific architectural boundaries and rules
+- **Concrete Implementation Patterns** - Framework-specific patterns and implementation approaches
+- **Technology Stack Decisions** - Programming languages, frameworks, libraries, and tools
+- **Integration Architecture** - Language-level integration patterns and APIs
+- **Module and Package Organization** - Programming-level module structure and dependencies
+
+The CAS excludes:
+- Abstract design concepts (delegated to SDS)
+- Conceptual decision structures without language context (delegated to CIS)
+- Detailed code structure definitions (delegated to CSS)
 
 ### 1.3 Definitions, Acronyms, Abbreviations
 
@@ -53,526 +70,571 @@ The CAS covers:
 | CAS  | Coding Architecture Specification   |
 | SRS  | Software Requirements Specification |
 | SDS  | Software Design Specification       |
-| STS  | Software Test Specification         |
 | AC   | Architecture Constraint             |
 | DC   | Design Constraint                   |
 | TC   | Technology Constraint               |
 | IC   | Integration Constraint              |
 | INT  | Interface Architecture              |
+| SPA  | Single Page Application             |
+| ORM  | Object-Relational Mapping           |
 
 ### 1.4 References
 
 | Document      | Location                           |
 | ------------- | ---------------------------------- |
 | SRS v1.0      | specs/srs.md                       |
-| SDS v1.0      | specs/sds.md                       |
-| STS v1.0      | specs/sts.md                       |
+| SDS v2.0      | specs/sds.md                       |
 | Configuration | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
 
-This document is organized into seven main sections:
+This document is organized into five main sections:
 1. Introduction - Purpose, scope, and terminology
-2. Architecture Constraints - High-level structural rules
-3. Design Constraints - Design patterns and approaches
-4. Technology Constraints - Technology-specific standards
-5. Integration Constraints - Component integration rules
-6. Interface Architecture - API and component interfaces
-7. Traceability Matrix - Mapping to SRS, SDS, and STS
+2. Architectural Context - Architecture scope, principles, and layers
+3. Module Structure - Logical module boundaries and responsibility scopes
+4. Architectural Constraints - Programming architecture constraints (AC, DC, TC, IC)
+5. Interface Architecture - Boundary-level interaction rules and contracts
 
 ---
 
-## 2. Architecture Constraints
+## 2. Architectural Context
 
-> Architecture Constraints define high-level structural rules that govern the overall system architecture.
+> This section describes **architectural scope and boundaries only**.
+> It MUST NOT describe implementation logic, design patterns, or solutions.
 
-### 2.1 System Architecture
+### 2.1 Context Overview
 
-#### CAS-AC-001: Separated Frontend/Backend Architecture
+The Issue Management System implements a **separated frontend/backend architecture** with TypeScript-based frontend and Python-based backend, enabling independent development, deployment, and scaling. The programming architecture enforces clear boundaries between presentation layer (React SPA), application layer (FastAPI services), and data layer (SQLAlchemy ORM), with RESTful API as the sole communication mechanism between layers.
 
-**CONSTRAINT**
-The system MUST implement a separated frontend/backend architecture with independent deployment capability.
+The architecture enforces **programming language separation** - frontend code exclusively uses TypeScript/JavaScript, while backend code exclusively uses Python. No business logic or data access crosses language boundaries except through well-defined RESTful API endpoints.
 
-**RULES**
-- Frontend and backend MUST be in separate directories
-- Frontend MUST NOT directly access the database
-- Backend MUST NOT contain UI rendering logic
-- Communication MUST occur only via RESTful API
-- Each layer MUST be independently deployable
+### 2.2 Architectural Principles
 
-**ENFORCEMENT**
-- Directory structure separation: `src/frontend/` and `src/backend/`
-- No direct database imports in frontend code
-- No UI components in backend code
-- API-based communication only
+**Language Separation Principle**:
+- Frontend code (TypeScript) and backend code (Python) maintain strict separation
+- No direct database access from frontend layer
+- No UI rendering logic in backend layer
+- All cross-language communication occurs via RESTful API
+
+**Layer Independence Principle**:
+- Each architectural layer (Presentation, Application, Data) operates independently
+- Upper layers depend only on immediate lower layers
+- No bypassing of intermediate layers
+- Each layer is independently testable
+
+**Technology Consistency Principle**:
+- Frontend uses consistent TypeScript/React patterns
+- Backend uses consistent Python/FastAPI patterns
+- Data layer uses consistent SQLAlchemy ORM patterns
+- Integration points use consistent RESTful patterns
+
+### 2.3 Architectural Layers
+
+**Presentation Layer (TypeScript/React)**:
+- **Scope**: User interface rendering and user interaction handling
+- **Technology**: React.js, TypeScript, Tailwind CSS, Vite
+- **Responsibility**: Display data, capture user input, make API calls, manage UI state
+- **Constraints**: No direct database access, no business logic, all data via API
+
+**Application Layer (Python/FastAPI)**:
+- **Scope**: Business logic execution and API request/response handling
+- **Technology**: FastAPI, Pydantic, Python type hints
+- **Responsibility**: Process business rules, validate inputs, coordinate data operations, manage authentication
+- **Constraints**: No UI rendering logic, stateless except session management, all data via data layer
+
+**Data Layer (Python/SQLAlchemy)**:
+- **Scope**: Data persistence and retrieval operations
+- **Technology**: SQLAlchemy ORM, SQLite (development), PostgreSQL (production)
+- **Responsibility**: Database schema definition, CRUD operations, transaction management, data integrity enforcement
+- **Constraints**: No business logic, no validation beyond database constraints, accessed only by application layer
+
+---
+
+## 3. Module Structure
+
+> This section defines **logical module boundaries** and their
+> **responsibility scope** at the architectural level.
+>
+> It MUST NOT imply implementation structure, programming language,
+> deployment model, or physical packaging.
+
+### 3.1 Presentation Layer Modules
+
+#### CAS-MOD-PRES-001
+
+**DESCRIPTION**
+The **Issue Management Module** in the presentation layer encompasses all user interface components for issue CRUD operations, issue listing, filtering, and searching. This module provides the visual interface for users to create, view, edit, and delete issues, as well as navigate and search through the issue list.
+
+**DEPENDENCIES**
+- Depends on: API Integration Module (CAS-MOD-PRES-003) for backend communication
+- Depends on: State Management Module (CAS-MOD-PRES-002) for application state
+- Used by: Navigation/Routing Module (not specified here)
 
 **TRACE**
-- SRS: NFR-PORT-001, SRS Section 2.1
-- SDS: SDS-OVW-001, SDS-OVW-003
-- STS: All integration and E2E tests
+- SRS: FR-ISSUE-001 to FR-ISSUE-007
+- SDS: SDS-DES-PRES-001, SDS-DES-PRES-003
 
 ---
 
-#### CAS-AC-002: Layered Architecture
+#### CAS-MOD-PRES-002
+
+**DESCRIPTION**
+The **State Management Module** provides centralized state management for the frontend application using React Context API and reducer pattern. This module manages global application state including user authentication state, issue list cache, and UI state, ensuring a single source of truth for all frontend state.
+
+**DEPENDENCIES**
+- Depends on: API Integration Module (CAS-MOD-PRES-003) for data fetching
+- Used by: All presentation modules requiring shared state
+
+**TRACE**
+- SRS: FR-ISSUE-006, FR-ISSUE-007, FR-AUTH-003
+- SDS: SDS-DES-PRES-004
+
+---
+
+#### CAS-MOD-PRES-003
+
+**DESCRIPTION**
+The **API Integration Module** encapsulates all HTTP communication with the backend API, providing a configured Axios client with interceptors for authentication, error handling, and request/response transformation. This module serves as the sole communication channel between frontend and backend layers.
+
+**DEPENDENCIES**
+- Depends on: No other frontend modules
+- Used by: All modules requiring backend communication
+- Integrates with: Backend API Layer Modules (CAS-MOD-APP-002)
+
+**TRACE**
+- SRS: FR-AUTH-003, NFR-SEC-002, NFR-PORT-001
+- SDS: SDS-INT-PRES-001
+
+---
+
+### 3.2 Application Layer Modules
+
+#### CAS-MOD-APP-001
+
+**DESCRIPTION**
+The **Authentication Service Module** handles all authentication-related business logic including user registration, login, logout, session validation, and password hashing. This module enforces authentication rules, manages session lifecycle, and coordinates with the data layer for user data persistence.
+
+**DEPENDENCIES**
+- Depends on: Data Access Module (CAS-MOD-DATA-001) for user data operations
+- Used by: API Layer (CAS-MOD-APP-002) via dependency injection
+
+**TRACE**
+- SRS: FR-AUTH-001 to FR-AUTH-004, NFR-SEC-001, NFR-SEC-002
+- SDS: SDS-DES-APP-001
+
+---
+
+#### CAS-MOD-APP-002
+
+**DESCRIPTION**
+The **Issue Service Module** encapsulates all issue-related business logic including issue CRUD operations, filtering, searching, and validation. This module enforces business rules, manages issue-related transactions, and coordinates with the data layer for issue data persistence and retrieval.
+
+**DEPENDENCIES**
+- Depends on: Data Access Module (CAS-MOD-DATA-001) for issue data operations
+- Used by: API Layer (CAS-MOD-APP-002) via dependency injection
+
+**TRACE**
+- SRS: FR-ISSUE-001 to FR-ISSUE-007
+- SDS: SDS-DES-APP-002
+
+---
+
+#### CAS-MOD-APP-003
+
+**DESCRIPTION**
+The **Comment Service Module** handles all comment-related business logic including comment creation, retrieval, and validation. This module enforces comment-related business rules and coordinates with the data layer for comment data persistence.
+
+**DEPENDENCIES**
+- Depends on: Data Access Module (CAS-MOD-DATA-001) for comment data operations
+- Used by: API Layer (CAS-MOD-APP-002) via dependency injection
+
+**TRACE**
+- SRS: FR-COMMENT-001, FR-COMMENT-002
+- SDS: SDS-DES-APP-003
+
+---
+
+#### CAS-MOD-APP-004
+
+**DESCRIPTION**
+The **API Layer Module** provides the RESTful API interface for the application, handling HTTP request/response processing, routing, dependency injection, and error response formatting. This layer acts as the entry point for all API requests, delegating business logic to service modules.
+
+**DEPENDENCIES**
+- Depends on: Authentication Service Module (CAS-MOD-APP-001)
+- Depends on: Issue Service Module (CAS-MOD-APP-002)
+- Depends on: Comment Service Module (CAS-MOD-APP-003)
+- Integrates with: Frontend API Integration Module (CAS-MOD-PRES-003)
+
+**TRACE**
+- SRS: API-AUTH-001, API-ISSUE-001, API-COMMENT-001, NFR-SEC-003
+- SDS: SDS-DES-APP-004, SDS-INT-API-001
+
+---
+
+### 3.3 Data Layer Modules
+
+#### CAS-MOD-DATA-001
+
+**DESCRIPTION**
+The **Data Access Module** provides database access abstraction through SQLAlchemy ORM models, encapsulating all database operations including CRUD operations, relationship management, and transaction handling. This module defines the database schema and ensures data integrity through ORM-level constraints.
+
+**DEPENDENCIES**
+- Depends on: No higher-level modules (lowest layer)
+- Used by: All Application Layer service modules
+- Integrates with: SQLite/PostgreSQL databases
+
+**TRACE**
+- SRS: DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001, NFR-REL-002
+- SDS: SDS-DES-DATA-001, SDS-DES-DATA-002, SDS-INT-DATA-001
+
+---
+
+## 4. Architectural Constraints
+
+> Each architectural constraint MUST be uniquely identifiable,
+> declarative, and enforceable at the structural level.
+
+### 4.1 Architecture Constraints (AC)
+
+#### CAS-AC-001
+
+**TYPE**
+Separated Frontend/Backend Architecture
+
+**DESCRIPTION**
+The system MUST implement a separated frontend/backend architecture with TypeScript frontend and Python backend, maintaining strict language separation and independent deployment capability.
 
 **CONSTRAINT**
-Each side (frontend and backend) MUST implement a layered architecture with clear separation of concerns.
+- Frontend code exclusively uses TypeScript/JavaScript
+- Backend code exclusively uses Python
+- Frontend and backend reside in separate directories
+- No direct database access from frontend layer
+- No UI rendering logic in backend layer
+- Communication occurs only via RESTful API
+- Each layer is independently deployable
 
-**RULES**
-- **Frontend layers**: Views → Components → Services → State
-- **Backend layers**: API → Services → Data Access → Database
-- Each layer MUST only interact with adjacent layers
-- Upper layers MUST NOT bypass intermediate layers
-- Business logic MUST reside in service layer, not in API routes or components
+**TRACE**
+- SRS: NFR-PORT-001
+- SDS: SDS-OVW-001, SDS-OVW-003
 
-**ENFORCEMENT**
-- Import analysis to verify layer adjacency
-- No direct data access from API routes or UI components
-- Service layer must contain all business logic
-- State management must be isolated in designated layer
+---
+
+#### CAS-AC-002
+
+**TYPE**
+Layered Architecture Enforcement
+
+**DESCRIPTION**
+Each architectural layer (Presentation, Application, Data) MUST only interact with adjacent layers, enforcing clear separation of concerns and preventing layer bypassing.
+
+**CONSTRAINT**
+- Presentation Layer → Application Layer only (no direct Data Layer access)
+- Application Layer → Data Layer only (no direct database from API routes)
+- Business logic resides exclusively in Application Layer service modules
+- UI rendering logic resides exclusively in Presentation Layer components
+- Data access logic resides exclusively in Data Layer ORM models
 
 **TRACE**
 - SRS: NFR-MAINT-001
-- SDS: SDS-DES-FE-001, SDS-DES-BE-001, SDS-DES-BE-003
-- STS: STS-TC-UNIT-017 to STS-TC-UNIT-021, STS-TC-INT-005 to STS-TC-INT-011
+- SDS: SDS-OVW-001, SDS-DES-PRES-*, SDS-DES-APP-*, SDS-DES-DATA-*
 
 ---
 
-#### CAS-AC-003: Stateless Backend Design
+#### CAS-AC-003
+
+**TYPE**
+Stateless Backend Design
+
+**DESCRIPTION**
+The backend MUST be stateless except for session management, enabling horizontal scaling and independent request processing.
 
 **CONSTRAINT**
-The backend MUST be stateless except for session management.
-
-**RULES**
-- No application-level state storage
-- No in-memory user data storage between requests
-- All persistent state MUST be in database
+- No application-level state storage between requests
+- No in-memory user data storage
+- All persistent state stored in database
 - Session data is the only allowed server-side state
-- Each request MUST be independently authenticable
-
-**ENFORCEMENT**
+- Each request independently authenticated
 - No global mutable state variables
-- No in-memory caches of user data
-- All user data retrieved from database per request
-- Session storage limited to authentication data only
 
 **TRACE**
 - SRS: SRS Section 2.5
-- SDS: SDS-DES-BE-004, SDS-DES-BE-005
-- STS: STS-TC-INT-002, STS-TC-INT-003, STS-TC-E2E-003
+- SDS: SDS-DES-APP-001, SDS-DES-APP-004
 
 ---
 
-### 2.2 Frontend Architecture
+#### CAS-AC-004
 
-#### CAS-AC-004: Component-Based Architecture
+**TYPE**
+Component-Based Frontend Architecture
+
+**DESCRIPTION**
+The frontend MUST implement a component-based architecture with reusable, single-purpose React components.
 
 **CONSTRAINT**
-The frontend MUST implement a component-based architecture with reusable, composable components.
-
-**RULES**
-- Components MUST be single-purpose
-- Components MUST accept data via props
-- Components MUST communicate events via callbacks
-- Components MUST NOT directly access global state
-- Shared components MUST be in `components/common/`
-
-**ENFORCEMENT**
-- Component files contain single component definition
-- No direct imports of store/state in components (use hooks)
-- Props interfaces must be explicitly defined
-- Event handlers passed as props only
+- Components are single-purpose and reusable
+- Components accept data via props only
+- Components communicate events via callbacks only
+- Components do not directly access global state (use hooks)
+- Shared components reside in `components/common/`
+- No class components (functional components only)
 
 **TRACE**
 - SRS: NFR-MAINT-001, NFR-USB-001
-- SDS: SDS-DES-FE-002
-- STS: STS-TC-UNIT-012 to STS-TC-UNIT-016
+- SDS: SDS-DES-PRES-002, SDS-DES-PRES-003
 
 ---
 
-#### CAS-AC-005: Single Source of Truth for State
+### 4.2 Design Constraints (DC)
+
+#### CAS-DC-001
+
+**TYPE**
+Session-Based Authentication Design
+
+**DESCRIPTION**
+Authentication MUST use session-based approach with HttpOnly cookies, not JWT or token-based authentication.
 
 **CONSTRAINT**
-Application state MUST have a single source of truth managed by React Context API.
-
-**RULES**
-- State MUST be managed through Context + useReducer
-- No component-level duplication of global state
-- State updates MUST go through defined actions
-- No direct state mutation outside reducers
-- Async state operations MUST use thunks/action creators
-
-**ENFORCEMENT**
-- State accessed via custom hooks only
-- Reducers must be pure functions
-- No this.state in functional components
-- All state updates dispatched as actions
-
-**TRACE**
-- SRS: FR-ISSUE-006, FR-ISSUE-007
-- SDS: SDS-DES-FE-003
-- STS: STS-TC-UNIT-012 to STS-TC-UNIT-014, STS-TC-INT-013
-
----
-
-### 2.3 Backend Architecture
-
-#### CAS-AC-006: Service Layer Pattern
-
-**CONSTRAINT**
-Business logic MUST be encapsulated in service layer classes.
-
-**RULES**
-- All business operations MUST go through service classes
-- API routes MUST delegate to services
-- Services MUST handle transaction boundaries
-- Services MUST be testable in isolation
-- Services MUST NOT depend on HTTP layer
-
-**ENFORCEMENT**
-- API routes contain only request/response handling
-- Business rules implemented in service methods
-- Service classes accept database session as parameter
-- Services have no FastAPI-specific imports
-
-**TRACE**
-- SRS: NFR-MAINT-001
-- SDS: SDS-DES-BE-003
-- STS: STS-TC-UNIT-017 to STS-TC-UNIT-021, STS-TC-INT-005 to STS-TC-INT-011
-
----
-
-#### CAS-AC-007: Repository Pattern for Data Access
-
-**CONSTRAINT**
-Data access MUST be abstracted through SQLAlchemy ORM models.
-
-**RULES**
-- Database operations MUST use SQLAlchemy models
-- No raw SQL queries in service or API layer
-- Database session management MUST use dependency injection
-- Transactions MUST be managed at service layer
-- Cascade rules MUST be defined at model level
-
-**ENFORCEMENT**
-- All database operations through SQLAlchemy session
-- Model classes define all table relationships
-- Foreign keys defined in model, not in queries
-- Transaction commit/rollback in service methods
-
-**TRACE**
-- SRS: NFR-REL-002
-- SDS: SDS-DES-BE-004, SDS-DES-DB-001
-- STS: STS-TC-INT-017, STS-TC-INT-009
-
----
-
-## 3. Design Constraints
-
-> Design Constraints define specific design patterns and implementation approaches that must be followed.
-
-### 3.1 Authentication Design
-
-#### CAS-DC-001: Session-Based Authentication
-
-**CONSTRAINT**
-Authentication MUST use session-based approach with HttpOnly cookies.
-
-**RULES**
 - Session tokens stored in HttpOnly cookies
 - No JWT or token-based authentication
 - Session data stored in database
 - Session validation on every protected request
-- Session expiry MUST be enforced
-
-**ENFORCEMENT**
+- Session expiry enforced
 - Cookie configuration: HttpOnly=True, Secure=True (production)
-- Session model with token and expiration
-- get_current_user dependency on all protected routes
-- Session validation returns User or raises exception
 
 **TRACE**
 - SRS: FR-AUTH-001 to FR-AUTH-004, NFR-SEC-002
-- SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
-- STS: STS-TC-INT-001 to STS-TC-INT-004, STS-TC-E2E-001 to STS-TC-E2E-004
+- SDS: SDS-DES-APP-001, SDS-XCUT-SEC-001
 
 ---
 
-#### CAS-DC-002: Password Hashing Requirement
+#### CAS-DC-002
+
+**TYPE**
+Password Hashing Requirement
+
+**DESCRIPTION**
+Passwords MUST be hashed using bcrypt with automatic salt generation before database storage.
 
 **CONSTRAINT**
-Passwords MUST be hashed using bcrypt with salt before storage.
-
-**RULES**
-- Plain text passwords MUST NEVER be stored
-- Hashing MUST use bcrypt with automatic salt generation
-- Password verification MUST use constant-time comparison
-- Password length MUST be validated before hashing
-
-**ENFORCEMENT**
+- Plain text passwords never stored
+- Hashing uses bcrypt with automatic salt generation
+- Password verification uses constant-time comparison
+- Password length validated before hashing (min 8 characters)
 - password_hash column in users table
-- hash_password() function using bcrypt
-- verify_password() function using bcrypt
-- Validation before hashing (min 8 characters)
 
 **TRACE**
 - SRS: FR-AUTH-001, NFR-SEC-001
 - SDS: SDS-XCUT-SEC-001
-- STS: STS-TC-UNIT-001, STS-TC-INT-001
 
 ---
 
-### 3.2 Error Handling Design
+#### CAS-DC-003
 
-#### CAS-DC-003: Exception-Based Error Handling
+**TYPE**
+Exception-Based Error Handling
+
+**DESCRIPTION**
+Errors MUST be handled through custom exception classes with HTTP status mapping, ensuring consistent error response format.
 
 **CONSTRAINT**
-Errors MUST be handled through custom exception classes with HTTP status mapping.
-
-**RULES**
 - Custom exceptions for each error type
 - Global exception handler for all exceptions
-- Consistent error response format
+- Consistent error response format across all endpoints
 - HTTP status codes mapped to exception types
 - Detailed errors logged, safe messages returned to client
 
-**ENFORCEMENT**
-- Exception base class with status_code field
-- Specific exceptions: Validation, Unauthorized, Forbidden, NotFound
-- Global handler converts exceptions to JSON responses
-- Error messages sanitized for client consumption
-
 **TRACE**
 - SRS: NFR-USB-001, NFR-REL-001
-- SDS: SDS-ERR-FE-001, SDS-ERR-BE-001, SDS-ERR-DB-001
-- STS: STS-TC-UNIT-022 to STS-TC-UNIT-024, STS-TC-INT-016, STS-TC-E2E-013
+- SDS: SDS-ERR-PRES-001, SDS-ERR-APP-001, SDS-ERR-DATA-001
 
 ---
 
-### 3.3 Validation Design
+#### CAS-DC-004
 
-#### CAS-DC-004: Schema-Based Validation
+**TYPE**
+Schema-Based Validation
+
+**DESCRIPTION**
+Input validation MUST use declarative schemas on both frontend and backend, ensuring type safety and preventing injection attacks.
 
 **CONSTRAINT**
-Input validation MUST use declarative schemas on both frontend and backend.
-
-**RULES**
-- **Backend**: Pydantic schemas for all API inputs
-- **Frontend**: TypeScript interfaces and validation functions
-- Validation MUST occur before business logic
-- Validation errors MUST return specific field-level messages
+- Backend: Pydantic schemas for all API inputs
+- Frontend: TypeScript interfaces and validation functions
+- Validation occurs before business logic
+- Validation errors return specific field-level messages
 - No SQL injection possible through validated inputs
-
-**ENFORCEMENT**
-- All API endpoints use Pydantic request models
-- All form fields have validation rules
 - Database queries use parameterized queries only
-- User inputs never concatenated into SQL
 
 **TRACE**
 - SRS: BR-ISSUE-001 to BR-ISSUE-003, BR-AUTH-001, BR-AUTH-002
 - SDS: SDS-XCUT-VAL-001
-- STS: STS-TC-UNIT-003 to STS-TC-UNIT-010, STS-TC-INT-001, STS-TC-E2E-013
 
 ---
 
-### 3.4 State Management Design
+#### CAS-DC-005
 
-#### CAS-DC-005: Reducer Pattern for State Updates
+**TYPE**
+Reducer Pattern for State Updates
+
+**DESCRIPTION**
+All state updates MUST follow the reducer pattern with immutable updates, ensuring predictable state changes.
 
 **CONSTRAINT**
-All state updates MUST follow the reducer pattern with immutable updates.
-
-**RULES**
-- State updates MUST return new state objects
+- State updates return new state objects
 - No direct mutation of existing state
-- Reducers MUST be pure functions
-- Each action MUST have a type and optional payload
-- State shape MUST be predictable and traceable
-
-**ENFORCEMENT**
+- Reducers are pure functions
+- Each action has a type and optional payload
+- State shape is predictable and traceable
 - Reducers use spread operator for updates
-- No Array.push(), Object.assign() in reducers
-- Reducers have no side effects
-- State changes logged via middleware (optional)
 
 **TRACE**
 - SRS: FR-ISSUE-006, FR-ISSUE-007
-- SDS: SDS-DES-FE-003
-- STS: STS-TC-UNIT-012 to STS-TC-UNIT-014
+- SDS: SDS-DES-PRES-004
 
 ---
 
-## 4. Technology Constraints
+### 4.3 Technology Constraints (TC)
 
-> Technology Constraints define technology-specific coding standards and conventions.
+#### CAS-TC-001
 
-### 4.1 Frontend Technology Constraints
+**TYPE**
+TypeScript Strict Mode
 
-#### CAS-TC-001: TypeScript Strict Mode
+**DESCRIPTION**
+TypeScript MUST be configured with strict mode enabled, enforcing maximum type safety.
 
 **CONSTRAINT**
-TypeScript MUST be configured with strict mode enabled.
-
-**RULES**
-- strict: true in tsconfig.json
+- `strict: true` in tsconfig.json
 - No implicit any types
-- All function parameters must have explicit types
-- All function return types must be explicit or inferred
+- All function parameters have explicit types
+- All function return types explicit or inferred
 - No type assertions unless absolutely necessary
-
-**ENFORCEMENT**
-- tsconfig.json contains `"strict": true`
-- All component props have interfaces
-- All API service methods have typed signatures
 - TSC compilation fails on type errors
 
 **TRACE**
 - SRS: NFR-MAINT-001
-- SDS: SDS-OVW-002, SDS-DES-FE-001
-- STS: All frontend unit tests
+- SDS: SDS-OVW-002, SDS-DES-PRES-001
 
 ---
 
-#### CAS-TC-002: React Functional Components
+#### CAS-TC-002
+
+**TYPE**
+React Functional Components
+
+**DESCRIPTION**
+All React components MUST be functional components with hooks, not class components.
 
 **CONSTRAINT**
-All React components MUST be functional components with hooks.
-
-**RULES**
 - No class components
 - Hooks for state and side effects
 - Custom hooks for reusable logic
 - Props destructured in parameters
 - Early returns for conditional rendering
-
-**ENFORCEMENT**
-- All components defined as functions
-- No this keyword in components
-- useState, useEffect, useContext hooks used
-- Custom hooks in hooks/ directory
+- No `this` keyword in components
 
 **TRACE**
 - SRS: NFR-MAINT-001
-- SDS: SDS-DES-FE-002
-- STS: STS-TC-UNIT-012 to STS-TC-UNIT-016
+- SDS: SDS-DES-PRES-002
 
 ---
 
-#### CAS-TC-003: CSS Through Tailwind
+#### CAS-TC-003
+
+**TYPE**
+CSS Through Tailwind
+
+**DESCRIPTION**
+All styling MUST use Tailwind CSS utility classes, not custom CSS files or inline styles.
 
 **CONSTRAINT**
-All styling MUST use Tailwind CSS utility classes.
-
-**RULES**
 - No custom CSS files except global overrides
 - No inline styles except for dynamic values
 - Component styling via Tailwind classes
 - Responsive design using Tailwind breakpoints
-- Dark mode support via Tailwind (optional)
-
-**ENFORCEMENT**
-- Tailwind classes in className props
-- No <style> tags in components
-- Global CSS limited to base styles
 - Tailwind configuration in tailwind.config.js
 
 **TRACE**
 - SRS: NFR-USB-002
 - SDS: SDS-OVW-002
-- STS: STS-TC-E2E-005 to STS-TC-E2E-012
 
 ---
 
-### 4.2 Backend Technology Constraints
+#### CAS-TC-004
 
-#### CAS-TC-004: Python Type Hints
+**TYPE**
+Python Type Hints
+
+**DESCRIPTION**
+All Python functions MUST use type hints for parameters and return types.
 
 **CONSTRAINT**
-All Python functions MUST use type hints.
-
-**RULES**
 - All function parameters have type hints
 - All function return types are specified
 - Complex types use typing module (List, Optional, etc.)
 - Pydantic models for API schemas
-- Type checking with mypy (optional)
-
-**ENFORCEMENT**
-- All service methods have type hints
-- All API route parameters have type hints
-- Pydantic models define request/response schemas
 - No untyped function signatures
 
 **TRACE**
 - SRS: NFR-MAINT-001
-- SDS: SDS-DES-BE-001, SDS-DES-BE-003
-- STS: All backend unit tests
+- SDS: SDS-DES-APP-001, SDS-DES-APP-004
 
 ---
 
-#### CAS-TC-005: FastAPI Dependency Injection
+#### CAS-TC-005
+
+**TYPE**
+FastAPI Dependency Injection
+
+**DESCRIPTION**
+All dependencies MUST be injected using FastAPI's dependency system, ensuring testability and loose coupling.
 
 **CONSTRAINT**
-All dependencies MUST be injected using FastAPI's dependency system.
-
-**RULES**
-- Database session via Depends(get_db)
-- Current user via Depends(get_current_user)
+- Database session via `Depends(get_db)`
+- Current user via `Depends(get_current_user)`
 - No global database sessions
 - No global user state
 - Dependencies are testable and mockable
 
-**ENFORCEMENT**
-- API routes use Depends() for all dependencies
-- get_db() yields database session
-- get_current_user() validates session and returns User
-- No direct SessionLocal() calls in route handlers
-
 **TRACE**
 - SRS: NFR-SEC-003, NFR-REL-002
-- SDS: SDS-DES-BE-002, SDS-DES-BE-004
-- STS: STS-TC-INT-005 to STS-TC-INT-011
+- SDS: SDS-DES-APP-004, SDS-INT-API-001
 
 ---
 
-#### CAS-TC-006: SQLAlchemy ORM
+#### CAS-TC-006
+
+**TYPE**
+SQLAlchemy ORM
+
+**DESCRIPTION**
+All database operations MUST use SQLAlchemy ORM models, not raw SQL queries.
 
 **CONSTRAINT**
-All database operations MUST use SQLAlchemy ORM models.
-
-**RULES**
 - Tables defined as SQLAlchemy model classes
 - Relationships defined as SQLAlchemy relationships
 - Queries built using ORM query API
 - No raw SQL except for complex queries (documented)
 - Database session managed via context manager
 
-**ENFORCEMENT**
-- Models inherit from Base
-- All columns have type and constraints
-- Foreign keys defined as relationships
-- Queries use session.query(Model) syntax
-
 **TRACE**
 - SRS: NFR-REL-002
-- SDS: SDS-DES-BE-004, SDS-DES-DB-001
-- STS: STS-TC-INT-017
+- SDS: SDS-DES-DATA-001, SDS-INT-DATA-001
 
 ---
 
-## 5. Integration Constraints
+### 4.4 Integration Constraints (IC)
 
-> Integration Constraints define rules for how components interact and integrate with each other.
+#### CAS-IC-001
 
-### 5.1 API Integration
+**TYPE**
+RESTful API Conventions
 
-#### CAS-IC-001: RESTful API Conventions
+**DESCRIPTION**
+All API endpoints MUST follow RESTful conventions for HTTP methods and resource paths.
 
 **CONSTRAINT**
-All API endpoints MUST follow RESTful conventions.
-
-**RULES**
 - GET for retrieval (no side effects)
 - POST for creation
 - PUT/PATCH for updates
@@ -581,142 +643,92 @@ All API endpoints MUST follow RESTful conventions.
 - Plural nouns for collections
 - HTTP status codes follow semantic meaning
 
-**ENFORCEMENT**
-- Route definitions follow pattern
-- No GET requests for state changes
-- No POST requests for retrieval
-- Appropriate status codes (200, 201, 204, 400, 401, 403, 404, 409, 500)
-
 **TRACE**
 - SRS: API-AUTH-001, API-ISSUE-001, API-COMMENT-001
 - SDS: SDS-INT-API-001
-- STS: STS-TC-INT-005 to STS-TC-INT-011
 
 ---
 
-#### CAS-IC-002: CORS Configuration
+#### CAS-IC-002
+
+**TYPE**
+CORS Configuration
+
+**DESCRIPTION**
+CORS MUST be properly configured for cross-origin requests between frontend and backend.
 
 **CONSTRAINT**
-CORS MUST be properly configured for cross-origin requests.
-
-**RULES**
 - Frontend origin explicitly allowed
 - Credentials (cookies) enabled
 - Specific HTTP methods allowed
 - Specific headers allowed
 - No wildcard (*) in production when credentials enabled
-
-**ENFORCEMENT**
 - CORSMiddleware configured with specific origins
-- allow_credentials=True
-- allow_methods=["GET", "POST", "PUT", "DELETE"]
-- Frontend URL in allowed origins list
 
 **TRACE**
 - SRS: NFR-PORT-001
 - SDS: SDS-XCUT-CORS-001
-- STS: STS-TC-INT-012 to STS-TC-INT-015
 
 ---
 
-### 5.2 Frontend-Backend Integration
+#### CAS-IC-003
 
-#### CAS-IC-003: Axios Client Configuration
+**TYPE**
+Axios Client Configuration
+
+**DESCRIPTION**
+Frontend MUST use configured Axios client for all API requests, with interceptors for authentication and error handling.
 
 **CONSTRAINT**
-Frontend MUST use configured Axios client for all API requests.
-
-**RULES**
 - Single axios instance for all requests
 - Base URL configured from environment
 - Credentials (cookies) enabled
 - Request/response interceptors for auth and errors
 - Automatic 401 handling with redirect to login
 
-**ENFORCEMENT**
-- api.ts exports configured axios instance
-- withCredentials: true in axios config
-- API_BASE_URL from environment variable
-- Interceptors handle auth headers and errors
-
 **TRACE**
 - SRS: FR-AUTH-003, NFR-SEC-002
-- SDS: SDS-INT-FE-001, SDS-ERR-FE-001
-- STS: STS-TC-UNIT-015, STS-TC-UNIT-016, STS-TC-INT-012 to STS-TC-INT-015
+- SDS: SDS-INT-PRES-001, SDS-ERR-PRES-001
 
 ---
 
-#### CAS-IC-004: Error Response Handling
+#### CAS-IC-004
+
+**TYPE**
+Database Transaction Management
+
+**DESCRIPTION**
+All multi-step operations MUST be wrapped in database transactions to ensure data consistency.
 
 **CONSTRAINT**
-Frontend MUST handle all API error responses consistently.
-
-**RULES**
-- 401 responses trigger logout and redirect
-- 403 responses show permission error
-- 404 responses show not found error
-- Validation errors (400) show field-level messages
-- 500 responses show generic error message
-- Network errors show retry message
-
-**ENFORCEMENT**
-- Error interceptor in axios client
-- Error state in global store
-- Error components for display
-- User-friendly error messages
-
-**TRACE**
-- SRS: NFR-USB-001, NFR-REL-001
-- SDS: SDS-ERR-FE-001, SDS-INT-API-001
-- STS: STS-TC-INT-016, STS-TC-E2E-013, STS-TC-E2E-015
-
----
-
-### 5.3 Database Integration
-
-#### CAS-IC-005: Database Transaction Management
-
-**CONSTRAINT**
-All multi-step operations MUST be wrapped in database transactions.
-
-**RULES**
 - Service methods manage transaction boundaries
 - Successful operations commit transaction
 - Failed operations rollback transaction
 - No partial updates allowed
 - Database session lifetime scoped to request
-
-**ENFORCEMENT**
 - get_db() dependency manages session lifecycle
-- try/except/finally blocks in service methods
-- db.commit() on success, db.rollback() on failure
-- No automatic commit mode
 
 **TRACE**
 - SRS: NFR-REL-002
-- SDS: SDS-DES-BE-004, SDS-ERR-DB-001
-- STS: STS-TC-INT-017
+- SDS: SDS-DES-DATA-001, SDS-ERR-DATA-001
 
 ---
 
-## 6. Interface Architecture
+## 5. Interface Architecture
 
-> Interface Architecture defines the structure and constraints of API and component interfaces.
+> This section defines **boundary-level interaction rules only**.
 
-### 6.1 API Interface Architecture
+### 5.1 API Interface Architecture
 
-#### CAS-INT-001: Standardized Response Format
+#### CAS-INT-API-001
 
-**CONSTRAINT**
-All API responses MUST follow a consistent format.
+**TYPE**
+Standardized Response Format
 
-**RULES**
-- Success responses contain data and status
-- Error responses contain error object and status
-- Response format is predictable and parseable
-- Metadata (pagination, etc.) included in response
+**DESCRIPTION**
+All API responses MUST follow a consistent format with predictable structure for success and error cases.
 
-**RESPONSE_FORMATS**:
+**CONTRACT**
 ```typescript
 // Success Response
 {
@@ -735,284 +747,197 @@ All API responses MUST follow a consistent format.
 }
 ```
 
-**ENFORCEMENT**
-- All endpoints return consistent structure
-- Response models defined in Pydantic schemas
-- Error handler enforces error format
-
 **TRACE**
 - SRS: NFR-USB-001
 - SDS: SDS-INT-API-001
-- STS: STS-TC-INT-016
 
 ---
 
-#### CAS-INT-002: Request Schema Definition
+#### CAS-INT-API-002
 
-**CONSTRAINT**
-All API request bodies MUST be defined in Pydantic schemas.
+**TYPE**
+Request Schema Definition
 
-**RULES**
+**DESCRIPTION**
+All API request bodies MUST be defined in Pydantic schemas with field validation and type coercion.
+
+**CONTRACT**
 - Create schemas for POST requests
 - Update schemas for PUT/PATCH requests
 - Field validation in schema definitions
 - Optional vs required fields explicit
 - Default values defined in schemas
-
-**ENFORCEMENT**
-- All endpoints use Pydantic models for request bodies
-- Field validators for custom validation
 - Type coercion handled by Pydantic
-- Validation errors returned with field names
 
 **TRACE**
 - SRS: BR-ISSUE-001 to BR-ISSUE-003, BR-AUTH-001, BR-AUTH-002
 - SDS: SDS-XCUT-VAL-001
-- STS: STS-TC-UNIT-003 to STS-TC-UNIT-010, STS-TC-INT-001
 
 ---
 
-### 6.2 Frontend Component Interface Architecture
+### 5.2 Frontend Component Interface Architecture
 
-#### CAS-INT-003: Component Props Interface
+#### CAS-INT-PRES-001
 
-**CONSTRAINT**
-All React components MUST have explicitly defined props interfaces.
+**TYPE**
+Component Props Interface
 
-**RULES**
+**DESCRIPTION**
+All React components MUST have explicitly defined props interfaces with TypeScript types.
+
+**CONTRACT**
 - Props defined as TypeScript interface
 - Required vs optional props explicit
 - Event handlers typed correctly
 - Children prop typed if used
 - No any types in props
-
-**ENFORCEMENT**
 - Each component exports Props interface
-- Props destructured with types
-- Component function typed with FC<Props>
-- Default values for optional props
 
 **TRACE**
 - SRS: NFR-MAINT-001
-- SDS: SDS-DES-FE-002
-- STS: All frontend unit tests
+- SDS: SDS-DES-PRES-002
 
 ---
 
-#### CAS-INT-004: Service Interface Definition
+#### CAS-INT-PRES-002
 
-**CONSTRAINT**
-All service modules MUST have explicitly defined interfaces.
+**TYPE**
+Service Interface Definition
 
-**RULES**
+**DESCRIPTION**
+All service modules MUST have explicitly defined interfaces with typed function signatures.
+
+**CONTRACT**
 - Service functions have typed signatures
 - Return types explicitly defined
 - Parameter types match API contracts
 - Async functions return Promises
 - Error types documented
-
-**ENFORCEMENT**
-- Service methods typed with parameter and return types
-- API response types imported
-- Error handling consistent
 - No untyped API calls
 
 **TRACE**
 - SRS: NFR-MAINT-001
-- SDS: SDS-INT-FE-001
-- STS: STS-TC-UNIT-015, STS-TC-UNIT-016
+- SDS: SDS-INT-PRES-001
 
 ---
 
-### 6.3 Database Interface Architecture
+### 5.3 Database Interface Architecture
 
-#### CAS-INT-005: ORM Model Definition
+#### CAS-INT-DATA-001
 
-**CONSTRAINT**
-All database tables MUST be defined as SQLAlchemy ORM models.
+**TYPE**
+ORM Model Definition
 
-**RULES**
+**DESCRIPTION**
+All database tables MUST be defined as SQLAlchemy ORM models with explicit column types and relationships.
+
+**CONTRACT**
 - Models inherit from declarative base
 - All columns have type and constraints
 - Relationships defined with foreign keys
 - Cascade rules defined on relationships
 - Indexes defined for performance
-
-**ENFORCEMENT**
 - Model classes in models/ directory
-- __tablename__ attribute defined
-- Column types match database schema
-- Relationships use relationship() function
 
 **TRACE**
 - SRS: DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001
-- SDS: SDS-DES-DB-001, SDS-DES-DB-002
-- STS: STS-TC-INT-009, STS-TC-INT-017
+- SDS: SDS-DES-DATA-001, SDS-INT-DATA-001
 
 ---
 
-#### CAS-INT-006: Session Management Interface
+## Appendix A: Traceability Matrix
 
-**CONSTRAINT**
-Database session management MUST use dependency injection pattern.
+### A.1 CAS to SRS Traceability
 
-**RULES**
-- get_db() function yields database session
-- Session automatically closed after request
-- Transaction managed by service layer
-- No manual session.close() in routes
-- Session scope limited to single request
+| CAS ID           | Description                 | Satisfied SRS IDs                               |
+| ---------------- | --------------------------- | ----------------------------------------------- |
+| CAS-AC-001       | Separated Frontend/Backend  | NFR-PORT-001                                    |
+| CAS-AC-002       | Layered Architecture        | NFR-MAINT-001                                   |
+| CAS-AC-003       | Stateless Backend           | SRS 2.5                                         |
+| CAS-AC-004       | Component-Based Frontend    | NFR-MAINT-001, NFR-USB-001                      |
+| CAS-DC-001       | Session-Based Auth          | FR-AUTH-001~004, NFR-SEC-002                    |
+| CAS-DC-002       | Password Hashing            | FR-AUTH-001, NFR-SEC-001                        |
+| CAS-DC-003       | Exception-Based Errors      | NFR-USB-001, NFR-REL-001                        |
+| CAS-DC-004       | Schema-Based Validation     | BR-ISSUE-001~003, BR-AUTH-001~002               |
+| CAS-DC-005       | Reducer Pattern             | FR-ISSUE-006, FR-ISSUE-007                      |
+| CAS-TC-001       | TypeScript Strict Mode      | NFR-MAINT-001                                   |
+| CAS-TC-002       | React Functional Components | NFR-MAINT-001                                   |
+| CAS-TC-003       | Tailwind CSS                | NFR-USB-002                                     |
+| CAS-TC-004       | Python Type Hints           | NFR-MAINT-001                                   |
+| CAS-TC-005       | FastAPI Dependencies        | NFR-SEC-003, NFR-REL-002                        |
+| CAS-TC-006       | SQLAlchemy ORM              | NFR-REL-002                                     |
+| CAS-IC-001       | RESTful API                 | API-AUTH-001, API-ISSUE-001, API-COMMENT-001    |
+| CAS-IC-002       | CORS Configuration          | NFR-PORT-001                                    |
+| CAS-IC-003       | Axios Client                | FR-AUTH-003, NFR-SEC-002                        |
+| CAS-IC-004       | Database Transactions       | NFR-REL-002                                     |
+| CAS-INT-API-001  | Standard Response Format    | NFR-USB-001                                     |
+| CAS-INT-API-002  | Request Schema Definition   | BR-ISSUE-001~003, BR-AUTH-001~002               |
+| CAS-INT-PRES-001 | Component Props Interface   | NFR-MAINT-001                                   |
+| CAS-INT-PRES-002 | Service Interface           | NFR-MAINT-001                                   |
+| CAS-INT-DATA-001 | ORM Model Definition        | DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001 |
 
-**ENFORCEMENT**
-- get_db() dependency in all routes needing database
-- try/finally in get_db() for cleanup
-- Services accept db as parameter
-- No global session objects
+### A.2 CAS to SDS Traceability
 
-**TRACE**
-- SRS: NFR-REL-002
-- SDS: SDS-DES-BE-004, SDS-INT-DB-001
-- STS: STS-TC-INT-017
-
----
-
-## 7. Traceability Matrix
-
-### 7.1 CAS to SRS Traceability
-
-| CAS ID      | Description                  | Satisfied SRS IDs                               |
-| ----------- | ---------------------------- | ----------------------------------------------- |
-| CAS-AC-001  | Separated Architecture       | NFR-PORT-001, SRS 2.1                           |
-| CAS-AC-002  | Layered Architecture         | NFR-MAINT-001                                   |
-| CAS-AC-003  | Stateless Backend            | SRS 2.5                                         |
-| CAS-AC-004  | Component-Based Frontend     | NFR-MAINT-001, NFR-USB-001                      |
-| CAS-AC-005  | Single Source of Truth       | FR-ISSUE-006, FR-ISSUE-007                      |
-| CAS-AC-006  | Service Layer Pattern        | NFR-MAINT-001                                   |
-| CAS-AC-007  | Repository Pattern           | NFR-REL-002                                     |
-| CAS-DC-001  | Session-Based Auth           | FR-AUTH-001~004, NFR-SEC-002                    |
-| CAS-DC-002  | Password Hashing             | FR-AUTH-001, NFR-SEC-001                        |
-| CAS-DC-003  | Exception-Based Errors       | NFR-USB-001, NFR-REL-001                        |
-| CAS-DC-004  | Schema-Based Validation      | BR-ISSUE-001~003, BR-AUTH-001~002               |
-| CAS-DC-005  | Reducer Pattern              | FR-ISSUE-006, FR-ISSUE-007                      |
-| CAS-TC-001  | TypeScript Strict Mode       | NFR-MAINT-001                                   |
-| CAS-TC-002  | React Functional Components  | NFR-MAINT-001                                   |
-| CAS-TC-003  | Tailwind CSS                 | NFR-USB-002                                     |
-| CAS-TC-004  | Python Type Hints            | NFR-MAINT-001                                   |
-| CAS-TC-005  | FastAPI Dependencies         | NFR-SEC-003, NFR-REL-002                        |
-| CAS-TC-006  | SQLAlchemy ORM               | NFR-REL-002                                     |
-| CAS-IC-001  | RESTful API                  | API-AUTH-001, API-ISSUE-001, API-COMMENT-001    |
-| CAS-IC-002  | CORS Configuration           | NFR-PORT-001                                    |
-| CAS-IC-003  | Axios Client                 | FR-AUTH-003, NFR-SEC-002                        |
-| CAS-IC-004  | Error Response Handling      | NFR-USB-001, NFR-REL-001                        |
-| CAS-IC-005  | Database Transactions        | NFR-REL-002                                     |
-| CAS-INT-001 | Standard Response Format     | NFR-USB-001                                     |
-| CAS-INT-002 | Request Schema Definition    | BR-ISSUE-001~003, BR-AUTH-001~002               |
-| CAS-INT-003 | Component Props Interface    | NFR-MAINT-001                                   |
-| CAS-INT-004 | Service Interface            | NFR-MAINT-001                                   |
-| CAS-INT-005 | ORM Model Definition         | DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001 |
-| CAS-INT-006 | Session Management Interface | NFR-REL-002                                     |
-
-### 7.2 CAS to SDS Traceability
-
-| CAS ID      | Description                  | Satisfied SDS IDs                              |
-| ----------- | ---------------------------- | ---------------------------------------------- |
-| CAS-AC-001  | Separated Architecture       | SDS-OVW-001, SDS-OVW-003                       |
-| CAS-AC-002  | Layered Architecture         | SDS-DES-FE-001, SDS-DES-BE-001, SDS-DES-BE-003 |
-| CAS-AC-003  | Stateless Backend            | SDS-DES-BE-004, SDS-DES-BE-005                 |
-| CAS-AC-004  | Component-Based Frontend     | SDS-DES-FE-002                                 |
-| CAS-AC-005  | Single Source of Truth       | SDS-DES-FE-003                                 |
-| CAS-AC-006  | Service Layer Pattern        | SDS-DES-BE-003                                 |
-| CAS-AC-007  | Repository Pattern           | SDS-DES-BE-004, SDS-DES-DB-001                 |
-| CAS-DC-001  | Session-Based Auth           | SDS-DES-BE-005, SDS-XCUT-SEC-001               |
-| CAS-DC-002  | Password Hashing             | SDS-XCUT-SEC-001                               |
-| CAS-DC-003  | Exception-Based Errors       | SDS-ERR-FE-001, SDS-ERR-BE-001, SDS-ERR-DB-001 |
-| CAS-DC-004  | Schema-Based Validation      | SDS-XCUT-VAL-001                               |
-| CAS-DC-005  | Reducer Pattern              | SDS-DES-FE-003                                 |
-| CAS-TC-001  | TypeScript Strict Mode       | SDS-OVW-002, SDS-DES-FE-001                    |
-| CAS-TC-002  | React Functional Components  | SDS-DES-FE-002                                 |
-| CAS-TC-003  | Tailwind CSS                 | SDS-OVW-002                                    |
-| CAS-TC-004  | Python Type Hints            | SDS-DES-BE-001, SDS-DES-BE-003                 |
-| CAS-TC-005  | FastAPI Dependencies         | SDS-DES-BE-002, SDS-DES-BE-004                 |
-| CAS-TC-006  | SQLAlchemy ORM               | SDS-DES-BE-004, SDS-DES-DB-001                 |
-| CAS-IC-001  | RESTful API                  | SDS-INT-API-001                                |
-| CAS-IC-002  | CORS Configuration           | SDS-XCUT-CORS-001                              |
-| CAS-IC-003  | Axios Client                 | SDS-INT-FE-001, SDS-ERR-FE-001                 |
-| CAS-IC-004  | Error Response Handling      | SDS-ERR-FE-001, SDS-INT-API-001                |
-| CAS-IC-005  | Database Transactions        | SDS-DES-BE-004, SDS-ERR-DB-001                 |
-| CAS-INT-001 | Standard Response Format     | SDS-INT-API-001                                |
-| CAS-INT-002 | Request Schema Definition    | SDS-XCUT-VAL-001                               |
-| CAS-INT-003 | Component Props Interface    | SDS-DES-FE-002                                 |
-| CAS-INT-004 | Service Interface            | SDS-INT-FE-001                                 |
-| CAS-INT-005 | ORM Model Definition         | SDS-DES-DB-001                                 |
-| CAS-INT-006 | Session Management Interface | SDS-DES-BE-004, SDS-INT-DB-001                 |
-
-### 7.3 CAS to STS Traceability
-
-| CAS Category | Count | Traced STS Sections                                   |
-| ------------ | ----- | ----------------------------------------------------- |
-| Architecture | 7     | All integration and E2E tests                         |
-| Design       | 5     | Unit tests for auth, errors, validation, state        |
-| Technology   | 6     | All frontend/backend unit tests                       |
-| Integration  | 5     | Integration tests for API, frontend-backend, database |
-| Interface    | 6     | Integration tests for API contracts                   |
+| CAS ID           | Description                 | Satisfied SDS IDs                                          |
+| ---------------- | --------------------------- | ---------------------------------------------------------- |
+| CAS-AC-001       | Separated Frontend/Backend  | SDS-OVW-001, SDS-OVW-003                                   |
+| CAS-AC-002       | Layered Architecture        | SDS-OVW-001, SDS-DES-PRES-*, SDS-DES-APP-*, SDS-DES-DATA-* |
+| CAS-AC-003       | Stateless Backend           | SDS-DES-APP-001, SDS-DES-APP-004                           |
+| CAS-AC-004       | Component-Based Frontend    | SDS-DES-PRES-002, SDS-DES-PRES-003                         |
+| CAS-DC-001       | Session-Based Auth          | SDS-DES-APP-001, SDS-XCUT-SEC-001                          |
+| CAS-DC-002       | Password Hashing            | SDS-XCUT-SEC-001                                           |
+| CAS-DC-003       | Exception-Based Errors      | SDS-ERR-PRES-001, SDS-ERR-APP-001, SDS-ERR-DATA-001        |
+| CAS-DC-004       | Schema-Based Validation     | SDS-XCUT-VAL-001                                           |
+| CAS-DC-005       | Reducer Pattern             | SDS-DES-PRES-004                                           |
+| CAS-TC-001       | TypeScript Strict Mode      | SDS-OVW-002, SDS-DES-PRES-001                              |
+| CAS-TC-002       | React Functional Components | SDS-DES-PRES-002                                           |
+| CAS-TC-003       | Tailwind CSS                | SDS-OVW-002                                                |
+| CAS-TC-004       | Python Type Hints           | SDS-DES-APP-001, SDS-DES-APP-004                           |
+| CAS-TC-005       | FastAPI Dependencies        | SDS-DES-APP-004, SDS-INT-API-001                           |
+| CAS-TC-006       | SQLAlchemy ORM              | SDS-DES-DATA-001, SDS-INT-DATA-001                         |
+| CAS-IC-001       | RESTful API                 | SDS-INT-API-001                                            |
+| CAS-IC-002       | CORS Configuration          | SDS-XCUT-CORS-001                                          |
+| CAS-IC-003       | Axios Client                | SDS-INT-PRES-001, SDS-ERR-PRES-001                         |
+| CAS-IC-004       | Database Transactions       | SDS-DES-DATA-001, SDS-ERR-DATA-001                         |
+| CAS-INT-API-001  | Standard Response Format    | SDS-INT-API-001                                            |
+| CAS-INT-API-002  | Request Schema Definition   | SDS-XCUT-VAL-001                                           |
+| CAS-INT-PRES-001 | Component Props Interface   | SDS-DES-PRES-002                                           |
+| CAS-INT-PRES-002 | Service Interface           | SDS-INT-PRES-001                                           |
+| CAS-INT-DATA-001 | ORM Model Definition        | SDS-DES-DATA-001, SDS-INT-DATA-001                         |
 
 ---
 
-## 8. Compliance Verification
+## Appendix B: Compliance Verification
 
-### 8.1 Enforcement Mechanisms
+### B.1 Enforcement Mechanisms
 
 **Static Analysis**:
-- TypeScript compiler for frontend
-- Mypy for Python type checking
+- TypeScript compiler (tsc) for frontend type checking
+- Mypy for Python type hint validation
 - ESLint for frontend code quality
 - Pylint for backend code quality
 
 **Runtime Checks**:
 - Pydantic validation for API requests
-- React prop types in development
-- FastAPI automatic validation
+- React prop types in development mode
+- FastAPI automatic request validation
 - SQLAlchemy constraint enforcement
 
-**Testing**:
-- Unit tests verify constraint compliance
-- Integration tests verify architectural rules
-- E2E tests verify end-to-end compliance
+**Architectural Validation**:
+- Import analysis to verify layer separation
+- Dependency injection validation
+- Module boundary enforcement
+- API contract testing
 
-### 8.2 Compliance Metrics
+### B.2 Compliance Metrics
 
 | Metric           | Target | Measurement Method               |
 | ---------------- | ------ | -------------------------------- |
 | Type Coverage    | 100%   | TypeScript/Mypy analysis         |
 | Layer Separation | 100%   | Import analysis                  |
 | API Compliance   | 100%   | Integration tests                |
-| Test Coverage    | 90%    | Code coverage tools              |
 | Traceability     | 100%   | Traceability matrix verification |
 
 ---
 
-## 9. Notes
-
-**Implementation Priority**:
-1. Architecture Constraints must be addressed first
-2. Design Constraints guide implementation details
-3. Technology Constraints ensure code quality
-4. Integration Constraints enable component interaction
-5. Interface Architecture defines contracts
-
-**Evolution Policy**:
-- CAS constraints may evolve based on implementation experience
-- Changes must maintain traceability to SRS/SDS
-- Changes must be reflected in STS updates
-- All changes require version update
-
-**Gating Criteria**:
-- All constraints must be satisfied before code generation
-- Compliance verification must pass for integration
-- Traceability must be maintained for all changes
-
----
-
 **END OF CAS DOCUMENT**
-
----

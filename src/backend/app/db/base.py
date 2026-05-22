@@ -3,7 +3,7 @@ Database Base Configuration
 
 Trace ID: CODE-BE-DB-BASE-001
 SDS Trace: SDS-DES-BE-004, SDS-INT-DB-001
-CAS Trace: CAS-AC-007, CAS-INT-005
+CAS Trace: CAS-AC-003, CAS-INT-005
 CIS Trace: DC-DATA-001
 """
 

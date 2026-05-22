@@ -10,8 +10,24 @@ updated: {{version.date}}
 
 # Coding Structure Specification (CSS)
 
-> This document defines **coding-level structural responsibilities**.
-> It contains **no implied behavior, logic, algorithm, or implementation detail**.
+> This document defines **code structure definitions** that implement the
+> **programming architecture (CAS)** based on **conceptual decisions (CIS)**
+> derived from **abstract design (SDS)**.
+>
+> **CSS Primary Scope:**
+> - **File Organization Structure** - Physical code organization and file hierarchies
+> - **Package and Module Structure** - Language-specific package organization
+> - **Class and Function Signatures** - Structural element definitions and interfaces
+> - **Structural Responsibilities** - WHAT structural elements exist, not HOW they work
+> - **Implementation Blueprint** - Concrete code structure implementing higher-level decisions
+>
+> **Relationship to Other Specifications:**
+> - **SDS** provides abstract design → CSS provides the concrete structural implementation
+> - **CAS** provides programming architecture → CSS defines the detailed structure
+> - **CIS** provides conceptual decisions → CSS implements the decision outcomes
+>
+> This document defines **structural responsibilities (WHAT structures exist)** and contains
+> **no implied behavior, logic, algorithm, or implementation detail (HOW they work)**.
 
 ---
 
@@ -75,6 +91,12 @@ updated: {{version.date}}
 **DESCRIPTION**
 {{package.description}}
 
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
+
 ---
 
 ### 3.2 Classes
@@ -89,6 +111,12 @@ updated: {{version.date}}
 
 **RESPONSIBILITIES**
 {{class.responsibilities}}
+
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
 
 ---
 
@@ -105,6 +133,12 @@ updated: {{version.date}}
 **SIGNATURE**
 {{function.signature}}
 
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
+
 ---
 
 ### 3.4 Files
@@ -116,5 +150,11 @@ updated: {{version.date}}
 
 **DESCRIPTION**
 {{file.description}}
+
+**TRACE**
+- SRS: {{trace.srs}}
+- SDS: {{trace.sds}}
+- CAS: {{trace.cas}}
+- CIS: {{trace.cis}}
 
 ---

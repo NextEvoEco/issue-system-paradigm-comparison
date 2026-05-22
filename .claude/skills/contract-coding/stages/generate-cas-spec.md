@@ -1,6 +1,6 @@
 ---
 id: "generate-cas-spec"
-version: "1.0"
+version: "2.1"
 est_token_cost: 15000
 depends_on:
   - "config.yaml"
@@ -16,6 +16,16 @@ depends_on:
 ## 1. PURPOSE
 
 Analyze and adjust Coding Architecture Specification (CAS) based on user goal or existing file.
+
+**CAS Focus**: CAS serves as the **programming architecture specification** focusing on:
+- **Programming Architecture Constraints** - Language-specific architectural boundaries and rules
+- **Concrete Implementation Patterns** - Framework-specific patterns and implementation approaches
+- **Technology Stack Decisions** - Programming languages, frameworks, libraries, and tools
+- **Integration Architecture** - Language-level integration patterns and APIs
+- **Module and Package Organization** - Programming-level module structure and dependencies
+
+**Relationship to SDS**: While SDS defines **abstract design concepts**, CAS defines how those concepts
+are **concretely implemented** in specific programming languages and frameworks.
 
 ---
 
@@ -68,12 +78,18 @@ Comply with:
 ### 3.2 Scope
 
 **Included**:
-- Extract/structure architectural constraints from prompt or file
+- Extract/structure **programming architecture constraints** from prompt or file
+- Define **language-specific architectural patterns** and frameworks
+- Specify **technology stack decisions** (programming languages, libraries, tools)
+- Establish **integration architecture** at the programming language level
+- Define **module organization** specific to chosen technologies
 - Analyze existing CAS, identify gaps
 - Assign Trace IDs (CAS-AC-*, CAS-DC-*, CAS-TC-*, CAS-IC-*, CAS-INT-*)
 - Produce CAS matching template
 - Maintain traceability to SRS/SDS
 - Update boundary.md Actual Scope
+
+**Excluded**: Abstract design concepts (SDS), conceptual decisions without language context (CIS), detailed code structure (CSS)
 
 **Excluded**: SRS, SDS, code implementation, test execution
 
@@ -283,6 +299,12 @@ SRS/SDS Traceability: 100%
 - Trace ID format: CAS-<TYPE>-<ID>
 - Comply with boundary.md Scope, update Actual Scope
 - All constraints MUST trace to SRS/SDS
+
+**Specification Responsibility Separation:**
+- **SDS** = Abstract design concepts (architecture, components, principles, interfaces)
+- **CAS** = Programming architecture constraints (language-specific patterns, frameworks)
+- **CIS** = Conceptual decision structures (reasoning, tradeoffs, implementation guidance)
+- **CSS** = Code structure definitions (files, packages, classes, functions)
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 id: "generate-sts-spec"
-version: "1.0"
+version: "2.1"
 est_token_cost: 18000
 depends_on:
   - "config.yaml"

@@ -1,7 +1,7 @@
 ---
 id: "test"
 name: "Run Tests"
-version: "1.0"
+version: "2.1"
 category: "execution"
 aliases: ["run-tests", "execute-tests"]
 est_execution_time: 180
