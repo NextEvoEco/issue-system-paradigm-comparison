@@ -1,0 +1,612 @@
+{
+  "config": {
+    "configFile": "D:\\Develop\\product\\issue-system\\src\\frontend\\playwright.config.ts",
+    "rootDir": "D:/Develop/product/issue-system/src/frontend/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Develop/product/issue-system/src/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/Develop/product/issue-system/src/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.60.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "real.e2e.test.ts",
+      "file": "real.e2e.test.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Real End-to-End Tests",
+          "file": "real.e2e.test.ts",
+          "line": 35,
+          "column": 6,
+          "specs": [],
+          "suites": [
+            {
+              "title": "TEST-E2E-REAL-001: Real API Request Loop Detection",
+              "file": "real.e2e.test.ts",
+              "line": 59,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should not cause infinite API requests on issues list page",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 7462,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Backend is running\n"
+                            },
+                            {
+                              "text": "✅ API calls in 5 seconds: 2 (reasonable)\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:37.496Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-7520402d8ec72dd55c5e",
+                  "file": "real.e2e.test.ts",
+                  "line": 60,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-002: Real Component Data Fetching",
+              "file": "real.e2e.test.ts",
+              "line": 90,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should fetch issue details when navigating to detail page",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3558,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Issue detail fetched and displayed correctly\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:45.227Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-0420de59d5279a0025eb",
+                  "file": "real.e2e.test.ts",
+                  "line": 91,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-003: Real Comment Creation with Schema Validation",
+              "file": "real.e2e.test.ts",
+              "line": 125,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should create comment with correct request format",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2688,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "📤 Comment request format: {\n  \"content\": \"This is a real E2E test comment\"\n}\n"
+                            },
+                            {
+                              "text": "✅ Comment created with correct format\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:48.795Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-9e1674cd4246d25fb3e8",
+                  "file": "real.e2e.test.ts",
+                  "line": 126,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-004: Real Navigation Flow",
+              "file": "real.e2e.test.ts",
+              "line": 169,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should navigate between pages correctly",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 1595,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Navigation flow works correctly\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:51.493Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-69da57c88139496e1a44",
+                  "file": "real.e2e.test.ts",
+                  "line": 170,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-005: Real Form Submission",
+              "file": "real.e2e.test.ts",
+              "line": 196,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should create new issue through form",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 1661,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Issue created through form\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:53.101Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-e31da72b5aafddd8f3c0",
+                  "file": "real.e2e.test.ts",
+                  "line": 197,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-006: Real Error Handling",
+              "file": "real.e2e.test.ts",
+              "line": 229,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should display error message on login failure",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 1332,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Error handling works correctly\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:54.775Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-79815fd376ad9c5166b0",
+                  "file": "real.e2e.test.ts",
+                  "line": 230,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-007: Real Session Management",
+              "file": "real.e2e.test.ts",
+              "line": 245,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should persist session across page reloads",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 1660,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Session persists across page reloads\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:56.117Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-25e6b8f1d25dee15d5dd",
+                  "file": "real.e2e.test.ts",
+                  "line": 246,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-008: Real Filter and Search",
+              "file": "real.e2e.test.ts",
+              "line": 271,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should filter and search issues correctly",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2525,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Found 0 Open issues\n"
+                            },
+                            {
+                              "text": "✅ Found 0 issues matching 'Test'\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:03:57.792Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-6475389df63ad00d94f2",
+                  "file": "real.e2e.test.ts",
+                  "line": 272,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-009: Real CRUD Operations",
+              "file": "real.e2e.test.ts",
+              "line": 298,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should perform complete CRUD on issue",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2933,
+                          "errors": [],
+                          "stdout": [
+                            {
+                              "text": "✅ Complete CRUD operations successful\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:04:00.329Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-74b80e387f1b27a05ffa",
+                  "file": "real.e2e.test.ts",
+                  "line": 299,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "TEST-E2E-REAL-010: Real Permission Enforcement",
+              "file": "real.e2e.test.ts",
+              "line": 336,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "should enforce ownership permissions",
+                  "ok": false,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "failed",
+                          "duration": 1646,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at D:\\Develop\\product\\issue-system\\src\\frontend\\e2e\\real.e2e.test.ts:351:26",
+                            "location": {
+                              "file": "D:\\Develop\\product\\issue-system\\src\\frontend\\e2e\\real.e2e.test.ts",
+                              "column": 26,
+                              "line": 351
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 349 |\u001b[39m       \u001b[90m// Verify edit button is present (testuser is reporter)\u001b[39m\n \u001b[90m 350 |\u001b[39m       \u001b[36mconst\u001b[39m editButton \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'text=Edit Issue'\u001b[39m)\u001b[33m.\u001b[39mcount()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 351 |\u001b[39m       expect(editButton)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 352 |\u001b[39m\n \u001b[90m 353 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m'✅ Permission enforcement works correctly'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 354 |\u001b[39m     })\u001b[33m;\u001b[39m\u001b[0m"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "D:\\Develop\\product\\issue-system\\src\\frontend\\e2e\\real.e2e.test.ts",
+                                "column": 26,
+                                "line": 351
+                              },
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  349 |       // Verify edit button is present (testuser is reporter)\n  350 |       const editButton = await page.locator('text=Edit Issue').count();\n> 351 |       expect(editButton).toBeGreaterThan(0);\n      |                          ^\n  352 |\n  353 |       console.log('✅ Permission enforcement works correctly');\n  354 |     });\n    at D:\\Develop\\product\\issue-system\\src\\frontend\\e2e\\real.e2e.test.ts:351:26"
+                            }
+                          ],
+                          "stdout": [
+                            {
+                              "text": "\n📊 API Call Statistics:\n"
+                            },
+                            {
+                              "text": "  /api/issues: 2 calls\n"
+                            }
+                          ],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-05-23T13:04:03.274Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "D:\\Develop\\product\\issue-system\\src\\frontend\\test-results\\real.e2e-Real-End-to-End-T-225e8-force-ownership-permissions-chromium\\test-failed-1.png"
+                            },
+                            {
+                              "name": "video",
+                              "contentType": "video/webm",
+                              "path": "D:\\Develop\\product\\issue-system\\src\\frontend\\test-results\\real.e2e-Real-End-to-End-T-225e8-force-ownership-permissions-chromium\\video.webm"
+                            },
+                            {
+                              "name": "error-context",
+                              "contentType": "text/markdown",
+                              "path": "D:\\Develop\\product\\issue-system\\src\\frontend\\test-results\\real.e2e-Real-End-to-End-T-225e8-force-ownership-permissions-chromium\\error-context.md"
+                            },
+                            {
+                              "name": "error-context",
+                              "contentType": "text/markdown",
+                              "path": "D:\\Develop\\product\\issue-system\\src\\frontend\\test-results\\real.e2e-Real-End-to-End-T-225e8-force-ownership-permissions-chromium\\error-context.md"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "D:\\Develop\\product\\issue-system\\src\\frontend\\e2e\\real.e2e.test.ts",
+                            "column": 26,
+                            "line": 351
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "id": "6eb2204c040ae3394147-d73cad30cc27fc8f1d37",
+                  "file": "real.e2e.test.ts",
+                  "line": 337,
+                  "column": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-05-23T13:03:36.693Z",
+    "duration": 29435.28,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

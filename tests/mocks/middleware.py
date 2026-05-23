@@ -176,7 +176,7 @@ class MockCORSMiddleware:
         """Initialize with allowed origins"""
         self.allowed_origins = allowed_origins or ['http://localhost:3000']
 
-    def process_request(self, request: MockRequest) -> Optional[MockResponse]:
+    async def process_request(self, request: MockRequest) -> Optional[MockResponse]:
         """
         Process preflight OPTIONS request
         Returns MockResponse for preflight, None for normal requests
@@ -200,7 +200,7 @@ class MockCORSMiddleware:
 
         return None  # Not a preflight request
 
-    def process_response(self, request: MockRequest, response: MockResponse) -> MockResponse:
+    async def process_response(self, request: MockRequest, response: MockResponse) -> MockResponse:
         """Add CORS headers to response"""
         origin = request.headers.get('Origin', '')
 

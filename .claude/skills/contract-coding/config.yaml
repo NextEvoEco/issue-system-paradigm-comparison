@@ -1,11 +1,5 @@
-# skills/contract-coding/config.yaml
-# Contract Coding Skill — Skill-level Configuration
-# Version: 1.3.0
-#
-# Version History:
-#   v2.0.0 - Restructured project configuration with unified mode-based settings
-#   v1.3.0 - Added target parameter, test-level filtering, mock structure
-#   v1.0.0 - Initial release
+# Contract Coding Skill Configuration
+# Full documentation: config.example.yaml
 
 version: "2.0.0"
 
@@ -13,59 +7,46 @@ version: "2.0.0"
 # Project Configuration
 # ========================================
 project:
-  # ----------------------------------------
-  # Project Type Configuration
-  # ----------------------------------------
   mode:
-    type: "fullstack"
-    # Project type mode
-    # Options:
-    #   - "fullstack": Single language, unified directory for frontend and backend
-    #   - "frontend": Frontend only, unified directory structure
-    #   - "backend": Backend only, unified directory structure
-    #   - "separated": Frontend and Backend with different languages, separate directories
-
-    # Single language structure (fullstack/frontend/backend modes)
-    single:
-      source:
-        path: "src"
-        language: "typescript"
-      tests:
-        path: "tests"
-        language: "vitest"
-    # For separated mode, configure frontend and backend separately:
-    # frontend:
+    type: "separated"
+    # single:
     #   source:
-    #     path: "src/frontend"
+    #     path: "src"
     #     language: "typescript"
     #   tests:
-    #     path: "tests/frontend"
+    #     path: "tests"
     #     language: "vitest"
-    # backend:
-    #   source:
-    #     path: "src/backend"
-    #     language: "python"
-    #   tests:
-    #     path: "tests/backend"
-    #     language: "pytest"
-
-  # Task Configuration
+    frontend:
+      source:
+        path: "src/frontend"
+        language: "typescript"
+      tests:
+        path: "tests/frontend"
+        language: "vitest"
+    backend:
+      source:
+        path: "src/backend"
+        language: "python"
+      tests:
+        path: "tests/backend"
+        language: "pytest"
   task:
-    path: "tasks"
-    id_format: "YYYYMMDD-{NN}"
-    # Task ID format options:
-    #   "YYYYMMDD-{NN}"       - Date with sequential number
-    #   "{git_hash8}"         - Git commit hash (8 characters)
-    #   "YYYYMMDD-{git_hash8}" - Date + git hash
-    #   "random"              - Random unique ID
+    path: "tasks/03-user"
+    filename:
+      task: "{task-id}_task.md"
+      boundary: "{task-id}_boundary.md"
+    id_format: "{git_hash8}"
 
+# ========================================
 # Specification Configuration
+# ========================================
 specs:
   path: "specs"
   language: "en"
-  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
 
+# ========================================
 # Quality Thresholds
+# ========================================
 quality:
   thresholds:
     source_coverage:
@@ -81,19 +62,19 @@ quality:
       pass: 95
       warning: 80
 
+# ========================================
 # Mock Structure Configuration
+# ========================================
 mock:
-  # For single language projects (fullstack/frontend/backend modes)
-  single:
-    directory: "tests/mocks"
-    files:
-      database: "database.*"
-      services: "services.*"
-      middleware: "middleware.*"
-      api: "api.*"
-      router: "router.*"
-      app: "app.*"
-  # For separated mode - frontend
+  # single:
+  #   directory: "tests/mocks"
+  #   files:
+  #     database: "database.*"
+  #     services: "services.*"
+  #     middleware: "middleware.*"
+  #     api: "api.*"
+  #     router: "router.*"
+  #     app: "app.*"
   frontend:
     directory: "tests/frontend/mocks"
     files:
@@ -101,7 +82,6 @@ mock:
       router: "router.*"
       state: "state.*"
       app: "app.*"
-  # For separated mode - backend
   backend:
     directory: "tests/backend/mocks"
     files:
@@ -110,211 +90,64 @@ mock:
       middleware: "middleware.*"
       app: "app.*"
 
+# ========================================
 # Test Configuration
+# ========================================
 test:
-  # Test execution mode
-  execution_mode: "mock"
-  # Options:
-  #   - "mock": Use mocks for all tests (fast, no external dependencies)
-  #   - "real": Use real services for integration and E2E tests (slower, requires services running)
-  #   - "hybrid": Use mocks for unit/integration, real for E2E
-
-  # Test levels to generate and execute
+  execution_mode: "hybrid"
   levels:
     unit: true
     integration: true
     e2e: true
-
-  # Test retry configuration
   retry:
     enabled: true
     max_retries: 3
     retry_on_failure: true
     retry_delay: 1000
     exponential_backoff: false
-
   # Real E2E Configuration (only used when execution_mode is "real" or "hybrid")
   real_e2e:
-    # Frontend E2E settings
     frontend:
-      framework: "playwright"  # playwright, cypress, selenium, puppeteer
+      framework: "playwright"
       base_url: "http://localhost:5173"
-      browser: "chromium"  # chromium, firefox, webkit, chrome, edge, safari
+      browser: "chromium"
       headless: true
-      timeout: 30000  # milliseconds
+      timeout: 30000
       viewport: { "width": 1280, "height": 720 }
-      screenshot: "only-on-failure"  # always, never, only-on-failure
-      video: "retain-on-failure"  # on, off, retain-on-failure
-
-    # Backend service settings
+      screenshot: "only-on-failure"
+      video: "retain-on-failure"
     backend:
       base_url: "http://localhost:8000"
-      health_check_path: "/health"
-      startup_timeout: 10000  # milliseconds to wait for backend to be ready
-      connection_timeout: 5000  # milliseconds
+      health_check_path: "/api/health"
+      startup_timeout: 10000
+      connection_timeout: 5000
       max_retries: 3
-      retry_delay: 1000  # milliseconds
-
-    # Service management
-    services:
-      auto_start: false  # Automatically start services if not running
-      shutdown_after: false  # Shutdown services after tests complete
-      docker_compose: null  # Path to docker-compose file (optional)
-      environment: "development"  # development, staging, production
-
-    # Database configuration (for backend E2E tests)
-    database:
-      type: "sqlite"  # Using SQLite for development
-      connection_url: "sqlite:///./data/test.db"
-      cleanup: true  # Clean up test data after tests
-      migrations: true  # Run migrations before tests
-
-    # API authentication (optional)
-    # authentication:
-    #   type: "bearer"  # bearer, basic, api-key, oauth2
-    #   token: "${TEST_TOKEN}"  # Use environment variables for sensitive data  
-
-# Supported Languages and Frameworks
-#
-# Source Languages:
-#   Frontend: typescript, javascript, jsx, tsx, vue, svelte
-#   Backend: python, go, java, csharp, cpp, rust, php, ruby
-#   Fullstack: typescript, javascript, python, go, java, csharp
-#
-# Test Frameworks:
-#   JS/TS: jest, vitest, mocha, jasmine, playwright, cypress, puppeteer
-#   Python: pytest, unittest, nose2, behave
-#   Go: go test, testify, ginkgo
-#   Java: junit, junit5, testng
-#   C#: nunit, xunit, mstest
-#   C++: gtest, catch2
-#   Rust: cargo test
-#   PHP: phpunit
-#   Ruby: rspec, minitest
-#
-# E2E Frameworks:
-#   playwright: Modern E2E testing for web apps (cross-browser, fast)
-#   cypress: Developer-friendly E2E testing with time-travel debugging
-#   selenium: Industry-standard browser automation (multi-language support)
-#   puppeteer: Chrome/Chromium DevTools Protocol control
-#   testcafe: Browser-based testing framework (no WebDriver)
-#
-# Use "auto" for automatic detection
-
-# Configuration Examples
-
-# Example 1: Fullstack (TypeScript)
-# project:
-#   mode:
-#     type: "fullstack"
-#   test:
-#     levels:
-#       unit: true
-#       integration: true
-#       e2e: true
-
-# Example 2: Frontend Only (TypeScript)
-# project:
-#   mode:
-#     type: "frontend"
-#   test:
-#     levels:
-#       unit: true
-#       integration: true
-#       e2e: true
-
-# Example 3: Backend Only (Python)
-# project:
-#   mode:
-#     type: "backend"
-#   test:
-#     levels:
-#       unit: true
-#       integration: true
-#       e2e: false
-
-# Example 4: Separated (TypeScript Frontend + Python Backend)
-# project:
-#   mode:
-#     type: "separated"
-#   test:
-#     levels:
-#       unit: true
-#       integration: true
-#       e2e: true
-
-# Example 5: Real E2E Testing (Playwright + Python Backend)
-# project:
-#   mode:
-#     type: "separated"
-#   test:
-#     execution_mode: "real"
-#     levels:
-#       unit: true
-#       integration: true
-#       e2e: true
-#     real_e2e:
-#       frontend:
-#         framework: "playwright"
-#         base_url: "http://localhost:5173"
-#         browser: "chromium"
-#       backend:
-#         base_url: "http://localhost:8000"
-#         health_check_path: "/api/health"
-
-# Example 6: Cypress E2E Testing (React Frontend + Node.js Backend)
-# project:
-#   mode:
-#     type: "separated"
-#     frontend:
-#       source:
-#         language: "javascript"
-#       tests:
-#         language: "cypress"
-#     backend:
-#       source:
-#         language: "javascript"
-#       tests:
-#         language: "jest"
-#   test:
-#     execution_mode: "real"
-#     real_e2e:
-#       frontend:
-#         framework: "cypress"
-#         base_url: "http://localhost:3000"
-#       backend:
-#         base_url: "http://localhost:5000"
-
-# Configuration Resolution Logic
-#
-# Based on project.mode.type, the system resolves configuration:
-#
-# 1. mode = "fullstack" → Uses project.mode.single configuration
-# 2. mode = "frontend" → Uses project.mode.single configuration
-# 3. mode = "backend"  → Uses project.mode.single configuration
-# 4. mode = "separated" → Uses project.mode.frontend and project.mode.backend
-#
-# Path resolution:
-# - Single language: project.mode.single.source.path, project.mode.single.tests.path
-# - Separated: project.mode.frontend.source.path, project.mode.backend.source.path
-
-# Test Levels by Project Type
-#
-# fullstack:
-#   - Unit: Individual components, functions, modules
-#   - Integration: API integration, component-backend integration
-#   - E2E: Complete workflows (UI → API → Database)
-#
-# frontend:
-#   - Unit: Individual components, services, state management
-#   - Integration: Component integration
-#   - E2E: UI workflows with mocked API
-#
-# backend:
-#   - Unit: Individual functions, classes, modules
-#   - Integration: API integration
-#   - E2E: API end-to-end (optional)
-#
-# separated:
-#   Frontend: Unit, Integration, E2E (with mocked backend)
-#   Backend: Unit, Integration, E2E (optional)
+      retry_delay: 1000
+  # Service management
+  services:
+    auto_start: true
+    shutdown_after: true
+    docker_compose: "docker-compose.yml"
+    environment: "development"
+    # Service health check configuration
+    health_checks:
+      frontend:
+        url: "http://localhost:5173"
+        timeout: 10000
+        retries: 5
+      backend:
+        url: "http://localhost:8000/api/health"
+        timeout: 10000
+        retries: 5
+  # Database configuration (for backend E2E tests)
+  database:
+    type: "sqlite"
+    connection_url: "sqlite:///./data/issue_system.db"
+    cleanup: true
+    migrations: true
+    seed_data: true
+    seed_file: "tests/backend/fixtures/seed_data.sql"
+  # API authentication (for user management testing)
+  authentication:
+    type: "bearer"
+    token: "${TEST_TOKEN}"

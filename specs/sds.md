@@ -1,12 +1,12 @@
 ---
 id: s02-sds
 document: Software Design Specification (SDS)
-version: 2.0
+version: 2.1
 status: Draft
 author: Spark Tsai
 created: 2026-05-21
-updated: 2026-05-21
-srs_version: 1.0
+updated: 2026-05-23
+srs_version: 1.1
 srs_id: s01-srs
 ---
 
@@ -44,10 +44,11 @@ srs_id: s01-srs
 
 ## Change History
 
-| Version | Date       | Author     | Description                        |
-| ------- | ---------- | ---------- | ---------------------------------- |
-| 2.0     | 2026-05-21 | Spark Tsai | Refactored to v2.1 template format |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial SDS for Issue System       |
+| Version | Date       | Author     | Description                               |
+| ------- | ---------- | ---------- | ----------------------------------------- |
+| 2.1     | 2026-05-23 | Spark Tsai | Added User Management design architecture |
+| 2.0     | 2026-05-21 | Spark Tsai | Refactored to v2.1 template format        |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial SDS for Issue System              |
 
 ---
 
@@ -351,17 +352,81 @@ Authentication is implemented through session-based authentication with secure s
 - **Session Storage**: Secure session token storage
 - **User Context**: Injection of authenticated user context into requests
 - **Authorization Checks**: Permission verification for protected resources
+- **Account Status Validation**: Verification of account active/inactive status
 
 **INTERACTIONS**
 - Authentication endpoints handle login and registration
 - Session middleware validates session on protected requests
 - Services access user context from request state
 - Session data is persisted in data layer
+- Account status validation integrated with authorization checks
 
 **TRACE**
 - SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
-- SRS: NFR-SEC-001 (Password Storage), NFR-SEC-002 (Session Management)
-- SRS: BR-AUTH-001, BR-AUTH-002
+- SRS: NFR-SEC-001 (Password Storage), NFR-SEC-002 (Session Management), NFR-SEC-004 (User Data Protection)
+- SRS: BR-AUTH-001, BR-AUTH-002, BR-AUTH-003
+
+---
+
+#### SDS-DES-APP-005
+
+**TITLE**
+User Management Module Design
+
+**DESCRIPTION**
+User management is implemented through a dedicated service layer handling user profile operations, user administration, and user lifecycle management. This module implements self-service with administrative override pattern.
+
+**RESPONSIBILITIES**
+- **Profile Management**: User profile viewing and updating operations
+- **User Administration**: Administrative functions for user account management
+- **Account Status Control**: User account status transitions (active/inactive)
+- **User Discovery**: User listing, searching, and filtering capabilities
+- **Password Operations**: Secure password changes with current password verification
+- **Account Deletion**: Soft and hard delete operations with data retention enforcement
+- **Authorization Enforcement**: Permission checks for user operations (self vs admin)
+
+**INTERACTIONS**
+- User management endpoints handle profile and administrative operations
+- Coordinates with authentication module for password-related operations
+- Implements business rules for user data modifications
+- Enforces uniqueness constraints on username and email
+- Handles referential integrity with issues and comments during deletion
+- Applies different authorization rules based on user roles and ownership
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-002, FR-USER-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007
+- SRS: NFR-SEC-004 (User Data Protection)
+- SRS: BR-USER-001, BR-USER-002, BR-USER-003
+
+---
+
+#### SDS-DES-APP-006
+
+**TITLE**
+Authorization Manager Design
+
+**DESCRIPTION**
+Authorization is implemented through a centralized authorization manager that separates authentication (identity verification) from authorization (access control). This component enforces role-based access control and resource ownership validation.
+
+**RESPONSIBILITIES**
+- **Authentication Status Validation**: Verification of valid user sessions
+- **Role-Based Access Control**: Enforcement of user vs administrator permissions
+- **Resource Ownership Validation**: Verification of user ownership for protected operations
+- **Account Status Enforcement**: Application of account status restrictions
+- **Permission Decision Making**: Authorization decisions for protected operations
+- **Session-Account Coordination**: Integration of session validation with account status
+
+**INTERACTIONS**
+- Called by all business logic components before protected operations
+- Collaborates with Authentication Manager for session validation
+- Queries User Repository for account status and role information
+- Enforces different permission levels based on user roles
+- Applies account status restrictions independently of session validity
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007
+- SRS: NFR-SEC-003 (Authorization Enforcement), NFR-SEC-004 (User Data Protection)
+- SRS: BR-AUTH-003, BR-USER-002
 
 ---
 
@@ -382,16 +447,18 @@ Data persistence is implemented through a relational database schema with normal
 - **Index Optimization**: Strategic index placement for query performance
 - **Transaction Support**: ACID-compliant transaction management
 - **Data Migration**: Schema versioning and migration support
+- **Soft Delete Support**: Timestamp-based soft delete mechanism for user accounts
 
 **INTERACTIONS**
 - Data access objects interact with database through ORM abstraction
 - Database enforces referential integrity constraints
 - Transactions wrap multiple operations for atomicity
+- Soft delete maintains referential integrity while removing access
 
 **TRACE**
 - SRS: DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001
 - SRS: NFR-REL-002 (Data Integrity)
-- SRS: All functional requirements requiring data persistence
+- SRS: FR-USER-007 (Account Deletion), BR-USER-003 (Data Retention)
 
 ---
 
@@ -465,16 +532,63 @@ User authentication flow from credential submission to session establishment, in
 2. **Validation Request**: Frontend sends credentials to backend
 3. **User Lookup**: Database query for user account
 4. **Password Verification**: Secure password hash comparison
-5. **Session Creation**: Generate secure session token
-6. **Session Storage**: Persist session with expiration
-7. **Response Return**: User data and session cookie
-8. **Client Storage**: Store session cookie securely
-9. **Context Update**: Update authentication state
-10. **Navigation**: Redirect to authenticated area
+5. **Account Status Check**: Verification of account active/inactive status
+6. **Session Creation**: Generate secure session token
+7. **Session Storage**: Persist session with expiration
+8. **Response Return**: User data and session cookie
+9. **Client Storage**: Store session cookie securely
+10. **Context Update**: Update authentication state
+11. **Navigation**: Redirect to authenticated area
 
 **TRACE**
-- SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003
+- SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, BR-AUTH-003
 - SRS: NFR-SEC-001 (Password Storage), NFR-SEC-002 (Session Management)
+
+---
+
+#### SDS-FLW-003
+
+**TITLE**
+User Profile Update Flow
+
+**DESCRIPTION**
+Self-service profile modification flow with authorization checks, business rule validation, and data integrity enforcement. This flow demonstrates the separation between user permission validation and data update operations.
+
+**FLOW STAGES**
+1. **Profile Update Request**: User submits profile changes through UI
+2. **Authentication**: System validates user session
+3. **Authorization**: System verifies user ownership of profile
+4. **Business Rule Validation**: System validates username uniqueness, email format, and other constraints
+5. **Data Update**: User Repository updates user record with validated data
+6. **Response**: System confirms update and reflects changes across UI
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005
+- SRS: BR-USER-001, BR-USER-002, NFR-SEC-004
+
+---
+
+#### SDS-FLW-004
+
+**TITLE**
+User Account Deletion Flow
+
+**DESCRIPTION**
+User account deletion flow with data retention policy enforcement, demonstrating the separation between deletion authorization, data integrity handling, and cleanup operations.
+
+**FLOW STAGES**
+1. **Deletion Request**: User or admin submits deletion request with confirmation
+2. **Authorization**: System validates user identity (self) or admin privileges
+3. **Deletion Mode Selection**: System determines soft-delete or hard-delete based on user choice
+4. **Data Handling**:
+   - **Soft Delete**: User Repository marks account as deleted, preserves data
+   - **Hard Delete**: User Repository removes personal data, handles associated data
+5. **Associated Data Processing**: System processes issues and comments per retention policy
+6. **Cleanup**: System removes user from listings and terminates active sessions
+
+**TRACE**
+- SRS: FR-USER-007
+- SRS: BR-USER-003, NFR-SEC-004
 
 ---
 
@@ -487,6 +601,7 @@ RESTful API contract defining endpoints, request/response formats, authenticatio
 
 **ENDPOINTS**
 - **Authentication**: `/api/auth/*` - User registration, login, logout, session validation
+- **User Management**: `/api/users/*` - User profile operations and user administration
 - **Issues**: `/api/issues/*` - Issue CRUD operations with filtering and search
 - **Comments**: `/api/issues/{id}/comments/*` - Comment retrieval and creation
 
@@ -672,6 +787,44 @@ Backend error handling strategy covering exception types, HTTP status mapping, a
 
 ---
 
+#### SDS-ERR-AUTH-001
+
+**DESCRIPTION**
+Authentication and authorization error handling for failed login attempts, invalid sessions, insufficient permissions, and account access issues. System provides appropriate error responses without revealing sensitive information.
+
+**ERROR HANDLING CONCERNS**
+- **Invalid Credentials**: Return 401 Unauthorized with generic "Invalid username or password" message
+- **Account Inactive**: Return 403 Forbidden with "Account is inactive" message
+- **Invalid Session**: Return 401 Unauthorized with "Session expired or invalid" message
+- **Insufficient Permissions**: Return 403 Forbidden for operations beyond user's role
+- **Resource Ownership Violation**: Return 403 Forbidden for accessing other users' resources
+- **Administrative Access Required**: Return 403 Forbidden for admin-only operations
+
+**TRACE**
+- SRS: FR-AUTH-002, FR-AUTH-003, FR-USER-004, FR-USER-006, FR-USER-007
+- SRS: NFR-SEC-003, BR-AUTH-003
+
+---
+
+#### SDS-ERR-USER-001
+
+**DESCRIPTION**
+User management specific error handling for validation failures, constraint violations, and data integrity issues related to user operations.
+
+**ERROR HANDLING CONCERNS**
+- **Username Validation**: Return 400 Bad Request with specific validation requirements
+- **Email Validation**: Return 400 Bad Request with email format and uniqueness requirements
+- **Password Validation**: Return 400 Bad Request with password strength requirements
+- **Constraint Violations**: Return 409 Conflict for duplicate username/email
+- **User Not Found**: Return 404 Not Found for non-existent user IDs
+- **Deletion Constraints**: Return 400 Bad Request for deletion with active dependencies
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, FR-USER-007
+- SRS: BR-USER-001, BR-USER-002, BR-USER-003
+
+---
+
 #### SDS-ERR-DATA-001
 
 **DESCRIPTION**
@@ -789,6 +942,7 @@ Deployment strategy supporting independent frontend and backend deployment with 
 ## Appendix C. Notes
 
 **SDS Version History:**
+- Version 2.1: Added User Management design architecture with authentication/authorization separation, user lifecycle management, and administrative functions
 - Version 2.0: Refactored to SDS 2.1 template format with enhanced abstract design focus and improved implementation detail delegation to CAS/CIS/CSS specifications.
 
 **Key Changes from Version 1.0:**
@@ -797,6 +951,17 @@ Deployment strategy supporting independent frontend and backend deployment with 
 - Improved separation between SDS (abstract design) and CAS/CIS/CSS (implementation details)
 - Updated Trace ID format and traceability requirements
 - Strengthened traceability policy and maintenance guidelines
+
+**Key Changes from Version 2.0:**
+- Added User Management Module Design (SDS-DES-APP-005) for profile management and user administration
+- Added Authorization Manager Design (SDS-DES-APP-006) separating authentication from authorization
+- Enhanced Authentication Module Design (SDS-DES-APP-004) with account status validation
+- Added User Profile Update Flow (SDS-FLW-003) and User Account Deletion Flow (SDS-FLW-004)
+- Added Authentication and Authorization Error Handling (SDS-ERR-AUTH-001)
+- Added User Management Error Handling (SDS-ERR-USER-001)
+- Enhanced Database Schema Design (SDS-DES-DATA-001) with soft delete support
+- Updated API Layer Design to include user management endpoints
+- Updated SRS version reference from 1.0 to 1.1
 
 **Implementation Detail Allocation:**
 Concrete programming language implementations, file structures, and deployment configurations are appropriately documented in:

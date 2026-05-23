@@ -13,7 +13,10 @@
 export interface User {
   id: number;
   username: string;
+  email?: string;
+  status?: string;
   created_at: string;
+  updated_at?: string;
 }
 
 /**
@@ -48,6 +51,8 @@ export interface AuthState {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
 }
 
 /**
@@ -57,5 +62,5 @@ export type AuthAction =
   | { type: 'AUTH_LOGIN_SUCCESS'; payload: { user: User; token: string } }
   | { type: 'AUTH_LOGOUT' }
   | { type: 'AUTH_SET_USER'; payload: User }
-  | { type: 'AUTH_SET_LOADING'; payload: boolean }
-  | { type: 'AUTH_SET_ERROR'; payload: string | null };
+  | { type: 'AUTH_SET_LOADING' }
+  | { type: 'AUTH_SET_ERROR' };

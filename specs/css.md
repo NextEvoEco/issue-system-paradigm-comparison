@@ -1,18 +1,18 @@
 ---
 id: r04-css
 document: Coding Structure Specification (CSS)
-version: 2.0
+version: 2.1
 status: Draft
 author: Spark Tsai
 created: 2026-05-17
-updated: 2026-05-22
-srs_version: 1.0
+updated: 2026-05-23
+srs_version: 1.1
 srs_id: s01-srs
-sds_version: 2.0
+sds_version: 2.1
 sds_id: r01-sds
-cas_version: 2.0
+cas_version: 2.1
 cas_id: r02-cas
-cis_version: 2.0
+cis_version: 2.1
 cis_id: r03-cis
 sts_version: 1.0
 sts_id: s03-sts
@@ -43,10 +43,11 @@ sts_id: s03-sts
 
 ## Change History
 
-| Version | Date       | Author     | Description                             |
-| ------- | ---------- | ---------- | --------------------------------------- |
-| 2.0     | 2026-05-22 | Spark Tsai | Restructured to CSS 2.1 template format |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial CSS for Issue System            |
+| Version | Date       | Author     | Description                                    |
+| ------- | ---------- | ---------- | ---------------------------------------------- |
+| 2.1     | 2026-05-23 | Spark Tsai | Added User Management structural elements      |
+| 2.0     | 2026-05-22 | Spark Tsai | Restructured to CSS 2.1 template format        |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial CSS for Issue System                   |
 
 ---
 
@@ -83,10 +84,10 @@ The CSS covers:
 
 | Document      | Location                                   |
 | ------------- | ------------------------------------------ |
-| SRS v1.0      | specs/srs.md                               |
-| SDS v2.0      | specs/sds.md                               |
-| CAS v2.0      | specs/cas.md                               |
-| CIS v2.0      | specs/cis.md                               |
+| SRS v1.1      | specs/srs.md                               |
+| SDS v2.1      | specs/sds.md                               |
+| CAS v2.1      | specs/cas.md                               |
+| CIS v2.1      | specs/cis.md                               |
 | STS v1.0      | specs/sts.md                               |
 | Configuration | .claude/skills/contract-coding/config.yaml |
 
@@ -211,6 +212,38 @@ Components related to user authentication UI.
 - SDS: SDS-DES-FE-002
 - CAS: CAS-DC-001
 - CIS: DC-AUTH-001
+
+---
+
+#### PK-FE-USER-001
+
+**TITLE**
+User Management Components Package
+
+**DESCRIPTION**
+Components related to user profile management and user administration UI.
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007, UI-USER-001, UI-USER-002
+- SDS: SDS-DES-PRES-004, SDS-DES-APP-005
+- CAS: CAS-MOD-PRES-004, CAS-IC-005
+- CIS: DC-USER-001, DC-USER-002, DC-USER-005
+
+---
+
+#### PK-FE-AUTHZ-001
+
+**TITLE**
+Authorization Components Package
+
+**DESCRIPTION**
+Components and utilities related to authorization and permission checks.
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007
+- SDS: SDS-DES-APP-006
+- CAS: CAS-MOD-APP-006, CAS-DC-006, CAS-TC-007
+- CIS: DC-AUTH-003, DC-USER-004
 
 ---
 
@@ -403,6 +436,38 @@ Business logic service classes.
 - SDS: SDS-DES-BE-003
 - CAS: CAS-AC-006, CAS-IC-005
 - CIS: DC-DATA-001
+
+---
+
+#### PK-BE-USER-001
+
+**TITLE**
+User Management Service Package
+
+**DESCRIPTION**
+Service classes for user profile management and user administration operations.
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004
+- CAS: CAS-MOD-APP-005, CAS-IC-005, CAS-INT-API-003
+- CIS: DC-USER-001, DC-USER-002, DC-USER-003, DC-USER-005
+
+---
+
+#### PK-BE-AUTHZ-001
+
+**TITLE**
+Authorization Service Package
+
+**DESCRIPTION**
+Service classes for authorization and permission checks.
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-MOD-APP-006, CAS-DC-006, CAS-TC-007, CAS-INT-API-003
+- CIS: DC-AUTH-003, DC-USER-004
 
 ---
 
@@ -619,6 +684,144 @@ Component for displaying and adding comments.
 - SDS: SDS-DES-FE-002
 - CAS: CAS-AC-004
 - CIS: N/A
+
+---
+
+#### CL-FE-USER-001
+
+**TITLE**
+UserProfilePage Component Class
+
+**DESCRIPTION**
+Page component for viewing and editing user profile information.
+
+**RESPONSIBILITIES**
+- Display user profile information (username, email, account status, creation date)
+- Render profile edit form for authorized users
+- Handle profile update operations
+- Display password change option
+- Show account deletion option
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, FR-USER-005, UI-USER-001
+- SDS: SDS-DES-PRES-004, SDS-FLW-003
+- CAS: CAS-MOD-PRES-004, CAS-INT-API-003
+- CIS: DC-USER-002
+
+---
+
+#### CL-FE-USER-002
+
+**TITLE**
+UserListPage Component Class
+
+**DESCRIPTION**
+Page component for displaying list of all users with search functionality.
+
+**RESPONSIBILITIES**
+- Render list of all registered users
+- Display username, email, and account status for each user
+- Support search by username or email
+- Handle pagination for large user lists
+- Support filtering by account status
+
+**TRACE**
+- SRS: FR-USER-002, FR-USER-003, UI-USER-002
+- SDS: SDS-DES-PRES-004, SDS-DES-APP-005
+- CAS: CAS-MOD-PRES-004, CAS-IC-005
+- CIS: DC-USER-005
+
+---
+
+#### CL-FE-USER-003
+
+**TITLE**
+UserForm Component Class
+
+**DESCRIPTION**
+Form component for creating and editing user profile information.
+
+**RESPONSIBILITIES**
+- Render username and email input fields
+- Handle form validation and submission
+- Display validation errors
+- Support both create and edit modes
+- Enforce username and email uniqueness constraints
+
+**TRACE**
+- SRS: FR-USER-004, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-PRES-004, SDS-XCUT-VAL-001
+- CAS: CAS-DC-004, CAS-IC-005
+- CIS: DC-USER-002
+
+---
+
+#### CL-FE-USER-004
+
+**TITLE**
+ChangePasswordForm Component Class
+
+**DESCRIPTION**
+Form component for changing user password with current password verification.
+
+**RESPONSIBILITIES**
+- Render current password, new password, and confirm password fields
+- Handle password change submission
+- Display validation errors
+- Enforce password strength requirements
+- Show success confirmation after password change
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-003, NFR-SEC-001
+- SDS: SDS-DES-PRES-004, SDS-FLW-003
+- CAS: CAS-DC-002, CAS-IC-005
+- CIS: DC-USER-003
+
+---
+
+#### CL-FE-USER-005
+
+**TITLE**
+UserAdminPanel Component Class
+
+**DESCRIPTION**
+Administrative panel component for user account management operations.
+
+**RESPONSIBILITIES**
+- Display user administration controls
+- Handle account status activation/deactivation
+- Support user deletion with confirmation
+- Show administrative actions for authorized users
+- Display user account management options
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-PRES-004, SDS-FLW-004, SDS-ERR-USER-001
+- CAS: CAS-MOD-PRES-004, CAS-INT-API-003
+- CIS: DC-USER-005
+
+---
+
+#### CL-FE-AUTHZ-001
+
+**TITLE**
+ProtectedRoute Component Class
+
+**DESCRIPTION**
+Route guard component that enforces authentication and authorization requirements.
+
+**RESPONSIBILITIES**
+- Check authentication status before rendering protected components
+- Verify user permissions for protected resources
+- Redirect unauthorized users to appropriate pages
+- Handle account status validation
+- Display authorization error messages
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-006, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007
+- CIS: DC-AUTH-003, DC-USER-004
 
 ---
 
@@ -907,6 +1110,56 @@ Service class for comment operations.
 
 ---
 
+#### CL-BE-USER-001
+
+**TITLE**
+UserService Class
+
+**DESCRIPTION**
+Service class for user profile management and user administration operations.
+
+**RESPONSIBILITIES**
+- Retrieve user profile information
+- Update user profile with authorization checks
+- Change user password with current password verification
+- List all users with pagination and search
+- Update user account status
+- Handle user deletion (soft and hard delete)
+- Enforce username and email uniqueness constraints
+- Coordinate with authorization service for permission checks
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004
+- CAS: CAS-MOD-APP-005, CAS-IC-005, CAS-INT-API-003
+- CIS: DC-USER-001, DC-USER-002, DC-USER-003, DC-USER-005
+
+---
+
+#### CL-BE-AUTHZ-001
+
+**TITLE**
+AuthorizationService Class
+
+**DESCRIPTION**
+Service class for authorization checks and permission validation.
+
+**RESPONSIBILITIES**
+- Validate user permissions for protected operations
+- Check resource ownership (users can only edit their own profiles)
+- Verify administrative privileges for admin-only operations
+- Validate account status independently of session validity
+- Coordinate with authentication service for session validation
+- Return authorization decisions with specific denial reasons
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-MOD-APP-006, CAS-DC-006, CAS-TC-007, CAS-INT-API-003
+- CIS: DC-AUTH-003, DC-USER-004
+
+---
+
 ### 3.3 Functions
 
 #### FN-FE-HOOK-001
@@ -969,6 +1222,153 @@ function useComments(issueId: number): UseCommentsReturn
 - SDS: SDS-DES-FE-003
 - CAS: CAS-AC-005
 - CIS: N/A
+
+---
+
+#### FN-FE-HOOK-004
+
+**TITLE**
+useUsers Hook Function
+
+**DESCRIPTION**
+Custom hook for accessing user state and actions.
+
+**SIGNATURE**
+```typescript
+function useUsers(): UseUsersReturn
+```
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007
+- SDS: SDS-DES-PRES-004
+- CAS: CAS-AC-005
+- CIS: DC-USER-001, DC-USER-002
+
+---
+
+#### FN-FE-SERVICE-001
+
+**TITLE**
+getUserProfile Function
+
+**DESCRIPTION**
+Service function to retrieve user profile information.
+
+**SIGNATURE**
+```typescript
+function getUserProfile(userId: number): Promise<UserProfile>
+```
+
+**TRACE**
+- SRS: FR-USER-001
+- SDS: SDS-INT-PRES-001
+- CAS: CAS-INT-PRES-002, CAS-INT-API-001
+- CIS: DC-USER-002
+
+---
+
+#### FN-FE-SERVICE-002
+
+**TITLE**
+updateUserProfile Function
+
+**DESCRIPTION**
+Service function to update user profile information.
+
+**SIGNATURE**
+```typescript
+function updateUserProfile(userId: number, profileData: UserProfileUpdate): Promise<UserProfile>
+```
+
+**TRACE**
+- SRS: FR-USER-004
+- SDS: SDS-INT-PRES-001, SDS-FLW-003
+- CAS: CAS-INT-PRES-002, CAS-INT-API-001
+- CIS: DC-USER-002
+
+---
+
+#### FN-FE-SERVICE-003
+
+**TITLE**
+changePassword Function
+
+**DESCRIPTION**
+Service function to change user password with current password verification.
+
+**SIGNATURE**
+```typescript
+function changePassword(currentPassword: string, newPassword: string): Promise<void>
+```
+
+**TRACE**
+- SRS: FR-USER-005
+- SDS: SDS-INT-PRES-001, SDS-FLW-003
+- CAS: CAS-INT-PRES-002, CAS-INT-API-001
+- CIS: DC-USER-003
+
+---
+
+#### FN-FE-SERVICE-004
+
+**TITLE**
+listUsers Function
+
+**DESCRIPTION**
+Service function to retrieve list of all users with search capabilities.
+
+**SIGNATURE**
+```typescript
+function listUsers(search?: string, skip?: number, limit?: number): Promise<UserList>
+```
+
+**TRACE**
+- SRS: FR-USER-002, FR-USER-003
+- SDS: SDS-INT-PRES-001, SDS-DES-APP-005
+- CAS: CAS-INT-PRES-002, CAS-INT-API-001
+- CIS: DC-USER-005
+
+---
+
+#### FN-FE-SERVICE-005
+
+**TITLE**
+deleteUserAccount Function
+
+**DESCRIPTION**
+Service function to delete user account with confirmation.
+
+**SIGNATURE**
+```typescript
+function deleteUserAccount(userId: number, hardDelete?: boolean): Promise<void>
+```
+
+**TRACE**
+- SRS: FR-USER-007
+- SDS: SDS-INT-PRES-001, SDS-FLW-004
+- CAS: CAS-INT-PRES-002, CAS-INT-API-001
+- CIS: DC-USER-005
+
+---
+
+#### FN-FE-AUTHZ-001
+
+**TITLE**
+checkPermission Function
+
+**DESCRIPTION**
+Authorization utility function to check user permissions for operations.
+
+**SIGNATURE**
+```typescript
+function checkPermission(user: User, resource: string, action: string): boolean
+```
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007
+- CIS: DC-AUTH-003, DC-USER-004
 
 ---
 
@@ -1245,6 +1645,174 @@ def create_comment(id: int, comment_data: CommentCreate, current_user: User = De
 
 ---
 
+#### FN-BE-API-010
+
+**TITLE**
+get_user_profile Function
+
+**DESCRIPTION**
+API endpoint for retrieving user profile information.
+
+**SIGNATURE**
+```python
+def get_user_profile(id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserProfile
+```
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-ERR-AUTH-001
+- CAS: CAS-IC-001, CAS-IC-005, CAS-INT-API-003
+- STS: STS-TC-INT-012
+
+---
+
+#### FN-BE-API-011
+
+**TITLE**
+update_user_profile Function
+
+**DESCRIPTION**
+API endpoint for updating user profile information.
+
+**SIGNATURE**
+```python
+def update_user_profile(id: int, profile_data: UserProfileUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserProfile
+```
+
+**TRACE**
+- SRS: FR-USER-004, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-ERR-USER-001
+- CAS: CAS-IC-001, CAS-IC-005, CAS-INT-API-003
+- STS: STS-TC-INT-013
+
+---
+
+#### FN-BE-API-012
+
+**TITLE**
+change_password Function
+
+**DESCRIPTION**
+API endpoint for changing user password with current password verification.
+
+**SIGNATURE**
+```python
+def change_password(password_data: PasswordChange, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict
+```
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-003, NFR-SEC-001
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-ERR-USER-001
+- CAS: CAS-IC-001, CAS-IC-005, CAS-INT-API-003
+- STS: STS-TC-INT-014
+
+---
+
+#### FN-BE-API-013
+
+**TITLE**
+list_users Function
+
+**DESCRIPTION**
+API endpoint for listing all users with search and pagination.
+
+**SIGNATURE**
+```python
+def list_users(search: Optional[str], skip: int, limit: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> List[User]
+```
+
+**TRACE**
+- SRS: FR-USER-002, FR-USER-003
+- SDS: SDS-DES-APP-005
+- CAS: CAS-IC-001, CAS-IC-005
+- STS: STS-TC-INT-015
+
+---
+
+#### FN-BE-API-014
+
+**TITLE**
+update_user_status Function
+
+**DESCRIPTION**
+API endpoint for updating user account status (admin only).
+
+**SIGNATURE**
+```python
+def update_user_status(id: int, status_data: UserStatusUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> User
+```
+
+**TRACE**
+- SRS: FR-USER-006, NFR-SEC-003
+- SDS: SDS-DES-APP-005, SDS-ERR-AUTH-001, SDS-ERR-USER-001
+- CAS: CAS-IC-001, CAS-IC-005, CAS-INT-API-003
+- STS: STS-TC-INT-016
+
+---
+
+#### FN-BE-API-015
+
+**TITLE**
+delete_user Function
+
+**DESCRIPTION**
+API endpoint for deleting user account with soft/hard delete option.
+
+**SIGNATURE**
+```python
+def delete_user(id: int, hard_delete: bool = False, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict
+```
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-004, SDS-ERR-USER-001
+- CAS: CAS-IC-001, CAS-IC-005, CAS-INT-API-003
+- STS: STS-TC-INT-017
+
+---
+
+#### FN-BE-AUTHZ-001
+
+**TITLE**
+check_user_permission Function
+
+**DESCRIPTION**
+Authorization function to check if user can perform operation on resource.
+
+**SIGNATURE**
+```python
+def check_user_permission(user: User, resource: str, resource_id: int, action: str) -> bool
+```
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007, CAS-INT-API-003
+- CIS: DC-AUTH-003, DC-USER-004
+
+---
+
+#### FN-BE-AUTHZ-002
+
+**TITLE**
+verify_account_status Function
+
+**DESCRIPTION**
+Authorization function to verify account status independently of session validity.
+
+**SIGNATURE**
+```python
+def verify_account_status(user: User) -> bool
+```
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-006, BR-AUTH-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007
+- CIS: DC-AUTH-003, DC-USER-004
+
+---
+
 ### 3.4 Files
 
 #### FL-FE-001
@@ -1372,6 +1940,134 @@ Issue state slice with reducer and actions.
 - SDS: SDS-DES-FE-003
 - CAS: CAS-AC-005, CAS-DC-005
 - CIS: DC-STATE-001
+
+---
+
+#### FL-FE-009
+
+**PATH**
+`src/frontend/services/user.service.ts`
+
+**DESCRIPTION**
+Service for user management API calls.
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007
+- SDS: SDS-INT-PRES-001
+- CAS: CAS-INT-PRES-002, CAS-INT-API-001
+- CIS: DC-USER-001, DC-USER-002, DC-USER-005
+
+---
+
+#### FL-FE-010
+
+**PATH**
+`src/frontend/store/userSlice.ts`
+
+**DESCRIPTION**
+User state slice with reducer and actions for user management.
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007
+- SDS: SDS-DES-PRES-004
+- CAS: CAS-AC-005, CAS-DC-005
+- CIS: DC-USER-001, DC-USER-002
+
+---
+
+#### FL-FE-011
+
+**PATH**
+`src/frontend/components/auth/ProtectedRoute.tsx`
+
+**DESCRIPTION**
+Route guard component for authentication and authorization.
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007
+- CIS: DC-AUTH-003, DC-USER-004
+
+---
+
+#### FL-FE-012
+
+**PATH**
+`src/frontend/views/UserProfilePage.tsx`
+
+**DESCRIPTION**
+Page component for viewing and editing user profile.
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, UI-USER-001
+- SDS: SDS-DES-PRES-004, SDS-FLW-003
+- CAS: CAS-MOD-PRES-004, CAS-INT-API-003
+- CIS: DC-USER-002
+
+---
+
+#### FL-FE-013
+
+**PATH**
+`src/frontend/views/UserListPage.tsx`
+
+**DESCRIPTION**
+Page component for displaying list of users with search.
+
+**TRACE**
+- SRS: FR-USER-002, FR-USER-003, UI-USER-002
+- SDS: SDS-DES-PRES-004, SDS-DES-APP-005
+- CAS: CAS-MOD-PRES-004, CAS-IC-005
+- CIS: DC-USER-005
+
+---
+
+#### FL-FE-014
+
+**PATH**
+`src/frontend/components/user/UserForm.tsx`
+
+**DESCRIPTION**
+Form component for editing user profile information.
+
+**TRACE**
+- SRS: FR-USER-004, UI-USER-001
+- SDS: SDS-DES-PRES-004, SDS-XCUT-VAL-001
+- CAS: CAS-DC-004, CAS-IC-005
+- CIS: DC-USER-002
+
+---
+
+#### FL-FE-015
+
+**PATH**
+`src/frontend/components/user/ChangePasswordForm.tsx`
+
+**DESCRIPTION**
+Form component for changing user password.
+
+**TRACE**
+- SRS: FR-USER-005, UI-USER-001
+- SDS: SDS-DES-PRES-004, SDS-FLW-003
+- CAS: CAS-DC-002, CAS-IC-005
+- CIS: DC-USER-003
+
+---
+
+#### FL-FE-016
+
+**PATH**
+`src/frontend/components/user/UserAdminPanel.tsx`
+
+**DESCRIPTION**
+Administrative panel component for user account management.
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, UI-USER-002
+- SDS: SDS-DES-PRES-004, SDS-FLW-004
+- CAS: CAS-MOD-PRES-004, CAS-INT-API-003
+- CIS: DC-USER-005
 
 ---
 
@@ -1694,5 +2390,88 @@ Common FastAPI dependencies.
 - STS: STS-TC-INT-003
 
 ---
+
+#### FL-BE-021
+
+**PATH**
+`src/backend/app/services/user_service.py`
+
+**DESCRIPTION**
+User management service implementation.
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004
+- CAS: CAS-MOD-APP-005, CAS-IC-005, CAS-INT-API-003
+- CIS: DC-USER-001, DC-USER-002, DC-USER-003, DC-USER-005
+
+---
+
+#### FL-BE-022
+
+**PATH**
+`src/backend/app/services/authz_service.py`
+
+**DESCRIPTION**
+Authorization service implementation.
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-MOD-APP-006, CAS-DC-006, CAS-TC-007, CAS-INT-API-003
+- CIS: DC-AUTH-003, DC-USER-004
+
+---
+
+#### FL-BE-023
+
+**PATH**
+`src/backend/app/api/users.py`
+
+**DESCRIPTION**
+User management API route handlers.
+
+**TRACE**
+- SRS: API-USER-001
+- SDS: SDS-DES-APP-005, SDS-INT-API-001
+- CAS: CAS-IC-001, CAS-IC-005, CAS-INT-API-003
+- STS: STS-TC-INT-012 through STS-TC-INT-017
+
+---
+
+#### FL-BE-024
+
+**PATH**
+`src/backend/app/schemas/user.py`
+
+**DESCRIPTION**
+User-related Pydantic schemas with soft delete support.
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002, BR-USER-003, DATA-USER-001
+- SDS: SDS-XCUT-VAL-001, SDS-DES-DATA-001
+- CAS: CAS-DC-004, CAS-INT-002, CAS-INT-DATA-001
+- CIS: DC-ERROR-002
+
+---
+
+#### FL-BE-025
+
+**PATH**
+`src/backend/app/models/user.py`
+
+**DESCRIPTION**
+User ORM model with soft delete support.
+
+**TRACE**
+- SRS: FR-AUTH-001, FR-USER-007, DATA-USER-001
+- SDS: SDS-DES-DATA-001, SDS-DES-APP-005
+- CAS: CAS-AC-007, CAS-INT-DATA-001
+- CIS: DC-DATA-001, DC-DATA-002, DC-USER-005
+
+---
+
+**END OF CSS DOCUMENT**
+
 
 **END OF CSS DOCUMENT**

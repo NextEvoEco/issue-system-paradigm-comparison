@@ -43,27 +43,56 @@ echo "[INFO] Using package manager: $PACKAGE_MANAGER"
 echo ""
 
 # Check if port 5173 is already in use
-if command -v netstat >/dev/null 2>&1; then
-    if netstat -ano | grep ":5173" | grep "LISTENING" > /dev/null 2>&1; then
-        echo "[WARNING] Port 5173 is already in use"
-        echo "[INFO] Attempting to stop existing server..."
+check_and_kill_port() {
+    local port=$1
+    local port_in_use=false
 
-        # Try to find and kill the process using port 5173
-        if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "win32" || -n "$MSYSTEM" ]]; then
-            # Windows
-            netstat -ano | grep ":5173" | grep "LISTENING" | awk '{print $5}' | sort -u | while read pid; do
-                taskkill //F //PID "$pid" 2>/dev/null || true
+    # Detect OS and use appropriate command to check port
+    if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "win32" || -n "$MSYSTEM" ]]; then
+        # Windows (Git Bash/MINGW)
+        if netstat -ano | grep ":$port" | grep "LISTENING" > /dev/null 2>&1; then
+            port_in_use=true
+            echo "[WARNING] Port $port is already in use"
+            echo "[INFO] Attempting to stop existing server..."
+
+            # Kill processes using the port
+            netstat -ano | grep ":$port" | grep "LISTENING" | awk '{print $5}' | sort -u | while read pid; do
+                if [ -n "$pid" ]; then
+                    taskkill //F //PID "$pid" 2>/dev/null || true
+                fi
             done
-        else
-            # Unix/Linux/macOS
-            lsof -ti:5173 | xargs kill -9 2>/dev/null || true
         fi
+    else
+        # Unix/Linux/macOS
+        if command -v lsof >/dev/null 2>&1; then
+            if lsof -ti:$port > /dev/null 2>&1; then
+                port_in_use=true
+                echo "[WARNING] Port $port is already in use"
+                echo "[INFO] Attempting to stop existing server..."
 
+                # Kill processes using the port
+                lsof -ti:$port | xargs kill -9 2>/dev/null || true
+            fi
+        elif command -v netstat >/dev/null 2>&1; then
+            # Fallback to netstat for systems without lsof (Linux only)
+            if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+                if netstat -tuln | grep ":$port " > /dev/null 2>&1; then
+                    port_in_use=true
+                    echo "[WARNING] Port $port is already in use"
+                    echo "[INFO] Please manually stop the process using port $port"
+                fi
+            fi
+        fi
+    fi
+
+    if [ "$port_in_use" = true ]; then
         sleep 2
-        echo "[INFO] Existing server stopped"
+        echo "[INFO] Port $port check completed"
         echo ""
     fi
-fi
+}
+
+check_and_kill_port 5173
 
 # Start dev server
 echo "[INFO] Starting Vite development server..."

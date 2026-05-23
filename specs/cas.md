@@ -1,14 +1,14 @@
 ---
 id: r02-cas
 document: Coding Architecture Specification (CAS)
-version: 2.0
+version: 2.1
 status: Draft
 author: Spark Tsai
 created: 2026-05-21
-updated: 2026-05-21
-srs_version: 1.0
+updated: 2026-05-23
+srs_version: 1.1
 srs_id: s01-srs
-sds_version: 2.0
+sds_version: 2.1
 sds_id: s02-sds
 ---
 
@@ -36,10 +36,11 @@ sds_id: s02-sds
 
 ## Change History
 
-| Version | Date       | Author     | Description                        |
-| ------- | ---------- | ---------- | ---------------------------------- |
-| 2.0     | 2026-05-21 | Spark Tsai | Refactored to v2.1 template format |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial CAS for Issue System       |
+| Version | Date       | Author     | Description                                    |
+| ------- | ---------- | ---------- | ---------------------------------------------- |
+| 2.1     | 2026-05-23 | Spark Tsai | Added User Management architecture constraints |
+| 2.0     | 2026-05-21 | Spark Tsai | Refactored to v2.1 template format             |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial CAS for Issue System                   |
 
 ---
 
@@ -82,8 +83,8 @@ The CAS excludes:
 
 | Document      | Location                           |
 | ------------- | ---------------------------------- |
-| SRS v1.0      | specs/srs.md                       |
-| SDS v2.0      | specs/sds.md                       |
+| SRS v1.1      | specs/srs.md                       |
+| SDS v2.1      | specs/sds.md                       |
 | Configuration | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
@@ -207,6 +208,22 @@ The **API Integration Module** encapsulates all HTTP communication with the back
 
 ---
 
+#### CAS-MOD-PRES-004
+
+**DESCRIPTION**
+The **User Management Module** in the presentation layer encompasses all user interface components for user profile viewing and editing, password changes, user listing and searching, and user administration. This module provides the visual interface for users to manage their own profiles and for administrators to manage user accounts.
+
+**DEPENDENCIES**
+- Depends on: API Integration Module (CAS-MOD-PRES-003) for backend communication
+- Depends on: State Management Module (CAS-MOD-PRES-002) for application state
+- Used by: Navigation/Routing Module (not specified here)
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007
+- SDS: SDS-DES-APP-005, SDS-DES-PRES-001, SDS-DES-PRES-003
+
+---
+
 ### 3.2 Application Layer Modules
 
 #### CAS-MOD-APP-001
@@ -263,11 +280,45 @@ The **API Layer Module** provides the RESTful API interface for the application,
 - Depends on: Authentication Service Module (CAS-MOD-APP-001)
 - Depends on: Issue Service Module (CAS-MOD-APP-002)
 - Depends on: Comment Service Module (CAS-MOD-APP-003)
+- Depends on: User Management Service Module (CAS-MOD-APP-005)
+- Depends on: Authorization Service Module (CAS-MOD-APP-006)
 - Integrates with: Frontend API Integration Module (CAS-MOD-PRES-003)
 
 **TRACE**
-- SRS: API-AUTH-001, API-ISSUE-001, API-COMMENT-001, NFR-SEC-003
+- SRS: API-AUTH-001, API-ISSUE-001, API-COMMENT-001, API-USER-001, NFR-SEC-003
 - SDS: SDS-DES-APP-004, SDS-INT-API-001
+
+---
+
+#### CAS-MOD-APP-005
+
+**DESCRIPTION**
+The **User Management Service Module** handles all user profile management and user administration business logic including profile updates, password changes, user listing, searching, and account lifecycle management. This module enforces user-related business rules, coordinates profile operations, and manages user account status transitions.
+
+**DEPENDENCIES**
+- Depends on: Data Access Module (CAS-MOD-DATA-001) for user data operations
+- Depends on: Authorization Service Module (CAS-MOD-APP-006) for permission checks
+- Used by: API Layer (CAS-MOD-APP-004) via dependency injection
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004, SDS-ERR-USER-001
+
+---
+
+#### CAS-MOD-APP-006
+
+**DESCRIPTION**
+The **Authorization Service Module** separates authorization (access control) from authentication (identity verification), implementing centralized permission checks, role-based access control, and resource ownership validation. This module enforces authorization rules independent of session validity and account status.
+
+**DEPENDENCIES**
+- Depends on: Authentication Service Module (CAS-MOD-APP-001) for session validation
+- Depends on: Data Access Module (CAS-MOD-DATA-001) for user account queries
+- Used by: All business logic service modules requiring authorization checks
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
 
 ---
 
@@ -494,6 +545,29 @@ All state updates MUST follow the reducer pattern with immutable updates, ensuri
 
 ---
 
+#### CAS-DC-006
+
+**TYPE**
+Authorization/Authentication Separation
+
+**DESCRIPTION**
+Authorization (access control) MUST be separated from authentication (identity verification) into distinct service modules with clear responsibility boundaries.
+
+**CONSTRAINT**
+- Authentication Service (CAS-MOD-APP-001) handles identity verification only
+- Authorization Service (CAS-MOD-APP-006) handles access control decisions
+- Authorization checks occur independently of session validity
+- Account status validation integrated into authorization decisions
+- No authorization logic in authentication service
+- No authentication logic in authorization service
+- All protected operations route through authorization service
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006
+
+---
+
 ### 4.3 Technology Constraints (TC)
 
 #### CAS-TC-001
@@ -624,6 +698,28 @@ All database operations MUST use SQLAlchemy ORM models, not raw SQL queries.
 
 ---
 
+#### CAS-TC-007
+
+**TYPE**
+Account Status Validation
+
+**DESCRIPTION**
+Account status MUST be validated independently of session validity on all protected operations, ensuring inactive accounts cannot access resources.
+
+**CONSTRAINT**
+- Account status validated on every protected request
+- Account status validation independent of session validity
+- Inactive accounts return 403 Forbidden (not 401 Unauthorized)
+- Account status changes terminate active sessions
+- Status validation occurs through Authorization Service
+- No bypassing status checks for valid sessions
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-006, BR-AUTH-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006, SDS-ERR-AUTH-001
+
+---
+
 ### 4.4 Integration Constraints (IC)
 
 #### CAS-IC-001
@@ -714,6 +810,29 @@ All multi-step operations MUST be wrapped in database transactions to ensure dat
 
 ---
 
+#### CAS-IC-005
+
+**TYPE**
+User Management API Conventions
+
+**DESCRIPTION**
+User management endpoints MUST follow specific conventions for profile operations, password changes, and administrative functions.
+
+**CONSTRAINT**
+- Profile updates require authorization check (self or admin)
+- Password changes require current password verification
+- Account status updates restricted to administrators
+- User deletion requires explicit confirmation
+- Soft delete by default, hard delete with explicit parameter
+- User listing supports pagination and search parameters
+- Email uniqueness enforced at database and API levels
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, API-USER-001
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004, SDS-ERR-USER-001
+
+---
+
 ## 5. Interface Architecture
 
 > This section defines **boundary-level interaction rules only**.
@@ -772,6 +891,29 @@ All API request bodies MUST be defined in Pydantic schemas with field validation
 **TRACE**
 - SRS: BR-ISSUE-001 to BR-ISSUE-003, BR-AUTH-001, BR-AUTH-002
 - SDS: SDS-XCUT-VAL-001
+
+---
+
+#### CAS-INT-API-003
+
+**TYPE**
+User Management Authorization Contract
+
+**DESCRIPTION**
+User management endpoints MUST implement authorization checks based on user ownership and administrative privileges.
+
+**CONTRACT**
+- Profile view operations require authentication or admin privilege
+- Profile update operations require ownership or admin privilege
+- Password change operations require ownership only
+- Account status updates require admin privilege only
+- User deletion requires ownership or admin privilege
+- Administrative operations validate user role before execution
+- Resource ownership validation for self-service operations
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-DES-APP-006, SDS-ERR-AUTH-001
 
 ---
 
@@ -849,61 +991,69 @@ All database tables MUST be defined as SQLAlchemy ORM models with explicit colum
 
 ### A.1 CAS to SRS Traceability
 
-| CAS ID           | Description                 | Satisfied SRS IDs                               |
-| ---------------- | --------------------------- | ----------------------------------------------- |
-| CAS-AC-001       | Separated Frontend/Backend  | NFR-PORT-001                                    |
-| CAS-AC-002       | Layered Architecture        | NFR-MAINT-001                                   |
-| CAS-AC-003       | Stateless Backend           | SRS 2.5                                         |
-| CAS-AC-004       | Component-Based Frontend    | NFR-MAINT-001, NFR-USB-001                      |
-| CAS-DC-001       | Session-Based Auth          | FR-AUTH-001~004, NFR-SEC-002                    |
-| CAS-DC-002       | Password Hashing            | FR-AUTH-001, NFR-SEC-001                        |
-| CAS-DC-003       | Exception-Based Errors      | NFR-USB-001, NFR-REL-001                        |
-| CAS-DC-004       | Schema-Based Validation     | BR-ISSUE-001~003, BR-AUTH-001~002               |
-| CAS-DC-005       | Reducer Pattern             | FR-ISSUE-006, FR-ISSUE-007                      |
-| CAS-TC-001       | TypeScript Strict Mode      | NFR-MAINT-001                                   |
-| CAS-TC-002       | React Functional Components | NFR-MAINT-001                                   |
-| CAS-TC-003       | Tailwind CSS                | NFR-USB-002                                     |
-| CAS-TC-004       | Python Type Hints           | NFR-MAINT-001                                   |
-| CAS-TC-005       | FastAPI Dependencies        | NFR-SEC-003, NFR-REL-002                        |
-| CAS-TC-006       | SQLAlchemy ORM              | NFR-REL-002                                     |
-| CAS-IC-001       | RESTful API                 | API-AUTH-001, API-ISSUE-001, API-COMMENT-001    |
-| CAS-IC-002       | CORS Configuration          | NFR-PORT-001                                    |
-| CAS-IC-003       | Axios Client                | FR-AUTH-003, NFR-SEC-002                        |
-| CAS-IC-004       | Database Transactions       | NFR-REL-002                                     |
-| CAS-INT-API-001  | Standard Response Format    | NFR-USB-001                                     |
-| CAS-INT-API-002  | Request Schema Definition   | BR-ISSUE-001~003, BR-AUTH-001~002               |
-| CAS-INT-PRES-001 | Component Props Interface   | NFR-MAINT-001                                   |
-| CAS-INT-PRES-002 | Service Interface           | NFR-MAINT-001                                   |
-| CAS-INT-DATA-001 | ORM Model Definition        | DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001 |
+| CAS ID           | Description                   | Satisfied SRS IDs                               |
+| ---------------- | ----------------------------- | ----------------------------------------------- |
+| CAS-AC-001       | Separated Frontend/Backend    | NFR-PORT-001                                    |
+| CAS-AC-002       | Layered Architecture          | NFR-MAINT-001                                   |
+| CAS-AC-003       | Stateless Backend             | SRS 2.5                                         |
+| CAS-AC-004       | Component-Based Frontend      | NFR-MAINT-001, NFR-USB-001                      |
+| CAS-DC-001       | Session-Based Auth            | FR-AUTH-001~004, NFR-SEC-002                    |
+| CAS-DC-002       | Password Hashing              | FR-AUTH-001, NFR-SEC-001                        |
+| CAS-DC-003       | Exception-Based Errors        | NFR-USB-001, NFR-REL-001                        |
+| CAS-DC-004       | Schema-Based Validation       | BR-ISSUE-001~003, BR-AUTH-001~002               |
+| CAS-DC-005       | Reducer Pattern               | FR-ISSUE-006, FR-ISSUE-007                      |
+| CAS-DC-006       | AuthN/AuthZ Separation        | FR-AUTH-003, FR-USER-004~007, NFR-SEC-003       |
+| CAS-TC-001       | TypeScript Strict Mode        | NFR-MAINT-001                                   |
+| CAS-TC-002       | React Functional Components   | NFR-MAINT-001                                   |
+| CAS-TC-003       | Tailwind CSS                  | NFR-USB-002                                     |
+| CAS-TC-004       | Python Type Hints             | NFR-MAINT-001                                   |
+| CAS-TC-005       | FastAPI Dependencies          | NFR-SEC-003, NFR-REL-002                        |
+| CAS-TC-006       | SQLAlchemy ORM                | NFR-REL-002                                     |
+| CAS-TC-007       | Account Status Validation     | FR-AUTH-003, FR-USER-006, BR-AUTH-003           |
+| CAS-IC-001       | RESTful API                   | API-AUTH-001, API-ISSUE-001, API-COMMENT-001    |
+| CAS-IC-002       | CORS Configuration            | NFR-PORT-001                                    |
+| CAS-IC-003       | Axios Client                  | FR-AUTH-003, NFR-SEC-002                        |
+| CAS-IC-004       | Database Transactions         | NFR-REL-002                                     |
+| CAS-IC-005       | User Management API           | FR-USER-004~007, API-USER-001                   |
+| CAS-INT-API-001  | Standard Response Format      | NFR-USB-001                                     |
+| CAS-INT-API-002  | Request Schema Definition     | BR-ISSUE-001~003, BR-AUTH-001~002               |
+| CAS-INT-API-003  | User Management Authorization | FR-USER-004~007, NFR-SEC-003, NFR-SEC-004       |
+| CAS-INT-PRES-001 | Component Props Interface     | NFR-MAINT-001                                   |
+| CAS-INT-PRES-002 | Service Interface             | NFR-MAINT-001                                   |
+| CAS-INT-DATA-001 | ORM Model Definition          | DATA-ISSUE-001, DATA-USER-001, DATA-COMMENT-001 |
 
 ### A.2 CAS to SDS Traceability
 
-| CAS ID           | Description                 | Satisfied SDS IDs                                          |
-| ---------------- | --------------------------- | ---------------------------------------------------------- |
-| CAS-AC-001       | Separated Frontend/Backend  | SDS-OVW-001, SDS-OVW-003                                   |
-| CAS-AC-002       | Layered Architecture        | SDS-OVW-001, SDS-DES-PRES-*, SDS-DES-APP-*, SDS-DES-DATA-* |
-| CAS-AC-003       | Stateless Backend           | SDS-DES-APP-001, SDS-DES-APP-004                           |
-| CAS-AC-004       | Component-Based Frontend    | SDS-DES-PRES-002, SDS-DES-PRES-003                         |
-| CAS-DC-001       | Session-Based Auth          | SDS-DES-APP-001, SDS-XCUT-SEC-001                          |
-| CAS-DC-002       | Password Hashing            | SDS-XCUT-SEC-001                                           |
-| CAS-DC-003       | Exception-Based Errors      | SDS-ERR-PRES-001, SDS-ERR-APP-001, SDS-ERR-DATA-001        |
-| CAS-DC-004       | Schema-Based Validation     | SDS-XCUT-VAL-001                                           |
-| CAS-DC-005       | Reducer Pattern             | SDS-DES-PRES-004                                           |
-| CAS-TC-001       | TypeScript Strict Mode      | SDS-OVW-002, SDS-DES-PRES-001                              |
-| CAS-TC-002       | React Functional Components | SDS-DES-PRES-002                                           |
-| CAS-TC-003       | Tailwind CSS                | SDS-OVW-002                                                |
-| CAS-TC-004       | Python Type Hints           | SDS-DES-APP-001, SDS-DES-APP-004                           |
-| CAS-TC-005       | FastAPI Dependencies        | SDS-DES-APP-004, SDS-INT-API-001                           |
-| CAS-TC-006       | SQLAlchemy ORM              | SDS-DES-DATA-001, SDS-INT-DATA-001                         |
-| CAS-IC-001       | RESTful API                 | SDS-INT-API-001                                            |
-| CAS-IC-002       | CORS Configuration          | SDS-XCUT-CORS-001                                          |
-| CAS-IC-003       | Axios Client                | SDS-INT-PRES-001, SDS-ERR-PRES-001                         |
-| CAS-IC-004       | Database Transactions       | SDS-DES-DATA-001, SDS-ERR-DATA-001                         |
-| CAS-INT-API-001  | Standard Response Format    | SDS-INT-API-001                                            |
-| CAS-INT-API-002  | Request Schema Definition   | SDS-XCUT-VAL-001                                           |
-| CAS-INT-PRES-001 | Component Props Interface   | SDS-DES-PRES-002                                           |
-| CAS-INT-PRES-002 | Service Interface           | SDS-INT-PRES-001                                           |
-| CAS-INT-DATA-001 | ORM Model Definition        | SDS-DES-DATA-001, SDS-INT-DATA-001                         |
+| CAS ID           | Description                   | Satisfied SDS IDS                                           |
+| ---------------- | ----------------------------- | ----------------------------------------------------------- |
+| CAS-AC-001       | Separated Frontend/Backend    | SDS-OVW-001, SDS-OVW-003                                    |
+| CAS-AC-002       | Layered Architecture          | SDS-OVW-001, SDS-DES-PRES-*, SDS-DES-APP-*, SDS-DES-DATA-*  |
+| CAS-AC-003       | Stateless Backend             | SDS-DES-APP-001, SDS-DES-APP-004                            |
+| CAS-AC-004       | Component-Based Frontend      | SDS-DES-PRES-002, SDS-DES-PRES-003                          |
+| CAS-DC-001       | Session-Based Auth            | SDS-DES-APP-001, SDS-XCUT-SEC-001                           |
+| CAS-DC-002       | Password Hashing              | SDS-XCUT-SEC-001                                            |
+| CAS-DC-003       | Exception-Based Errors        | SDS-ERR-PRES-001, SDS-ERR-APP-001, SDS-ERR-DATA-001         |
+| CAS-DC-004       | Schema-Based Validation       | SDS-XCUT-VAL-001                                            |
+| CAS-DC-005       | Reducer Pattern               | SDS-DES-PRES-004                                            |
+| CAS-DC-006       | AuthN/AuthZ Separation        | SDS-DES-APP-004, SDS-DES-APP-006                            |
+| CAS-TC-001       | TypeScript Strict Mode        | SDS-OVW-002, SDS-DES-PRES-001                               |
+| CAS-TC-002       | React Functional Components   | SDS-DES-PRES-002                                            |
+| CAS-TC-003       | Tailwind CSS                  | SDS-OVW-002                                                 |
+| CAS-TC-004       | Python Type Hints             | SDS-DES-APP-001, SDS-DES-APP-004                            |
+| CAS-TC-005       | FastAPI Dependencies          | SDS-DES-APP-004, SDS-INT-API-001                            |
+| CAS-TC-006       | SQLAlchemy ORM                | SDS-DES-DATA-001, SDS-INT-DATA-001                          |
+| CAS-TC-007       | Account Status Validation     | SDS-DES-APP-004, SDS-DES-APP-006, SDS-ERR-AUTH-001          |
+| CAS-IC-001       | RESTful API                   | SDS-INT-API-001                                             |
+| CAS-IC-002       | CORS Configuration            | SDS-XCUT-CORS-001                                           |
+| CAS-IC-003       | Axios Client                  | SDS-INT-PRES-001, SDS-ERR-PRES-001                          |
+| CAS-IC-004       | Database Transactions         | SDS-DES-DATA-001, SDS-ERR-DATA-001                          |
+| CAS-IC-005       | User Management API           | SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004, SDS-ERR-USER-001 |
+| CAS-INT-API-001  | Standard Response Format      | SDS-INT-API-001                                             |
+| CAS-INT-API-002  | Request Schema Definition     | SDS-XCUT-VAL-001                                            |
+| CAS-INT-API-003  | User Management Authorization | SDS-DES-APP-005, SDS-DES-APP-006, SDS-ERR-AUTH-001          |
+| CAS-INT-PRES-001 | Component Props Interface     | SDS-DES-PRES-002                                            |
+| CAS-INT-PRES-002 | Service Interface             | SDS-INT-PRES-001                                            |
+| CAS-INT-DATA-001 | ORM Model Definition          | SDS-DES-DATA-001, SDS-INT-DATA-001                          |
 
 ---
 

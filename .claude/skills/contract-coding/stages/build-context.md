@@ -45,25 +45,19 @@ Generate task.md and boundary.md as single source of truth for all execution sta
 Config: `skills/contract-coding/config.yaml`
 
 ```yaml
-specs:
-  path: "specs"
-  language: "zh-TW"  # Supported: en, zh-TW, zh-CN, ja, ko, es, fr, de, pt, ru, ar, hi, it, nl, pl, tr, vi, th, id
-
 project:
-  mode:
-    type: "fullstack"  # fullstack | frontend | backend | separated
-    single:
-      source:
-        path: "src"
-        language: "typescript"
-      tests:
-        path: "tests"
-        language: "vitest"
   task:
-    path: "tasks"
+    path: "tasks/{task-id}"
+    filename:
+      task: "task.md"
+      boundary: "boundary.md"
+
+specs:
+  language: "en"  # Content language for task.md and boundary.md
 ```
 
-**Language Configuration**: Content language in task.md and boundary.md is determined by `specs.language` in config.yaml (any language code is supported).
+**Language Configuration**: Content language in task.md and boundary.md is **determined by `specs.language`** (any language code is supported).
+**Path Resolution**: `{path}/{filename.task}` and `{path}/{filename.boundary}` after variable substitution.
 
 ---
 
@@ -75,15 +69,20 @@ project:
 1. Read config.yaml
 2. Read templates: task_template.md, boundary_template.md
 3. Validate task ID
-4. Get rule files from config.yaml → command_stages.<command-id>.rules
-5. Validate all rule files exist
-6. Create task/{task-id}/ directory
+4. Validate all rule files exist
+5. **CRITICAL**: Get task config from config.yaml:
+   - Read `project.task.path`
+   - Read `project.task.filename.task`
+   - Read `project.task.filename.boundary`
+6. Substitute variables: {task-id}, {date}, {time}, {session-id}
+7. Create directory from substituted path
 
 **Validation**:
 - [ ] Config and templates exist
 - [ ] Task ID is unique
-- [ ] Command ID exists in config.yaml
 - [ ] All rule files exist
+- [ ] Task path config exists in config.yaml
+- [ ] Variable substitution successful
 
 **Auto-continue**
 
@@ -92,23 +91,23 @@ project:
 ### Step 2: Generate task.md
 
 **Actions**:
-1. Get command stages and rule files from config.yaml
+1. Get command stages and rule files from command description
 2. Validate all rule files exist and readable
-3. **CRITICAL**: Read language setting from config.yaml → specs.language
+3. **CRITICAL**: Read language setting from config.yaml → specs.language → **determines content language in task.md**
 4. Fill task_template.md:
    - Metadata: task-id, command, author, timestamp
    - Command Info: stages, rule files
    - Rule Files List: full paths and filenames
    - Request: prompt (with file content if path)
    - Config: relevant config values (including language setting)
-5. Write task/{task-id}/task.md using the language determined by config
+5. **CRITICAL**: Write to `{project.task.path}/{project.task.filename.task}` after variable substitution
 
 **Validation**:
-- [ ] task.md created
+- [ ] Task file created at resolved path
 - [ ] All sections filled
 - [ ] All rule files exist and readable
-- [ ] Language setting read from config.yaml
-- [ ] Content generated matches configured language
+- [ ] **Language setting read from config.yaml** → determines content language
+- [ ] **Content generated matches specs.language setting**
 
 **Auto-continue**
 
@@ -117,17 +116,18 @@ project:
 ### Step 3: Generate boundary.md
 
 **Actions**:
-1. Read task.md to get command ID and execution stages
+1. Read task file from `{project.task.path}/{project.task.filename.task}` to get command ID and execution stages
 2. For each execution stage:
    - Read stages/<stage-id>.md if exists
    - Extract CONTRACT section or create placeholder
 3. Compile into boundary_template.md structure:
    - For each stage: Visible, Expected, Actual Scope
    - boundary.md contains ONLY scope information, NO rules
-4. Write task/{task-id}/boundary.md
+   - **Content language follows specs.language from config.yaml**
+4. **CRITICAL**: Write to `{project.task.path}/{project.task.filename.boundary}` after variable substitution
 
 **Validation**:
-- [ ] boundary.md created
+- [ ] Boundary file created at resolved path
 - [ ] All execution stages included with scope sections
 - [ ] No rule content included
 
@@ -145,9 +145,14 @@ Task ID: <task-id>
 Command: <command-id>
 Status: SUCCESS
 
+Config Resolution:
+- Path: <substituted-path>
+- Task file: <substituted-task-filename>
+- Boundary file: <substituted-boundary-filename>
+
 Outputs:
-- task/<task-id>/task.md
-- task/<task-id>/boundary.md
+- <full-task-path>
+- <full-boundary-path>
 
 Execution Stages: <count>
 Next: <first-execution-stage>
@@ -159,10 +164,10 @@ Next: <first-execution-stage>
 
 ## 4. OUTPUTS
 
-| Type     | Path                       | Description        |
-| -------- | -------------------------- | ------------------ |
-| task     | task/<task-id>/task.md     | Execution record   |
-| boundary | task/<task-id>/boundary.md | Compiled contracts |
+| Type     | Path Format                                            | Description        |
+| -------- | ------------------------------------------------------ | ------------------ |
+| task     | `{project.task.path}/{project.task.filename.task}`     | Execution record   |
+| boundary | `{project.task.path}/{project.task.filename.boundary}` | Compiled contracts |
 
 ---
 
@@ -170,10 +175,11 @@ Next: <first-execution-stage>
 
 ### 5.1 Success Criteria
 
-- [ ] task.md and boundary.md exist
+- [ ] Task and boundary files exist at resolved paths
 - [ ] All execution stages included
 - [ ] All rule files exist and accessible
-- [ ] Language matches specs.language
+- [ ] **Content language matches specs.language from config.yaml**
+- [ ] Variable substitution successful
 
 ### 5.2 Quality Gates
 
@@ -187,15 +193,18 @@ Next: <first-execution-stage>
 
 ## 6. ERROR HANDLING
 
-| Error             | Action                     |
-| ----------------- | -------------------------- |
-| Config missing    | Abort                      |
-| Template missing  | Abort                      |
-| Task ID duplicate | Suggest new ID, abort      |
-| Command not found | Report error, abort        |
-| Rule file missing | Report missing file, abort |
-| Stage missing     | Report missing file        |
-| Write failed      | Show error, wait           |
+| Error                        | Action                       |
+| ---------------------------- | ---------------------------- |
+| Config missing               | Abort                        |
+| Template missing             | Abort                        |
+| Task ID duplicate            | Suggest new ID, abort        |
+| Command not found            | Report error, abort          |
+| Rule file missing            | Report missing file, abort   |
+| Stage missing                | Report missing file          |
+| Task path config missing     | Report missing config, abort |
+| Variable substitution failed | Show error, abort            |
+| Directory creation failed    | Show error, abort            |
+| Write failed                 | Show error, wait             |
 
 ---
 
@@ -204,8 +213,8 @@ Next: <first-execution-stage>
 ### 7.1 Single Source of Truth
 
 Execution stages **only** read:
-- task/{task-id}/task.md - command info, request, config
-- task/{task-id}/boundary.md - compiled contracts
+- `{project.task.path}/{project.task.filename.task}` - command info, request, config
+- `{project.task.path}/{project.task.filename.boundary}` - compiled contracts
 - skills/contract-coding/rules/<rule-file>.md - execution rules
 
 ### 7.2 Token Optimization
@@ -236,18 +245,19 @@ Trace IDs: <to be filled after execution>
 ### 7.3 Language Settings
 
 - Command Name: Always English
-- Content language: From specs.language (any language code supported)
-- **Language Enforcement**: Content language in generated task.md and boundary.md MUST match `specs.language` in config.yaml (any language code is supported)
+- **Content Language**: **MUST match `specs.language` from config.yaml**
+- **Generated Files**: Both task.md and boundary.md content language **determined by `specs.language`**
+- **Enforcement**: Content language in generated files **MUST match** config setting
 
 ---
 
 ## 8. RELATED FILES
 
-| Type     | Path                               | Role                  |
-| -------- | ---------------------------------- | --------------------- |
-| Config   | skills/contract-coding/config.yaml | Stages, rules         |
-| Template | templates/task_template.md         | task.md structure     |
-| Template | templates/boundary_template.md     | boundary.md structure |
-| Output   | task/{task-id}/task.md             | Context source        |
-| Output   | task/{task-id}/boundary.md         | Contract source       |
-| Rules    | skills/contract-coding/rules/*.md  | Execution rules       |
+| Type     | Path                                                   | Role                  |
+| -------- | ------------------------------------------------------ | --------------------- |
+| Config   | skills/contract-coding/config.yaml                     | Stages, rules, paths  |
+| Template | templates/task_template.md                             | task.md structure     |
+| Template | templates/boundary_template.md                         | boundary.md structure |
+| Output   | `{project.task.path}/{project.task.filename.task}`     | Context source        |
+| Output   | `{project.task.path}/{project.task.filename.boundary}` | Contract source       |
+| Rules    | skills/contract-coding/rules/*.md                      | Execution rules       |

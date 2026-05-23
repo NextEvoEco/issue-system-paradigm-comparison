@@ -46,7 +46,7 @@ trap cleanup SIGINT SIGTERM
 # Start Backend Service
 echo "[1/2] Starting Backend Service..."
 cd "$SCRIPT_DIR/backend"
-python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 &
+bash start.sh &
 BACKEND_PID=$!
 
 # Wait for backend to start
@@ -55,7 +55,7 @@ sleep 3
 # Start Frontend Service
 echo "[2/2] Starting Frontend Service..."
 cd "$SCRIPT_DIR/frontend"
-npm run dev &
+bash start.sh &
 FRONTEND_PID=$!
 
 echo ""

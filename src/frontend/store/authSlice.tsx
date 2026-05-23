@@ -22,7 +22,9 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
         ...state,
         user: action.payload.user,
         token: action.payload.token,
-        isAuthenticated: true
+        isAuthenticated: true,
+        isLoading: false,
+        error: null
       };
 
     case 'AUTH_LOGOUT':
@@ -30,26 +32,32 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
         ...state,
         user: null,
         token: null,
-        isAuthenticated: false
+        isAuthenticated: false,
+        isLoading: false,
+        error: null
       };
 
     case 'AUTH_SET_USER':
       return {
         ...state,
         user: action.payload,
-        isAuthenticated: !!action.payload
+        isAuthenticated: !!action.payload,
+        isLoading: false,
+        error: null
       };
 
     case 'AUTH_SET_LOADING':
       return {
         ...state,
-        // Could add loading state if needed
+        isLoading: true,
+        error: null
       };
 
     case 'AUTH_SET_ERROR':
       return {
         ...state,
-        // Could add error state if needed
+        isLoading: false,
+        error: 'An error occurred'
       };
 
     default:
@@ -63,7 +71,9 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
 const initialAuthState: AuthState = {
   user: authService.getAuthUser(),
   token: authService.getAuthToken(),
-  isAuthenticated: !!authService.getAuthToken()
+  isAuthenticated: !!authService.getAuthToken(),
+  isLoading: false,
+  error: null
 };
 
 /**

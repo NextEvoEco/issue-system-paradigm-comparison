@@ -119,7 +119,7 @@ class MockIssueService:
 
     def validate_title(self, title: str) -> bool:
         """Validate issue title (required, max 200 chars)"""
-        return bool(title and len(title) <= 200)
+        return bool(title and title.strip() and len(title) <= 200)
 
     def create_issue(self, title: str, description: str, status: str,
                     priority: str, reporter_id: int,
@@ -303,7 +303,31 @@ class MockValidationService:
 
         return True, None
 
+    @classmethod
+    def validate_email(cls, email: str) -> tuple[bool, Optional[str]]:
+        """
+        Validate email format
+        Returns: (is_valid, error_message)
+        """
+        if not email:
+            return True, None  # Email is optional
 
-def format_timestamp(dt: datetime) -> str:
+        # Basic email validation
+        if '@' not in email:
+            return False, "Email must contain @ symbol"
+
+        parts = email.split('@')
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            return False, "Invalid email format"
+
+        if '.' not in parts[1]:
+            return False, "Email domain must contain extension"
+
+        return True, None
+
+
+def format_timestamp(dt: Optional[datetime]) -> Optional[str]:
     """Format datetime for display"""
+    if dt is None:
+        return ""
     return dt.strftime("%B %d, %Y %I:%M %p")

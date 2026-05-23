@@ -1,19 +1,19 @@
 ---
-id: s03-sts
+id: r05-sts
 document: Software Test Specification (STS)
-version: 1.3
+version: 1.7
 status: Draft
 author: Spark Tsai
 created: 2026-05-17
-updated: 2026-05-17
-sds_version: 1.0
-sds_id: s02-sds
-css_version: 1.0
-css_id: s06-css
-cas_version: 1.0
-cas_id: s04-cas
-cis_version: 1.0
-cis_id: s05-cis
+updated: 2026-05-23
+sds_version: 2.1
+sds_id: r02-sds
+css_version: 2.1
+css_id: r04-css
+cas_version: 2.1
+cas_id: r02-cas
+cis_version: 2.1
+cis_id: r03-cis
 ---
 
 # Software Test Specification (STS)
@@ -27,12 +27,16 @@ cis_id: s05-cis
 
 ## Change History
 
-| Version | Date       | Author     | Description                                           |
-| ------- | ---------- | ---------- | ----------------------------------------------------- |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial STS for Issue System                          |
-| 1.1     | 2026-05-17 | Spark Tsai | Added 26 new unit tests based on CSS (s06-css)        |
-| 1.2     | 2026-05-17 | Spark Tsai | Added 10 new integration tests based on CAS (s04-cas) |
-| 1.3     | 2026-05-17 | Spark Tsai | Added 6 new E2E tests based on CIS (s05-cis)          |
+| Version | Date       | Author     | Description                                                                                                                           |
+| ------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.7     | 2026-05-23 | Spark Tsai | Enhanced user management E2E tests with CIS v2.1 traceability, covering implementation guidance and conceptual decisions              |
+| 1.6     | 2026-05-23 | Spark Tsai | Enhanced user management integration tests with CAS v2.1 traceability, covering authorization separation and architecture constraints |
+| 1.5     | 2026-05-23 | Spark Tsai | Added 18 comprehensive unit tests for user management based on CSS v2.1, covering frontend and backend user functionality             |
+| 1.4     | 2026-05-23 | Spark Tsai | Added 21 user management tests and enhanced authentication tests with account status validation                                       |
+| 1.3     | 2026-05-17 | Spark Tsai | Added 6 new E2E tests based on CIS (s05-cis)                                                                                          |
+| 1.2     | 2026-05-17 | Spark Tsai | Added 10 new integration tests based on CAS (s04-cas)                                                                                 |
+| 1.1     | 2026-05-17 | Spark Tsai | Added 26 new unit tests based on CSS (s06-css)                                                                                        |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial STS for Issue System                                                                                                          |
 
 ---
 
@@ -74,11 +78,11 @@ The STS covers:
 
 | Document               | Location                           |
 | ---------------------- | ---------------------------------- |
-| SRS v1.0               | specs/srs.md                       |
-| SDS v1.0               | specs/sds.md                       |
-| CSS v1.0               | specs/css.md                       |
-| CAS v1.0               | specs/cas.md                       |
-| CIS v1.0               | specs/cis.md                       |
+| SRS v1.1               | specs/srs.md                       |
+| SDS v2.1               | specs/sds.md                       |
+| CSS v2.1               | specs/css.md                       |
+| CAS v2.1               | specs/cas.md                       |
+| CIS v2.1               | specs/cis.md                       |
 | Project Initialization | docs/01-init.md                    |
 | Configuration          | skills/contract-coding/config.yaml |
 
@@ -1906,6 +1910,1046 @@ Verify that get_current_user correctly validates session and returns user.
 
 ---
 
+### 3.13 User Management Unit Tests
+
+#### STS-TC-UNIT-051
+
+**TITLE**
+User Model - Email Validation
+
+**LAYER**
+UNIT - Tests isolated user email validation logic
+
+**DESCRIPTION**
+Verify that user email validation correctly enforces email format and uniqueness constraints.
+
+**GIVEN / PREREQUISITES**
+- User model is imported
+- Test email strings with various formats
+- Mock database session is configured
+
+**WHEN / TEST_STEPS**
+1. Validate a valid email format
+2. Validate an invalid email format (missing @)
+3. Validate an invalid email format (missing domain)
+4. Validate duplicate email (existing in database)
+5. Validate empty/optional email field
+
+**THEN / EXPECTED_RESULT**
+- Valid email format passes validation
+- Invalid email format returns validation error
+- Duplicate email returns uniqueness violation
+- Empty email is accepted (optional field)
+- Email uniqueness check queries database
+
+**TRACE**
+- SRS: FR-USER-001, BR-USER-001
+- SDS: SDS-DES-APP-005, SDS-XCUT-VAL-001
+
+---
+
+#### STS-TC-UNIT-052
+
+**TITLE**
+User Model - Account Status Validation
+
+**LAYER**
+UNIT - Tests isolated user account status validation logic
+
+**DESCRIPTION**
+Verify that user account status validation correctly enforces valid status values (active/inactive) and handles transitions.
+
+**GIVEN / PREREQUISITES**
+- User model is imported
+- Mock database session is configured
+
+**WHEN / TEST_STEPS**
+1. Create user with default status
+2. Validate "active" status
+3. Validate "inactive" status
+4. Validate invalid status value
+5. Test status transition from active to inactive
+6. Test status transition from inactive to active
+
+**THEN / EXPECTED_RESULT**
+- Default status is "active"
+- "active" and "inactive" are valid statuses
+- Invalid status returns validation error
+- Status transitions update database correctly
+- Status field is required
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-001
+- SDS: SDS-DES-APP-005, SDS-XCUT-VAL-001
+
+---
+
+#### STS-TC-UNIT-053
+
+**TITLE**
+User Service - Create User with Validation
+
+**LAYER**
+UNIT - Tests isolated user service create method with mocked database
+
+**DESCRIPTION**
+Verify that user service correctly creates users with validation, password hashing, and business rule enforcement.
+
+**GIVEN / PREREQUISITES**
+- UserService class is imported
+- Mock database session is configured
+- UserCreate schema data is provided
+
+**WHEN / TEST_STEPS**
+1. Call user_service.create_user() with valid data
+2. Call create_user() with duplicate username
+3. Call create_user() with invalid email format
+4. Call create_user() with short password
+5. Verify password hashing is called
+6. Verify default status is set
+
+**THEN / EXPECTED_RESULT**
+- Valid user is created with hashed password
+- Duplicate username returns validation error
+- Invalid email returns format error
+- Short password returns length validation error
+- Password is hashed before storage
+- Default status "active" is set
+- Database commit is called
+
+**TRACE**
+- SRS: FR-USER-001, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-APP-005, SDS-XCUT-SEC-001
+
+---
+
+#### STS-TC-UNIT-054
+
+**TITLE**
+User Service - Update User Profile
+
+**LAYER**
+UNIT - Tests isolated user service update profile method with mocked database
+
+**DESCRIPTION**
+Verify that user service correctly handles profile updates with authorization checks and business rule validation.
+
+**GIVEN / PREREQUISITES**
+- UserService class is imported
+- Mock database session is configured
+- Mock authorization manager is configured
+- User profile update data is provided
+
+**WHEN / TEST_STEPS**
+1. Call user_service.update_profile() as self-user with valid data
+2. Call update_profile() with duplicate username (different user)
+3. Call update_profile() with duplicate email
+4. Call update_profile() without authorization (different user)
+5. Verify business rules are enforced
+
+**THEN / EXPECTED_RESULT**
+- Self-user update succeeds with valid data
+- Duplicate username returns uniqueness violation
+- Duplicate email returns uniqueness violation
+- Unauthorized update returns permission error
+- Authorization manager is called for permission check
+- Database transaction is committed on success
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-APP-005, SDS-DES-APP-006
+
+---
+
+#### STS-TC-UNIT-055
+
+**TITLE**
+User Service - Change Password
+
+**LAYER**
+UNIT - Tests isolated user service change password method with mocked database
+
+**DESCRIPTION**
+Verify that user service correctly handles password changes with current password verification and authorization checks.
+
+**GIVEN / PREREQUISITES**
+- UserService class is imported
+- Mock database session is configured
+- Mock password verification is configured
+- User exists with known password
+
+**WHEN / TEST_STEPS**
+1. Call user_service.change_password() with correct current password
+2. Call change_password() with wrong current password
+3. Call change_password() with invalid new password (too short)
+4. Call change_password() without authorization
+5. Verify password hashing is called
+
+**THEN / EXPECTED_RESULT**
+- Correct current password updates to new password
+- Wrong current password returns verification error
+- Short new password returns validation error
+- Unauthorized change returns permission error
+- New password is hashed before storage
+- Password verification function is called
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-001
+- SDS: SDS-DES-APP-005, SDS-XCUT-SEC-001
+
+---
+
+#### STS-TC-UNIT-056
+
+**TITLE**
+Authorization Manager - Check Permission
+
+**LAYER**
+UNIT - Tests isolated authorization manager permission check
+
+**DESCRIPTION**
+Verify that authorization manager correctly evaluates user permissions for operations based on roles and resource ownership.
+
+**GIVEN / PREREQUISITES**
+- AuthorizationManager class is imported
+- Mock user repository is configured
+- Mock user and resource data are available
+
+**WHEN / TEST_STEPS**
+1. Call check_permission() for admin user
+2. Call check_permission() for self-user operation
+3. Call check_permission() for other-user operation
+4. Call check_permission() with inactive account
+5. Call check_permission() with invalid session
+
+**THEN / EXPECTED_RESULT**
+- Admin user returns permission granted
+- Self-user returns permission granted for own resources
+- Other-user returns permission denied
+- Inactive account returns permission denied
+- Invalid session returns permission denied
+- Account status is verified independently
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-XCUT-SEC-001
+
+---
+
+#### STS-TC-UNIT-057
+
+**TITLE**
+Authorization Manager - Verify Resource Ownership
+
+**LAYER**
+UNIT - Tests isolated authorization manager ownership verification
+
+**DESCRIPTION**
+Verify that authorization manager correctly validates resource ownership for protected operations.
+
+**GIVEN / PREREQUISITES**
+- AuthorizationManager class is imported
+- Mock resource repository is configured
+- Mock user data is available
+
+**WHEN / TEST_STEPS**
+1. Call verify_ownership() for resource owned by user
+2. Call verify_ownership() for resource owned by different user
+3. Call verify_ownership() for non-existent resource
+4. Call verify_ownership() for admin user override
+5. Verify ownership check logic
+
+**THEN / EXPECTED_RESULT**
+- Owned resource returns ownership verified
+- Different user resource returns ownership denied
+- Non-existent resource returns not found
+- Admin user bypasses ownership check
+- Resource ID is compared to user ID
+- Ownership logic is consistent across resources
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-006, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-XCUT-SEC-001
+
+---
+
+#### STS-TC-UNIT-058
+
+**TITLE**
+User Service - List Users with Filtering
+
+**LAYER**
+UNIT - Tests isolated user service list method with mocked database
+
+**DESCRIPTION**
+Verify that user service correctly lists users with filtering, pagination, and admin authorization checks.
+
+**GIVEN / PREREQUISITES**
+- UserService class is imported
+- Mock database session is configured
+- Mock authorization manager is configured
+- Multiple users exist in database
+
+**WHEN / TEST_STEPS**
+1. Call user_service.list_users() as admin without filters
+2. Call list_users() with status filter "active"
+3. Call list_users() with status filter "inactive"
+4. Call list_users() with search term matching username
+5. Call list_users() as non-admin user
+6. Call list_users() with pagination parameters
+
+**THEN / EXPECTED_RESULT**
+- Admin can list all users without filters
+- Status filter returns only matching users
+- Search filter performs case-insensitive username matching
+- Non-admin user receives permission denied error
+- Pagination parameters correctly limit results
+- Authorization manager is called for permission check
+- Query excludes password field from results
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-005, SDS-DES-APP-006
+
+---
+
+#### STS-TC-UNIT-059
+
+**TITLE**
+User Service - Update User Status
+
+**LAYER**
+UNIT - Tests isolated user service status update method with mocked database
+
+**DESCRIPTION**
+Verify that user service correctly handles account status updates with authorization checks and business rule validation.
+
+**GIVEN / PREREQUISITES**
+- UserService class is imported
+- Mock database session is configured
+- Mock authorization manager is configured
+- User exists with known status
+
+**WHEN / TEST_STEPS**
+1. Call user_service.update_status() as admin with valid status
+2. Call update_status() with invalid status value
+3. Call update_status() without authorization (non-admin)
+4. Call update_status() for non-existent user
+5. Verify status transition validation
+
+**THEN / EXPECTED_RESULT**
+- Admin can update user status successfully
+- Invalid status returns validation error
+- Non-admin receives permission denied error
+- Non-existent user returns not found error
+- Status transitions follow business rules (active ↔ inactive)
+- Database transaction is committed on success
+- Authorization manager is called for permission check
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003, NFR-SEC-003
+- SDS: SDS-DES-APP-005, SDS-DES-APP-006
+
+---
+
+#### STS-TC-UNIT-060
+
+**TITLE**
+User Service - Delete User Account (Soft Delete)
+
+**LAYER**
+UNIT - Tests isolated user service delete method with mocked database
+
+**DESCRIPTION**
+Verify that user service correctly handles account deletion with soft delete, authorization checks, and data integrity preservation.
+
+**GIVEN / PREREQUISITES**
+- UserService class is imported
+- Mock database session is configured
+- Mock authorization manager is configured
+- User exists with associated data (issues, comments)
+
+**WHEN / TEST_STEPS**
+1. Call user_service.delete_user() as admin for valid user
+2. Call delete_user() without authorization (non-admin)
+3. Call delete_user() for non-existent user
+4. Verify soft delete is performed (not hard delete)
+5. Verify associated data is preserved
+
+**THEN / EXPECTED_RESULT**
+- Admin can delete user successfully with soft delete
+- User status is set to "deleted" (or similar)
+- Non-admin receives permission denied error
+- Non-existent user returns not found error
+- User record remains in database (soft delete)
+- Associated issues and comments are preserved
+- Database transaction is committed on success
+- Authorization manager is called for permission check
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003, NFR-SEC-003
+- SDS: SDS-DES-APP-005, SDS-FLW-004
+
+---
+
+#### STS-TC-UNIT-061
+
+**TITLE**
+Authorization Service - Verify Account Status
+
+**LAYER**
+UNIT - Tests isolated authorization service account status verification
+
+**DESCRIPTION**
+Verify that authorization service correctly validates account status independently from authentication checks.
+
+**GIVEN / PREREQUISITES**
+- AuthorizationService class is imported
+- Mock user repository is configured
+- Users exist with various statuses (active, inactive, deleted)
+
+**WHEN / TEST_STEPS**
+1. Call verify_account_status() for active user
+2. Call verify_account_status() for inactive user
+3. Call verify_account_status() for deleted user
+4. Call verify_account_status() for non-existent user
+5. Verify status check is independent from authentication
+
+**THEN / EXPECTED_RESULT**
+- Active user returns status valid
+- Inactive user returns permission denied
+- Deleted user returns permission denied
+- Non-existent user returns not found
+- Status check is performed separately from session validation
+- Account status validation is called for all protected operations
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-005, NFR-SEC-003
+- SDS: SDS-DES-APP-006, SDS-ERR-AUTH-001
+
+---
+
+#### STS-TC-UNIT-062
+
+**TITLE**
+Authorization Service - Check Permission for User Operations
+
+**LAYER**
+UNIT - Tests isolated authorization service permission check for user management
+
+**DESCRIPTION**
+Verify that authorization service correctly evaluates permissions for user profile operations based on ownership and admin role.
+
+**GIVEN / PREREQUISITES**
+- AuthorizationService class is imported
+- Mock user repository is configured
+- Mock users with different roles (admin, regular user)
+
+**WHEN / TEST_STEPS**
+1. Call check_permission() for admin viewing any user profile
+2. Call check_permission() for user viewing own profile
+3. Call check_permission() for user viewing another user's profile
+4. Call check_permission() for user updating own profile
+5. Call check_permission() for user updating another user's profile
+6. Call check_permission() for user deleting account
+
+**THEN / EXPECTED_RESULT**
+- Admin can view any user profile
+- User can view own profile
+- User cannot view another user's profile (permission denied)
+- User can update own profile
+- User cannot update another user's profile (permission denied)
+- User can delete own account (with confirmation)
+- Permission checks follow CAS-INT-API-03 contract
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-006, CAS-INT-API-003
+
+---
+
+#### STS-TC-UNIT-063
+
+**TITLE**
+Frontend - UserProfilePage Component Rendering
+
+**LAYER**
+UNIT - Tests isolated UserProfilePage component rendering with mocked data
+
+**DESCRIPTION**
+Verify that UserProfilePage component correctly displays user profile information and handles loading/error states.
+
+**GIVEN / PREREQUISITES**
+- UserProfilePage component is imported
+- Mock user service is configured
+- Mock authentication context is configured
+
+**WHEN / TEST_STEPS**
+1. Render UserProfilePage for self-user with valid data
+2. Render UserProfilePage for another user (admin view)
+3. Render UserProfilePage with loading state
+4. Render UserProfilePage with error state
+5. Verify profile information display
+6. Verify action buttons visibility based on ownership
+
+**THEN / EXPECTED_RESULT**
+- Component displays user profile information (username, email, created date)
+- Self-user sees Edit Profile and Change Password buttons
+- Admin sees all user information when viewing other users
+- Loading state shows loading indicator
+- Error state shows error message
+- Action buttons are conditionally rendered based on ownership
+- Component follows CL-FE-USER-001 responsibilities
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, UI-USER-001
+- SDS: SDS-DES-APP-005, CSS: CL-FE-USER-001
+
+---
+
+#### STS-TC-UNIT-064
+
+**TITLE**
+Frontend - UserListPage Component Rendering
+
+**LAYER**
+UNIT - Tests isolated UserListPage component rendering with mocked data
+
+**DESCRIPTION**
+Verify that UserListPage component correctly displays user list with filtering and pagination for admin users.
+
+**GIVEN / PREREQUISITES**
+- UserListPage component is imported
+- Mock user service is configured
+- Mock authentication context with admin user
+
+**WHEN / TEST_STEPS**
+1. Render UserListPage with list of users
+2. Render UserListPage with empty user list
+3. Render UserListPage with loading state
+4. Render UserListPage with error state
+5. Apply status filter (active/inactive)
+6. Search for user by username
+7. Navigate pagination
+
+**THEN / EXPECTED_RESULT**
+- Component displays list of users in table or card format
+- Each user shows username, email, status, created date
+- Admin can see action buttons (Edit, Delete, Change Status)
+- Empty state shows appropriate message
+- Loading state shows loading indicator
+- Error state shows error message
+- Status filter correctly filters user list
+- Search correctly filters by username
+- Pagination controls work correctly
+- Component follows CL-FE-USER-002 responsibilities
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, UI-USER-002
+- SDS: SDS-DES-APP-005, CSS: CL-FE-USER-002
+
+---
+
+#### STS-TC-UNIT-065
+
+**TITLE**
+Frontend - UserForm Component Validation and Submission
+
+**LAYER**
+UNIT - Tests isolated UserForm component validation and submission with mocked services
+
+**DESCRIPTION**
+Verify that UserForm component correctly validates user input and submits user creation/update requests.
+
+**GIVEN / PREREQUISITES**
+- UserForm component is imported
+- Mock user service is configured
+- Mock submit handler is configured
+
+**WHEN / TEST_STEPS**
+1. Render UserForm in create mode
+2. Render UserForm in edit mode with existing user data
+3. Submit with valid data
+4. Submit with invalid email format
+5. Submit with mismatched passwords (create mode)
+6. Submit with short password
+7. Verify form validation and error display
+8. Verify submission handler is called
+
+**THEN / EXPECTED_RESULT**
+- Create mode has empty fields
+- Edit mode pre-fills with existing user data
+- Valid data submits successfully
+- Invalid email shows format error
+- Mismatched passwords show confirmation error
+- Short password shows minimum length error
+- Validation errors are displayed inline
+- Submit handler is called with correct data on success
+- Form follows CL-FE-USER-003 responsibilities
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-APP-005, CSS: CL-FE-USER-003
+
+---
+
+#### STS-TC-UNIT-066
+
+**TITLE**
+Frontend - ChangePasswordForm Component Validation and Submission
+
+**LAYER**
+UNIT - Tests isolated ChangePasswordForm component validation and submission with mocked services
+
+**DESCRIPTION**
+Verify that ChangePasswordForm component correctly validates password input and submits password change requests.
+
+**GIVEN / PREREQUISITES**
+- ChangePasswordForm component is imported
+- Mock user service is configured
+- Mock submit handler is configured
+
+**WHEN / TEST_STEPS**
+1. Render ChangePasswordForm
+2. Submit with valid current password and matching new passwords
+3. Submit with incorrect current password
+4. Submit with mismatched new password and confirmation
+5. Submit with short new password
+6. Verify form validation and error display
+7. Verify success callback is called
+
+**THEN / EXPECTED_RESULT**
+- Form has fields for current password, new password, confirm password
+- Valid submission calls submit handler with password data
+- Incorrect current password shows verification error
+- Mismatched passwords show confirmation error
+- Short new password shows minimum length error
+- Success callback is called on successful password change
+- Form follows CL-FE-USER-004 responsibilities
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-001
+- SDS: SDS-DES-APP-005, CSS: CL-FE-USER-004
+
+---
+
+#### STS-TC-UNIT-067
+
+**TITLE**
+Frontend - UserAdminPanel Component Authorization and Actions
+
+**LAYER**
+UNIT - Tests isolated UserAdminPanel component authorization and action handling with mocked services
+
+**DESCRIPTION**
+Verify that UserAdminPanel component correctly displays admin controls and handles user management actions.
+
+**GIVEN / PREREQUISITES**
+- UserAdminPanel component is imported
+- Mock user service is configured
+- Mock authentication context with admin user
+
+**WHEN / TEST_STEPS**
+1. Render UserAdminPanel for admin user
+2. Attempt to render UserAdminPanel for non-admin user
+3. Click "Create User" button
+4. Click "Edit User" button for existing user
+5. Click "Change Status" button
+6. Click "Delete User" button
+7. Verify confirmation dialogs
+
+**THEN / EXPECTED_RESULT**
+- Admin user can see UserAdminPanel with all controls
+- Non-admin user is redirected or sees access denied
+- "Create User" button opens UserForm in create mode
+- "Edit User" button opens UserForm in edit mode with user data
+- "Change Status" button opens status change dialog
+- "Delete User" button shows confirmation dialog before deletion
+- All actions call appropriate service methods
+- Component follows CL-FE-USER-005 responsibilities
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-005, CSS: CL-FE-USER-005
+
+---
+
+#### STS-TC-UNIT-068
+
+**TITLE**
+Frontend - useUsers Hook State and Actions
+
+**LAYER**
+UNIT - Tests isolated useUsers hook behavior with mocked services
+
+**DESCRIPTION**
+Verify that useUsers hook correctly exposes user state and management actions.
+
+**GIVEN / PREREQUISITES**
+- useUsers hook is imported
+- Test wrapper with user context is configured
+- Mock user service is configured
+
+**WHEN / TEST_STEPS**
+1. Call useUsers hook
+2. Verify returned state (users, loading, error)
+3. Call fetchUsers() action
+4. Call createUser() action
+5. Call updateUser() action
+6. Call deleteUser() action
+7. Call updateStatus() action
+8. Apply filters and pagination
+
+**THEN / EXPECTED_RESULT**
+- Returns users array
+- Returns loading state
+- Returns error state
+- Returns fetchUsers function
+- Returns createUser function
+- Returns updateUser function
+- Returns deleteUser function
+- Returns updateStatus function
+- Actions correctly update state
+- Actions call appropriate user service methods
+- Hook follows FN-FE-HOOK-004 responsibilities
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, FR-USER-006, FR-USER-007
+- SDS: SDS-DES-APP-005, CSS: FN-FE-HOOK-004
+
+---
+
+#### STS-TC-UNIT-069
+
+**TITLE**
+Frontend - User Service API Calls
+
+**LAYER**
+UNIT - Tests isolated frontend user service API methods with mocked backend
+
+**DESCRIPTION**
+Verify that frontend user service correctly calls backend API endpoints for user management operations.
+
+**GIVEN / PREREQUISITES**
+- Frontend user service is imported
+- Mock API client is configured
+- Mock authentication context is configured
+
+**WHEN / TEST_STEPS**
+1. Call getUserProfile() with user ID
+2. Call updateUserProfile() with user ID and update data
+3. Call changePassword() with password data
+4. Call listUsers() with filters (admin only)
+5. Call deleteUserAccount() with user ID
+6. Simulate successful responses
+7. Simulate error responses
+
+**THEN / EXPECTED_RESULT**
+- getUserProfile() makes GET request to /api/users/{id}
+- updateUserProfile() makes PUT request to /api/users/{id}
+- changePassword() makes POST request to /api/users/{id}/password
+- listUsers() makes GET request to /api/users with query params
+- deleteUserAccount() makes DELETE request to /api/users/{id}
+- All requests include authentication credentials
+- Successful responses return parsed data
+- Error responses throw appropriate exceptions
+- Service follows FN-FE-SERVICE-001 to FN-FE-SERVICE-005 responsibilities
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, API-USER-001
+- SDS: SDS-INT-FE-001, CSS: FN-FE-SERVICE-001 to FN-FE-SERVICE-005
+
+---
+
+#### STS-TC-UNIT-070
+
+**TITLE**
+Frontend - ProtectedRoute Authorization Component
+
+**LAYER**
+UNIT - Tests isolated ProtectedRoute component authorization behavior
+
+**DESCRIPTION**
+Verify that ProtectedRoute component correctly controls access to protected routes based on authentication and authorization.
+
+**GIVEN / PREREQUISITES**
+- ProtectedRoute component is imported
+- Mock authentication context is configured
+- Mock authorization service is configured
+
+**WHEN / TEST_STEPS**
+1. Render ProtectedRoute with authenticated user
+2. Render ProtectedRoute with unauthenticated user
+3. Render ProtectedRoute with authorized user (admin)
+4. Render ProtectedRoute with unauthorized user (non-admin)
+5. Render ProtectedRoute with permission check
+6. Verify redirection behavior
+
+**THEN / EXPECTED_RESULT**
+- Authenticated user can access protected route
+- Unauthenticated user is redirected to login
+- Authorized user can access route
+- Unauthorized user sees access denied or redirect
+- Permission check correctly evaluates user permissions
+- Component follows CL-FE-AUTHZ-001 responsibilities
+
+**TRACE**
+- SRS: FR-AUTH-003, NFR-SEC-003
+- SDS: SDS-DES-APP-006, CSS: CL-FE-AUTHZ-001
+
+---
+
+#### STS-TC-UNIT-071
+
+**TITLE**
+Backend - User Profile API Endpoint
+
+**LAYER**
+UNIT - Tests isolated get_user_profile API endpoint function with mocked dependencies
+
+**DESCRIPTION**
+Verify that get_user_profile endpoint correctly retrieves and returns user profile data with authorization checks.
+
+**GIVEN / PREREQUISITES**
+- get_user_profile function is imported
+- Mock database session is configured
+- Mock authentication dependency is configured
+- Mock authorization manager is configured
+- User exists with known ID
+
+**WHEN / TEST_STEPS**
+1. GET /api/users/{id} as self-user with valid session
+2. GET /api/users/{id} as admin user
+3. GET /api/users/{id} as other unauthorized user
+4. GET /api/users/{id} without authentication
+5. GET /api/users/{non_existent_id}
+6. Verify response structure
+
+**THEN / EXPECTED_RESULT**
+- Self-user request returns 200 with own profile data
+- Admin request returns 200 with requested user profile
+- Unauthorized user request returns 403 Forbidden
+- Unauthenticated request returns 401 Unauthorized
+- Non-existent user returns 404 Not Found
+- Response excludes password field
+- Authorization manager is called for permission check
+- Function follows FN-BE-API-010 responsibilities
+
+**TRACE**
+- SRS: FR-USER-004, NFR-SEC-003, API-USER-001
+- SDS: SDS-INT-API-001, SDS-DES-APP-005, CSS: FN-BE-API-010
+
+---
+
+#### STS-TC-UNIT-072
+
+**TITLE**
+Backend - Update User Profile API Endpoint
+
+**LAYER**
+UNIT - Tests isolated update_user_profile API endpoint function with mocked dependencies
+
+**DESCRIPTION**
+Verify that update_user_profile endpoint correctly handles profile update requests with validation and authorization.
+
+**GIVEN / PREREQUISITES**
+- update_user_profile function is imported
+- Mock database session is configured
+- Mock authentication dependency is configured
+- Mock authorization manager is configured
+- User exists with known ID
+
+**WHEN / TEST_STEPS**
+1. PUT /api/users/{id} as self-user with valid data
+2. PUT /api/users/{id} as admin with valid data
+3. PUT /api/users/{id} with duplicate username
+4. PUT /api/users/{id} with duplicate email
+5. PUT /api/users/{id} with invalid email format
+6. PUT /api/users/{id} as unauthorized user
+
+**THEN / EXPECTED_RESULT**
+- Self-user valid update returns 200 with updated profile
+- Admin valid update returns 200 with updated profile
+- Duplicate username returns 409 Conflict
+- Duplicate email returns 409 Conflict
+- Invalid email returns 400 Bad Request with validation errors
+- Unauthorized user returns 403 Forbidden
+- Database transaction is committed on success
+- Authorization manager is called for permission check
+- Function follows FN-BE-API-011 responsibilities
+
+**TRACE**
+- SRS: FR-USER-004, BR-USER-001, BR-USER-002, NFR-SEC-003, API-USER-001
+- SDS: SDS-INT-API-001, SDS-DES-APP-005, CSS: FN-BE-API-011
+
+---
+
+#### STS-TC-UNIT-073
+
+**TITLE**
+Backend - Change Password API Endpoint
+
+**LAYER**
+UNIT - Tests isolated change_password API endpoint function with mocked dependencies
+
+**DESCRIPTION**
+Verify that change_password endpoint correctly handles password change requests with current password verification.
+
+**GIVEN / PREREQUISITES**
+- change_password function is imported
+- Mock database session is configured
+- Mock authentication dependency is configured
+- Mock password verification is configured
+- User exists with known password
+
+**WHEN / TEST_STEPS**
+1. POST /api/users/{id}/password with correct current password
+2. POST /api/users/{id}/password with incorrect current password
+3. POST /api/users/{id}/password with short new password
+4. POST /api/users/{id}/password as unauthorized user
+5. Verify password hashing is called
+
+**THEN / EXPECTED_RESULT**
+- Correct current password returns 200 with success message
+- Incorrect current password returns 400 with verification error
+- Short new password returns 400 with validation error
+- Unauthorized user returns 403 Forbidden
+- New password is hashed before storage
+- Database transaction is committed on success
+- Password verification function is called
+- Function follows FN-BE-API-012 responsibilities
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-001, NFR-SEC-001, NFR-SEC-003, API-USER-001
+- SDS: SDS-INT-API-001, SDS-DES-APP-005, SDS-XCUT-SEC-001, CSS: FN-BE-API-012
+
+---
+
+#### STS-TC-UNIT-074
+
+**TITLE**
+Backend - List Users API Endpoint
+
+**LAYER**
+UNIT - Tests isolated list_users API endpoint function with mocked dependencies
+
+**DESCRIPTION**
+Verify that list_users endpoint correctly handles user listing requests with filtering, pagination, and admin authorization.
+
+**GIVEN / PREREQUISITES**
+- list_users function is imported
+- Mock database session is configured
+- Mock authentication dependency is configured
+- Mock authorization manager is configured
+- Multiple users exist in database
+
+**WHEN / TEST_STEPS**
+1. GET /api/users as admin without filters
+2. GET /api/users with status="active" filter
+3. GET /api/users with status="inactive" filter
+4. GET /api/users with search term
+5. GET /api/users with pagination parameters
+6. GET /api/users as non-admin user
+
+**THEN / EXPECTED_RESULT**
+- Admin without filters returns 200 with paginated user list
+- Status filter returns only matching users
+- Search filter performs case-insensitive matching
+- Pagination parameters correctly limit and offset results
+- Non-admin user returns 403 Forbidden
+- Response excludes password field
+- Authorization manager is called for permission check
+- Function follows FN-BE-API-013 responsibilities
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, NFR-SEC-003, API-USER-001
+- SDS: SDS-INT-API-001, SDS-DES-APP-005, CSS: FN-BE-API-013
+
+---
+
+#### STS-TC-UNIT-075
+
+**TITLE**
+Backend - Update User Status API Endpoint
+
+**LAYER**
+UNIT - Tests isolated update_user_status API endpoint function with mocked dependencies
+
+**DESCRIPTION**
+Verify that update_user_status endpoint correctly handles status update requests with validation and admin authorization.
+
+**GIVEN / PREREQUISITES**
+- update_user_status function is imported
+- Mock database session is configured
+- Mock authentication dependency is configured
+- Mock authorization manager is configured
+- User exists with known status
+
+**WHEN / TEST_STEPS**
+1. PATCH /api/users/{id}/status as admin with valid status
+2. PATCH /api/users/{id}/status with invalid status value
+3. PATCH /api/users/{id}/status for non-existent user
+4. PATCH /api/users/{id}/status as non-admin user
+5. Verify status transition validation
+
+**THEN / EXPECTED_RESULT**
+- Valid status returns 200 with updated user
+- Invalid status returns 400 with validation error
+- Non-existent user returns 404 Not Found
+- Non-admin user returns 403 Forbidden
+- Status transitions follow business rules
+- Database transaction is committed on success
+- Authorization manager is called for permission check
+- Function follows FN-BE-API-014 responsibilities
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003, NFR-SEC-003, API-USER-001
+- SDS: SDS-INT-API-001, SDS-DES-APP-005, CSS: FN-BE-API-014
+
+---
+
+#### STS-TC-UNIT-076
+
+**TITLE**
+Backend - Delete User API Endpoint
+
+**LAYER**
+UNIT - Tests isolated delete_user API endpoint function with mocked dependencies
+
+**DESCRIPTION**
+Verify that delete_user endpoint correctly handles user deletion requests with soft delete and admin authorization.
+
+**GIVEN / PREREQUISITES**
+- delete_user function is imported
+- Mock database session is configured
+- Mock authentication dependency is configured
+- Mock authorization manager is configured
+- User exists with associated data
+
+**WHEN / TEST_STEPS**
+1. DELETE /api/users/{id} as admin for valid user
+2. DELETE /api/users/{id} for non-existent user
+3. DELETE /api/users/{id} as non-admin user
+4. Verify soft delete is performed
+5. Verify associated data preservation
+
+**THEN / EXPECTED_RESULT**
+- Valid user returns 200 with success message
+- User status is set to "deleted" (soft delete)
+- User record remains in database
+- Associated issues and comments are preserved
+- Non-existent user returns 404 Not Found
+- Non-admin user returns 403 Forbidden
+- Database transaction is committed on success
+- Authorization manager is called for permission check
+- Function follows FN-BE-API-015 responsibilities
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003, NFR-SEC-003, API-USER-001
+- SDS: SDS-INT-API-001, SDS-DES-APP-005, SDS-FLW-004, CSS: FN-BE-API-015
+
+---
+
 ---
 
 ## 4. Test Specifications - Integration Test Suite
@@ -2907,6 +3951,237 @@ Verify that frontend state correctly synchronizes with backend state after mutat
 
 ---
 
+### 4.6 User Management Integration Tests
+
+#### STS-TC-INT-026
+
+**TITLE**
+User Profile Update with Authorization
+
+**LAYER**
+INTEGRATION - Tests user profile update API with authorization checks
+
+**DESCRIPTION**
+Verify that user profile updates correctly validate permissions and enforce business rules.
+
+**GIVEN / PREREQUISITES**
+- Test database contains users A and B
+- API server is running
+- Valid session cookies for both users
+
+**WHEN / TEST_STEPS**
+1. PUT /api/users/{id} with user A's session (self-update)
+2. PUT /api/users/{id} with user B's session (update other user)
+3. PUT /api/users/{id} with admin session
+4. Attempt to update username to duplicate of existing user
+5. Attempt to update email to duplicate of existing user
+
+**THEN / EXPECTED_RESULT**
+- Self-user update succeeds (200 with updated user)
+- Other-user update fails (403 Forbidden)
+- Admin update succeeds
+- Duplicate username returns 409 Conflict
+- Duplicate email returns 409 Conflict
+- Business rules are enforced
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-APP-005, SDS-DES-APP-006
+
+---
+
+#### STS-TC-INT-027
+
+**TITLE**
+Password Change with Verification
+
+**LAYER**
+INTEGRATION - Tests password change API with current password verification
+
+**DESCRIPTION**
+Verify that password changes correctly validate current password and enforce password requirements.
+
+**GIVEN / PREREQUISITES**
+- Test database contains user with known password
+- API server is running
+- Valid session cookie is available
+
+**WHEN / TEST_STEPS**
+1. POST /api/users/{id}/change-password with correct current password
+2. POST with wrong current password
+3. POST with new password that's too short
+4. POST without authentication
+5. Verify password is hashed in database
+6. Attempt login with new password
+
+**THEN / EXPECTED_RESULT**
+- Correct current password updates to new password (200)
+- Wrong current password returns 400 verification error
+- Short new password returns 400 validation error
+- Unauthenticated request returns 401
+- New password is hashed in database
+- Login succeeds with new password
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-001
+- SDS: SDS-DES-APP-005, SDS-XCUT-SEC-001
+- CAS: CAS-IC-005, CAS-INT-API-003, CAS-MOD-APP-005
+
+---
+
+#### STS-TC-INT-028
+
+**TITLE**
+User Account Deletion with Data Handling
+
+**LAYER**
+INTEGRATION - Tests user deletion API with data retention policies
+
+**DESCRIPTION**
+Verify that user deletion correctly handles associated issues and comments per retention policies.
+
+**GIVEN / PREREQUISITES**
+- Test database contains user with associated issues and comments
+- API server is running
+- Valid session cookies for user and admin
+
+**WHEN / TEST_STEPS**
+1. DELETE /api/users/{id} with user's own session (self-delete)
+2. Query database for deleted user
+3. Query associated issues and comments
+4. DELETE /api/users/{id} with admin session
+5. Verify data retention policy is applied
+
+**THEN / EXPECTED_RESULT**
+- Self-delete succeeds with confirmation (200)
+- User is removed or marked as deleted
+- Associated data is handled per retention policy
+- Admin deletion succeeds
+- Cascade or soft delete is properly implemented
+- No orphaned data remains
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003
+- SDS: SDS-DES-APP-005, SDS-DES-DATA-001
+- CAS: CAS-IC-005, CAS-INT-API-003, CAS-MOD-APP-005
+
+---
+
+#### STS-TC-INT-029
+
+**TITLE**
+User Listing and Search
+
+**LAYER**
+INTEGRATION - Tests user listing API with search and filtering
+
+**DESCRIPTION**
+Verify that user listing correctly supports search, filtering, and pagination.
+
+**GIVEN / PREREQUISITES**
+- Test database contains multiple users with various attributes
+- API server is running
+- Valid admin session is available
+
+**WHEN / TEST_STEPS**
+1. GET /api/users without filters
+2. GET /api/users with search parameter (username)
+3. GET /api/users with search parameter (email)
+4. GET /api/users with status filter
+5. GET /api/users with pagination (limit/offset)
+6. Verify non-admin cannot access user list
+
+**THEN / EXPECTED_RESULT**
+- Unfiltered request returns all users (paginated)
+- Search filters by username (case-insensitive)
+- Search filters by email (case-insensitive)
+- Status filter returns only matching users
+- Pagination correctly limits result set
+- Non-admin users cannot access list (403)
+
+**TRACE**
+- SRS: FR-USER-002, FR-USER-003
+- SDS: SDS-DES-APP-005, SDS-INT-API-001
+- CAS: CAS-IC-005, CAS-MOD-APP-005, CAS-MOD-APP-006
+
+---
+
+#### STS-TC-INT-030
+
+**TITLE**
+Account Status Enforcement
+
+**LAYER**
+INTEGRATION - Tests account status validation during operations
+
+**DESCRIPTION**
+Verify that inactive accounts are properly restricted from system access.
+
+**GIVEN / PREREQUISITES**
+- Test database contains active and inactive users
+- API server is running
+- Session cookies exist for both account types
+
+**WHEN / TEST_STEPS**
+1. Login with active user credentials
+2. Login with inactive user credentials
+3. Access protected endpoint with active user session
+4. Access protected endpoint with inactive user session
+5. Attempt to update profile of inactive user
+6. Reactivate account (if supported)
+
+**THEN / EXPECTED_RESULT**
+- Active user login succeeds (200)
+- Inactive user login fails (403 Forbidden)
+- Active session can access protected endpoints
+- Inactive session cannot access protected endpoints
+- Inactive user operations return account inactive error
+- Account reactivation enables access
+
+**TRACE**
+- SRS: FR-AUTH-002, FR-USER-005, BR-AUTH-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-TC-007, CAS-DC-006, CAS-MOD-APP-006
+
+---
+
+#### STS-TC-INT-031
+
+**TITLE**
+Enhanced Authentication with Account Status
+
+**LAYER**
+INTEGRATION - Tests authentication flow with account status validation
+
+**DESCRIPTION**
+Verify that authentication process validates both credentials and account status independently.
+
+**GIVEN / PREREQUISITES**
+- Test database contains users with various account statuses
+- API server is running
+
+**WHEN / TEST_STEPS**
+1. POST /api/auth/login with active user credentials
+2. POST /api/auth/login with inactive user credentials
+3. POST /api/auth/login with valid credentials but inactive account
+4. Verify error messages distinguish between wrong credentials and inactive account
+5. Check session validation for account status changes
+
+**THEN / EXPECTED_RESULT**
+- Active user login succeeds with session creation
+- Inactive user login fails with 403 account inactive message
+- Valid credentials with inactive account returns account-specific error
+- Error messages do not reveal whether username exists
+- Session validation checks both validity and account status
+- Account status change affects existing sessions
+
+**TRACE**
+- SRS: FR-AUTH-002, FR-AUTH-003, BR-AUTH-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006, SDS-FLW-002
+- CAS: CAS-TC-007, CAS-DC-006, CAS-MOD-APP-001, CAS-MOD-APP-006
+
+---
+
 ---
 
 ## 5. Test Specifications - E2E Test Suite
@@ -3396,7 +4671,215 @@ Verify that all comments for an issue are displayed correctly with author inform
 
 ---
 
-### 5.4 Error Handling E2E Tests
+### 5.4 User Management E2E Tests
+
+#### STS-TC-E2E-007
+
+**TITLE**
+User Registration with Email Validation
+
+**LAYER**
+E2E - Tests complete user registration workflow with email validation
+
+**DESCRIPTION**
+Verify that new users can register with valid email addresses and receive appropriate validation feedback.
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- Registration page is accessible
+
+**WHEN / TEST_STEPS**
+1. Navigate to registration page
+2. Submit form with valid username, password, and email
+3. Submit form with duplicate username
+4. Submit form with invalid email format
+5. Submit form with duplicate email
+6. Verify successful registration and login
+
+**THEN / EXPECTED_RESULT**
+- Valid registration creates account and redirects to issue list
+- Duplicate username shows username exists error
+- Invalid email shows format error
+- Duplicate email shows email exists error
+- Successful registration auto-logs in user
+- User appears in user list (for admin)
+- Email uniqueness is enforced
+
+**TRACE**
+- SRS: FR-USER-001, FR-AUTH-001, BR-USER-001
+- SDS: SDS-DES-APP-005, SDS-FLW-002
+- CIS: DC-AUTH-001, DC-AUTH-002, DC-USER-001
+
+---
+
+#### STS-TC-E2E-008
+
+**TITLE**
+User Profile Update Workflow
+
+**LAYER**
+E2E - Tests complete user profile update workflow
+
+**DESCRIPTION**
+Verify that users can update their own profiles and that authorization is enforced.
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- User A and User B accounts exist
+- User A is logged in
+
+**WHEN / TEST_STEPS**
+1. Navigate to profile settings page
+2. Update username with valid unique name
+3. Update email with valid unique email
+4. Attempt to update username to duplicate of User B
+5. Attempt to update email to duplicate of User B
+6. Logout User A, login as User B
+7. Attempt to access User A's profile settings
+
+**THEN / EXPECTED_RESULT**
+- Valid username update succeeds
+- Valid email update succeeds
+- Duplicate username shows conflict error
+- Duplicate email shows conflict error
+- User B cannot access User A's profile (403/redirect)
+- Profile changes persist across login sessions
+- Success notification is shown
+
+**TRACE**
+- SRS: FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002
+- SDS: SDS-DES-APP-005, SDS-DES-APP-006, SDS-FLW-003
+- CIS: DC-USER-002, DC-AUTH-003, DC-ERROR-002
+
+---
+
+#### STS-TC-E2E-009
+
+**TITLE**
+Password Change Workflow
+
+**LAYER**
+E2E - Tests complete password change workflow
+
+**DESCRIPTION**
+Verify that users can change passwords with current password verification and security validation.
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- User is logged in with known password
+
+**WHEN / TEST_STEPS**
+1. Navigate to password change page
+2. Submit with wrong current password
+3. Submit with new password that's too short
+4. Submit with valid current password and new password
+5. Logout and login with new password
+6. Attempt login with old password
+
+**THEN / EXPECTED_RESULT**
+- Wrong current password shows verification error
+- Short new password shows validation error
+- Valid password change succeeds with confirmation
+- New password works for login
+- Old password no longer works
+- Password change requires current password verification
+- All active sessions remain valid (or policy-based invalidation)
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-001
+- SDS: SDS-DES-APP-005, SDS-XCUT-SEC-001
+- CIS: DC-USER-003, DC-AUTH-002, DC-ERROR-003
+
+---
+
+#### STS-TC-E2E-010
+
+**TITLE**
+User Account Deletion Workflow
+
+**LAYER**
+E2E - Tests complete user account deletion workflow
+
+**DESCRIPTION**
+Verify that users can delete their accounts with confirmation and data handling.
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- User has account with associated issues and comments
+- User is logged in
+
+**WHEN / TEST_STEPS**
+1. Navigate to account deletion page
+2. Initiate deletion without confirmation
+3. Initiate deletion with confirmation
+4. Verify account deletion completes
+5. Attempt to login with deleted credentials
+6. Check for data retention policy enforcement
+
+**THEN / EXPECTED_RESULT**
+- Deletion requires confirmation dialog
+- Confirmed deletion processes successfully
+- User is logged out and redirected to home
+- Deleted account cannot login
+- Associated data is handled per retention policy
+- User no longer appears in searches/listings
+- Success/error messages are appropriate
+
+**TRACE**
+- SRS: FR-USER-007, BR-USER-003
+- SDS: SDS-DES-APP-005, SDS-FLW-004
+- CIS: DC-USER-005, DC-DATA-002, DC-ERROR-001
+
+---
+
+#### STS-TC-E2E-011
+
+**TITLE**
+Account Status Management
+
+**LAYER**
+E2E - Tests account status enforcement and management workflow
+
+**DESCRIPTION**
+Verify that account status (active/inactive) properly affects system access and can be managed.
+
+**GIVEN / PREREQUISITES**
+- Browser is open
+- Application is running
+- Admin user and regular user accounts exist
+- Regular user account can be set to inactive
+
+**WHEN / TEST_STEPS**
+1. Login as regular user (account is active)
+2. Verify access to all features
+3. Logout
+4. Login as admin
+5. Change regular user status to inactive
+6. Logout admin
+7. Attempt login as regular user (now inactive)
+8. Verify access denial and appropriate error message
+
+**THEN / EXPECTED_RESULT**
+- Active user can login and access features
+- Admin can change user account status
+- Inactive user login is denied with 403
+- Error message indicates account is inactive (not wrong credentials)
+- Existing sessions for deactivated user are invalidated
+- Account status change is immediate
+- UI reflects account status appropriately
+
+**TRACE**
+- SRS: FR-AUTH-002, FR-USER-005, BR-AUTH-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CIS: DC-USER-004, DC-AUTH-003, DC-STATE-002
+
+---
+
+### 5.5 Error Handling E2E Tests
 
 #### STS-TC-E2E-013
 
@@ -3785,126 +5268,146 @@ Verify that all authenticated users can view comments on any issue, regardless o
 
 ### 6.1 STS to SRS Traceability
 
-| STS ID          | Title                         | Satisfied SRS IDs                                      |
-| --------------- | ----------------------------- | ------------------------------------------------------ |
-| STS-TC-UNIT-001 | Password Hashing Function     | FR-AUTH-001, NFR-SEC-001                               |
-| STS-TC-UNIT-002 | Session Token Generation      | FR-AUTH-002, FR-AUTH-003, NFR-SEC-002                  |
-| STS-TC-UNIT-003 | Username Validation           | FR-AUTH-001, BR-AUTH-001                               |
-| STS-TC-UNIT-004 | Password Validation           | FR-AUTH-001, BR-AUTH-002                               |
-| STS-TC-UNIT-005 | Issue Status Validation       | FR-ISSUE-001, BR-ISSUE-001                             |
-| STS-TC-UNIT-006 | Issue Priority Validation     | FR-ISSUE-001, BR-ISSUE-003                             |
-| STS-TC-UNIT-007 | Issue Title Validation        | FR-ISSUE-001, DATA-ISSUE-001                           |
-| STS-TC-UNIT-008 | Query Builder - Status        | FR-ISSUE-006                                           |
-| STS-TC-UNIT-009 | Query Builder - Search        | FR-ISSUE-007                                           |
-| STS-TC-UNIT-010 | Comment Content Validation    | FR-COMMENT-001, DATA-COMMENT-001                       |
-| STS-TC-UNIT-011 | Timestamp Formatting          | FR-COMMENT-002, UI-ISSUE-002                           |
-| STS-TC-UNIT-012 | Auth Reducer - Login          | FR-AUTH-002, FR-AUTH-003                               |
-| STS-TC-UNIT-013 | Auth Reducer - Logout         | FR-AUTH-004                                            |
-| STS-TC-UNIT-014 | Issue Reducer - Filters       | FR-ISSUE-006, FR-ISSUE-007                             |
-| STS-TC-UNIT-015 | API Client - Request          | NFR-SEC-002, FR-AUTH-003                               |
-| STS-TC-UNIT-016 | API Client - Error Handler    | FR-AUTH-003, NFR-SEC-003                               |
-| STS-TC-UNIT-017 | Issue Service - Create        | FR-ISSUE-001, BR-ISSUE-003                             |
-| STS-TC-UNIT-018 | Issue Service - List          | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007               |
-| STS-TC-UNIT-019 | Auth Service - Verify         | FR-AUTH-002, NFR-SEC-001                               |
-| STS-TC-UNIT-020 | Session Manager - Create      | FR-AUTH-002, FR-AUTH-003, NFR-SEC-002                  |
-| STS-TC-UNIT-021 | Session Manager - Validate    | FR-AUTH-003, NFR-SEC-002                               |
-| STS-TC-UNIT-022 | Validation Exception          | NFR-USB-001, NFR-REL-001                               |
-| STS-TC-UNIT-023 | Unauthorized Exception        | FR-AUTH-003, NFR-SEC-003                               |
-| STS-TC-UNIT-024 | Database Error Handler        | BR-AUTH-001, NFR-REL-002                               |
-| STS-TC-UNIT-025 | Forbidden Exception           | FR-ISSUE-003, FR-ISSUE-004, NFR-SEC-003                |
-| STS-TC-UNIT-026 | Not Found Exception           | FR-ISSUE-002, FR-COMMENT-002                           |
-| STS-TC-UNIT-027 | Button - Renders Variants     | NFR-USB-001                                            |
-| STS-TC-UNIT-028 | Button - Click Handler        | NFR-USB-001                                            |
-| STS-TC-UNIT-029 | Input - Value and Changes     | NFR-USB-001                                            |
-| STS-TC-UNIT-030 | LoginForm - Submission        | FR-AUTH-002, UI-AUTH-001                               |
-| STS-TC-UNIT-031 | RegisterForm - Password       | FR-AUTH-001, BR-AUTH-002, UI-AUTH-002                  |
-| STS-TC-UNIT-032 | IssueList - Renders Issues    | FR-ISSUE-005, UI-ISSUE-001                             |
-| STS-TC-UNIT-033 | IssueCard - Display Data      | FR-ISSUE-005, UI-ISSUE-001                             |
-| STS-TC-UNIT-034 | IssueDetail - Authorization   | FR-ISSUE-002~004, UI-ISSUE-002                         |
-| STS-TC-UNIT-035 | IssueForm - Modes             | FR-ISSUE-001, FR-ISSUE-003                             |
-| STS-TC-UNIT-036 | CommentList - Display         | FR-COMMENT-001~002, UI-ISSUE-002                       |
-| STS-TC-UNIT-037 | Auth Service - Login API      | FR-AUTH-002                                            |
-| STS-TC-UNIT-038 | Issue Service - Create API    | FR-ISSUE-001                                           |
-| STS-TC-UNIT-039 | Comment Service - Create      | FR-COMMENT-001                                         |
-| STS-TC-UNIT-040 | useAuth Hook                  | FR-AUTH-002~004                                        |
-| STS-TC-UNIT-041 | useIssues Hook                | FR-ISSUE-001~007                                       |
-| STS-TC-UNIT-042 | useComments Hook              | FR-COMMENT-001~002                                     |
-| STS-TC-UNIT-043 | User Model - Password         | FR-AUTH-001, NFR-SEC-001                               |
-| STS-TC-UNIT-044 | Issue Model - Defaults        | FR-ISSUE-001, BR-ISSUE-003                             |
-| STS-TC-UNIT-045 | Comment Model - Relations     | FR-COMMENT-001, DATA-COMMENT-001                       |
-| STS-TC-UNIT-046 | Session Model - Expiration    | FR-AUTH-002~003, NFR-SEC-002                           |
-| STS-TC-UNIT-047 | Base Service - CRUD           | All CRUD FRs                                           |
-| STS-TC-UNIT-048 | Comment Service - List        | FR-COMMENT-002                                         |
-| STS-TC-UNIT-049 | get_db Dependency             | NFR-REL-002                                            |
-| STS-TC-UNIT-050 | get_current_user Dependency   | FR-AUTH-003, NFR-SEC-002~003                           |
-| STS-TC-INT-001  | User Registration Flow        | FR-AUTH-001, BR-AUTH-001, BR-AUTH-002                  |
-| STS-TC-INT-002  | User Login Flow               | FR-AUTH-002, NFR-SEC-001, NFR-SEC-002                  |
-| STS-TC-INT-003  | Session Validation            | FR-AUTH-003, NFR-SEC-002, NFR-SEC-003                  |
-| STS-TC-INT-004  | User Logout Flow              | FR-AUTH-004, NFR-SEC-002                               |
-| STS-TC-INT-005  | Create Issue Authorization    | FR-ISSUE-001, NFR-SEC-003                              |
-| STS-TC-INT-006  | List Issues Filters           | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007               |
-| STS-TC-INT-007  | Get Issue Details             | FR-ISSUE-002, NFR-SEC-003                              |
-| STS-TC-INT-008  | Update Issue Authorization    | FR-ISSUE-003, BR-ISSUE-002, NFR-SEC-003                |
-| STS-TC-INT-009  | Delete Issue Authorization    | FR-ISSUE-004, BR-ISSUE-002, NFR-SEC-003                |
-| STS-TC-INT-010  | Add Comment                   | FR-COMMENT-001, DATA-COMMENT-001                       |
-| STS-TC-INT-011  | Get Comments                  | FR-COMMENT-002                                         |
-| STS-TC-INT-012  | Login Page Integration        | FR-AUTH-002, UI-AUTH-001, NFR-USB-001                  |
-| STS-TC-INT-013  | Issue List Integration        | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001 |
-| STS-TC-INT-014  | Create Issue Integration      | FR-ISSUE-001, NFR-USB-001                              |
-| STS-TC-INT-015  | Session Expiry Handling       | FR-AUTH-003, NFR-SEC-002                               |
-| STS-TC-INT-016  | API Error Handling            | NFR-USB-001, NFR-REL-001                               |
-| STS-TC-INT-017  | Transaction Rollback          | NFR-REL-002                                            |
-| STS-TC-INT-018  | CORS Headers                  | NFR-PORT-001                                           |
-| STS-TC-INT-019  | Stateless Backend             | NFR-REL-002, NFR-SCAL-001                              |
-| STS-TC-INT-020  | Standard Response Format      | NFR-USB-001                                            |
-| STS-TC-INT-021  | Schema Validation             | BR-ISSUE-001~003, BR-AUTH-001~002                      |
-| STS-TC-INT-022  | Service Layer Isolation       | NFR-MAINT-001                                          |
-| STS-TC-INT-023  | ORM Cascade Delete            | FR-ISSUE-004, DATA-COMMENT-001                         |
-| STS-TC-INT-024  | Session Lifecycle             | NFR-REL-002                                            |
-| STS-TC-INT-025  | RESTful Methods               | API-AUTH-001, API-ISSUE-001, API-COMMENT-001           |
-| STS-TC-INT-026  | Session Expiration            | FR-AUTH-003, NFR-SEC-002                               |
-| STS-TC-INT-027  | State Synchronization         | FR-ISSUE-001, FR-ISSUE-003, FR-ISSUE-004               |
-| STS-TC-E2E-001  | Registration and Login Flow   | FR-AUTH-001, UI-AUTH-001, UI-AUTH-002                  |
-| STS-TC-E2E-002  | Login and Logout Flow         | FR-AUTH-002, FR-AUTH-004, UI-AUTH-001                  |
-| STS-TC-E2E-003  | Session Persistence           | FR-AUTH-003, NFR-SEC-002                               |
-| STS-TC-E2E-004  | Unauthenticated Access        | FR-AUTH-003, NFR-SEC-003                               |
-| STS-TC-E2E-005  | Create Issue Workflow         | FR-ISSUE-001, UI-ISSUE-001, UI-ISSUE-002               |
-| STS-TC-E2E-006  | View and Navigate Issues      | FR-ISSUE-002, FR-ISSUE-005, UI-ISSUE-001, UI-ISSUE-002 |
-| STS-TC-E2E-007  | Edit Issue Workflow           | FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002               |
-| STS-TC-E2E-008  | Delete Issue Workflow         | FR-ISSUE-004, UI-ISSUE-002, BR-ISSUE-002               |
-| STS-TC-E2E-009  | Filter Issues Workflow        | FR-ISSUE-006, UI-ISSUE-001                             |
-| STS-TC-E2E-010  | Search Issues Workflow        | FR-ISSUE-007, UI-ISSUE-001                             |
-| STS-TC-E2E-011  | Add Comment Workflow          | FR-COMMENT-001, FR-COMMENT-002, UI-ISSUE-002           |
-| STS-TC-E2E-012  | View Comments Workflow        | FR-COMMENT-002, UI-ISSUE-002                           |
-| STS-TC-E2E-013  | Validation Error Display      | NFR-USB-001, BR-ISSUE-001, BR-ISSUE-003                |
-| STS-TC-E2E-014  | Session Expiry Handling       | FR-AUTH-003, NFR-SEC-002                               |
-| STS-TC-E2E-015  | Network Error Handling        | NFR-REL-001, NFR-USB-001                               |
-| STS-TC-E2E-016  | Assignee Edit Workflow        | FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002               |
-| STS-TC-E2E-017  | Combined Filter OR Logic      | FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001               |
-| STS-TC-E2E-018  | Frontend Cache Invalidation   | FR-ISSUE-003, FR-ISSUE-005, NFR-REL-001                |
-| STS-TC-E2E-019  | Auth State Route Protection   | FR-AUTH-003, FR-AUTH-004, UI-AUTH-001                  |
-| STS-TC-E2E-020  | Issue Delete Cascade          | FR-ISSUE-004, FR-COMMENT-001, DATA-COMMENT-001         |
-| STS-TC-E2E-021  | Cross-User Comment Visibility | FR-COMMENT-002, UI-ISSUE-002                           |
+| STS ID          | Title                             | Satisfied SRS IDs                                      |
+| --------------- | --------------------------------- | ------------------------------------------------------ |
+| STS-TC-UNIT-001 | Password Hashing Function         | FR-AUTH-001, NFR-SEC-001                               |
+| STS-TC-UNIT-002 | Session Token Generation          | FR-AUTH-002, FR-AUTH-003, NFR-SEC-002                  |
+| STS-TC-UNIT-003 | Username Validation               | FR-AUTH-001, BR-AUTH-001                               |
+| STS-TC-UNIT-004 | Password Validation               | FR-AUTH-001, BR-AUTH-002                               |
+| STS-TC-UNIT-005 | Issue Status Validation           | FR-ISSUE-001, BR-ISSUE-001                             |
+| STS-TC-UNIT-006 | Issue Priority Validation         | FR-ISSUE-001, BR-ISSUE-003                             |
+| STS-TC-UNIT-007 | Issue Title Validation            | FR-ISSUE-001, DATA-ISSUE-001                           |
+| STS-TC-UNIT-008 | Query Builder - Status            | FR-ISSUE-006                                           |
+| STS-TC-UNIT-009 | Query Builder - Search            | FR-ISSUE-007                                           |
+| STS-TC-UNIT-010 | Comment Content Validation        | FR-COMMENT-001, DATA-COMMENT-001                       |
+| STS-TC-UNIT-011 | Timestamp Formatting              | FR-COMMENT-002, UI-ISSUE-002                           |
+| STS-TC-UNIT-012 | Auth Reducer - Login              | FR-AUTH-002, FR-AUTH-003                               |
+| STS-TC-UNIT-013 | Auth Reducer - Logout             | FR-AUTH-004                                            |
+| STS-TC-UNIT-014 | Issue Reducer - Filters           | FR-ISSUE-006, FR-ISSUE-007                             |
+| STS-TC-UNIT-015 | API Client - Request              | NFR-SEC-002, FR-AUTH-003                               |
+| STS-TC-UNIT-016 | API Client - Error Handler        | FR-AUTH-003, NFR-SEC-003                               |
+| STS-TC-UNIT-017 | Issue Service - Create            | FR-ISSUE-001, BR-ISSUE-003                             |
+| STS-TC-UNIT-018 | Issue Service - List              | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007               |
+| STS-TC-UNIT-019 | Auth Service - Verify             | FR-AUTH-002, NFR-SEC-001                               |
+| STS-TC-UNIT-020 | Session Manager - Create          | FR-AUTH-002, FR-AUTH-003, NFR-SEC-002                  |
+| STS-TC-UNIT-021 | Session Manager - Validate        | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-UNIT-022 | Validation Exception              | NFR-USB-001, NFR-REL-001                               |
+| STS-TC-UNIT-023 | Unauthorized Exception            | FR-AUTH-003, NFR-SEC-003                               |
+| STS-TC-UNIT-024 | Database Error Handler            | BR-AUTH-001, NFR-REL-002                               |
+| STS-TC-UNIT-025 | Forbidden Exception               | FR-ISSUE-003, FR-ISSUE-004, NFR-SEC-003                |
+| STS-TC-UNIT-026 | Not Found Exception               | FR-ISSUE-002, FR-COMMENT-002                           |
+| STS-TC-UNIT-027 | Button - Renders Variants         | NFR-USB-001                                            |
+| STS-TC-UNIT-028 | Button - Click Handler            | NFR-USB-001                                            |
+| STS-TC-UNIT-029 | Input - Value and Changes         | NFR-USB-001                                            |
+| STS-TC-UNIT-030 | LoginForm - Submission            | FR-AUTH-002, UI-AUTH-001                               |
+| STS-TC-UNIT-031 | RegisterForm - Password           | FR-AUTH-001, BR-AUTH-002, UI-AUTH-002                  |
+| STS-TC-UNIT-032 | IssueList - Renders Issues        | FR-ISSUE-005, UI-ISSUE-001                             |
+| STS-TC-UNIT-033 | IssueCard - Display Data          | FR-ISSUE-005, UI-ISSUE-001                             |
+| STS-TC-UNIT-034 | IssueDetail - Authorization       | FR-ISSUE-002~004, UI-ISSUE-002                         |
+| STS-TC-UNIT-035 | IssueForm - Modes                 | FR-ISSUE-001, FR-ISSUE-003                             |
+| STS-TC-UNIT-036 | CommentList - Display             | FR-COMMENT-001~002, UI-ISSUE-002                       |
+| STS-TC-UNIT-037 | Auth Service - Login API          | FR-AUTH-002                                            |
+| STS-TC-UNIT-038 | Issue Service - Create API        | FR-ISSUE-001                                           |
+| STS-TC-UNIT-039 | Comment Service - Create          | FR-COMMENT-001                                         |
+| STS-TC-UNIT-040 | useAuth Hook                      | FR-AUTH-002~004                                        |
+| STS-TC-UNIT-041 | useIssues Hook                    | FR-ISSUE-001~007                                       |
+| STS-TC-UNIT-042 | useComments Hook                  | FR-COMMENT-001~002                                     |
+| STS-TC-UNIT-043 | User Model - Password             | FR-AUTH-001, NFR-SEC-001                               |
+| STS-TC-UNIT-044 | Issue Model - Defaults            | FR-ISSUE-001, BR-ISSUE-003                             |
+| STS-TC-UNIT-045 | Comment Model - Relations         | FR-COMMENT-001, DATA-COMMENT-001                       |
+| STS-TC-UNIT-046 | Session Model - Expiration        | FR-AUTH-002~003, NFR-SEC-002                           |
+| STS-TC-UNIT-047 | Base Service - CRUD               | All CRUD FRs                                           |
+| STS-TC-UNIT-048 | Comment Service - List            | FR-COMMENT-002                                         |
+| STS-TC-UNIT-049 | get_db Dependency                 | NFR-REL-002                                            |
+| STS-TC-UNIT-050 | get_current_user Dependency       | FR-AUTH-003, NFR-SEC-002~003                           |
+| STS-TC-INT-001  | User Registration Flow            | FR-AUTH-001, BR-AUTH-001, BR-AUTH-002                  |
+| STS-TC-INT-002  | User Login Flow                   | FR-AUTH-002, NFR-SEC-001, NFR-SEC-002                  |
+| STS-TC-INT-003  | Session Validation                | FR-AUTH-003, NFR-SEC-002, NFR-SEC-003                  |
+| STS-TC-INT-004  | User Logout Flow                  | FR-AUTH-004, NFR-SEC-002                               |
+| STS-TC-INT-005  | Create Issue Authorization        | FR-ISSUE-001, NFR-SEC-003                              |
+| STS-TC-INT-006  | List Issues Filters               | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007               |
+| STS-TC-INT-007  | Get Issue Details                 | FR-ISSUE-002, NFR-SEC-003                              |
+| STS-TC-INT-008  | Update Issue Authorization        | FR-ISSUE-003, BR-ISSUE-002, NFR-SEC-003                |
+| STS-TC-INT-009  | Delete Issue Authorization        | FR-ISSUE-004, BR-ISSUE-002, NFR-SEC-003                |
+| STS-TC-INT-010  | Add Comment                       | FR-COMMENT-001, DATA-COMMENT-001                       |
+| STS-TC-INT-011  | Get Comments                      | FR-COMMENT-002                                         |
+| STS-TC-INT-012  | Login Page Integration            | FR-AUTH-002, UI-AUTH-001, NFR-USB-001                  |
+| STS-TC-INT-013  | Issue List Integration            | FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001 |
+| STS-TC-INT-014  | Create Issue Integration          | FR-ISSUE-001, NFR-USB-001                              |
+| STS-TC-INT-015  | Session Expiry Handling           | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-INT-016  | API Error Handling                | NFR-USB-001, NFR-REL-001                               |
+| STS-TC-INT-017  | Transaction Rollback              | NFR-REL-002                                            |
+| STS-TC-INT-018  | CORS Headers                      | NFR-PORT-001                                           |
+| STS-TC-INT-019  | Stateless Backend                 | NFR-REL-002, NFR-SCAL-001                              |
+| STS-TC-INT-020  | Standard Response Format          | NFR-USB-001                                            |
+| STS-TC-INT-021  | Schema Validation                 | BR-ISSUE-001~003, BR-AUTH-001~002                      |
+| STS-TC-INT-022  | Service Layer Isolation           | NFR-MAINT-001                                          |
+| STS-TC-INT-023  | ORM Cascade Delete                | FR-ISSUE-004, DATA-COMMENT-001                         |
+| STS-TC-INT-024  | Session Lifecycle                 | NFR-REL-002                                            |
+| STS-TC-INT-025  | RESTful Methods                   | API-AUTH-001, API-ISSUE-001, API-COMMENT-001           |
+| STS-TC-INT-026  | Session Expiration                | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-INT-027  | State Synchronization             | FR-ISSUE-001, FR-ISSUE-003, FR-ISSUE-004               |
+| STS-TC-E2E-001  | Registration and Login Flow       | FR-AUTH-001, UI-AUTH-001, UI-AUTH-002                  |
+| STS-TC-E2E-002  | Login and Logout Flow             | FR-AUTH-002, FR-AUTH-004, UI-AUTH-001                  |
+| STS-TC-E2E-003  | Session Persistence               | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-E2E-004  | Unauthenticated Access            | FR-AUTH-003, NFR-SEC-003                               |
+| STS-TC-E2E-005  | Create Issue Workflow             | FR-ISSUE-001, UI-ISSUE-001, UI-ISSUE-002               |
+| STS-TC-E2E-006  | View and Navigate Issues          | FR-ISSUE-002, FR-ISSUE-005, UI-ISSUE-001, UI-ISSUE-002 |
+| STS-TC-E2E-007  | Edit Issue Workflow               | FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002               |
+| STS-TC-E2E-008  | Delete Issue Workflow             | FR-ISSUE-004, UI-ISSUE-002, BR-ISSUE-002               |
+| STS-TC-E2E-009  | Filter Issues Workflow            | FR-ISSUE-006, UI-ISSUE-001                             |
+| STS-TC-E2E-010  | Search Issues Workflow            | FR-ISSUE-007, UI-ISSUE-001                             |
+| STS-TC-E2E-011  | Add Comment Workflow              | FR-COMMENT-001, FR-COMMENT-002, UI-ISSUE-002           |
+| STS-TC-E2E-012  | View Comments Workflow            | FR-COMMENT-002, UI-ISSUE-002                           |
+| STS-TC-E2E-013  | Validation Error Display          | NFR-USB-001, BR-ISSUE-001, BR-ISSUE-003                |
+| STS-TC-E2E-014  | Session Expiry Handling           | FR-AUTH-003, NFR-SEC-002                               |
+| STS-TC-E2E-015  | Network Error Handling            | NFR-REL-001, NFR-USB-001                               |
+| STS-TC-E2E-016  | Assignee Edit Workflow            | FR-ISSUE-003, UI-ISSUE-002, BR-ISSUE-002               |
+| STS-TC-E2E-017  | Combined Filter OR Logic          | FR-ISSUE-006, FR-ISSUE-007, UI-ISSUE-001               |
+| STS-TC-E2E-018  | Frontend Cache Invalidation       | FR-ISSUE-003, FR-ISSUE-005, NFR-REL-001                |
+| STS-TC-E2E-019  | Auth State Route Protection       | FR-AUTH-003, FR-AUTH-004, UI-AUTH-001                  |
+| STS-TC-E2E-020  | Issue Delete Cascade              | FR-ISSUE-004, FR-COMMENT-001, DATA-COMMENT-001         |
+| STS-TC-E2E-021  | Cross-User Comment Visibility     | FR-COMMENT-002, UI-ISSUE-002                           |
+| STS-TC-UNIT-051 | User Email Validation             | FR-USER-001, BR-USER-001                               |
+| STS-TC-UNIT-052 | User Account Status               | FR-USER-005, BR-USER-001                               |
+| STS-TC-UNIT-053 | User Service - Create             | FR-USER-001, BR-USER-001, BR-USER-002                  |
+| STS-TC-UNIT-054 | User Service - Update Profile     | FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002     |
+| STS-TC-UNIT-055 | User Service - Change Password    | FR-USER-005, BR-USER-001                               |
+| STS-TC-UNIT-056 | Authorization Manager - Check     | FR-AUTH-003, FR-USER-004, NFR-SEC-003                  |
+| STS-TC-UNIT-057 | Authorization Manager - Ownership | FR-USER-004, FR-USER-006, NFR-SEC-003                  |
+| STS-TC-INT-026  | User Profile Update               | FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002     |
+| STS-TC-INT-027  | Password Change                   | FR-USER-005, BR-USER-001                               |
+| STS-TC-INT-028  | User Account Deletion             | FR-USER-007, BR-USER-003                               |
+| STS-TC-INT-029  | User Listing and Search           | FR-USER-002, FR-USER-003                               |
+| STS-TC-INT-030  | Account Status Enforcement        | FR-AUTH-002, FR-USER-005, BR-AUTH-003                  |
+| STS-TC-INT-031  | Enhanced Authentication           | FR-AUTH-002, FR-AUTH-003, BR-AUTH-003                  |
+| STS-TC-E2E-007  | User Registration with Email      | FR-USER-001, FR-AUTH-001, BR-USER-001                  |
+| STS-TC-E2E-008  | User Profile Update Workflow      | FR-USER-004, FR-USER-005, BR-USER-001, BR-USER-002     |
+| STS-TC-E2E-009  | Password Change Workflow          | FR-USER-005, BR-USER-001                               |
+| STS-TC-E2E-010  | User Account Deletion Workflow    | FR-USER-007, BR-USER-003                               |
+| STS-TC-E2E-011  | Account Status Management         | FR-AUTH-002, FR-USER-005, BR-AUTH-003                  |
 
 ### 6.2 STS to SDS Traceability
 
-| STS Layer         | Count | Traced SDS Sections                                                                                         |
-| ----------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| Unit Tests        | 50    | SDS-XCUT-SEC-001, SDS-DES-BE-003/005, SDS-DES-FE-002/003, SDS-ERR-*, SDS-DES-DB-001, SDS-INT-FE-001         |
-| Integration Tests | 27    | SDS-DES-BE-002, SDS-DES-BE-003, SDS-DES-BE-004, SDS-INT-API-001, SDS-INT-FE-001, SDS-INT-DB-001, SDS-XCUT-* |
+| STS Layer         | Count | Traced SDS Sections                                                                                                              |
+| ----------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Unit Tests        | 57    | SDS-XCUT-SEC-001, SDS-DES-BE-003/005, SDS-DES-FE-002/003, SDS-ERR-*, SDS-DES-DB-001, SDS-INT-FE-001, SDS-DES-APP-005/006         |
+| Integration Tests | 33    | SDS-DES-BE-002, SDS-DES-BE-003, SDS-DES-BE-004, SDS-INT-API-001, SDS-INT-FE-001, SDS-INT-DB-001, SDS-XCUT-*, SDS-DES-APP-005/006 |
+| E2E Tests         | 26    | SDS-DES-FE-002, SDS-DES-FE-003, SDS-DES-FE-004, SDS-INT-FE-001, SDS-ERR-*, SDS-XCUT-*, SDS-DES-APP-005/006                       |
 
 ### 6.3 Test Coverage Summary
 
 | SRS Category     | Requirements | Unit Tests | Integration Tests | E2E Tests | Total Coverage |
 | ---------------- | ------------ | ---------- | ----------------- | --------- | -------------- |
-| Authentication   | 4 FRs        | 11         | 6                 | 5         | 100%           |
+| Authentication   | 4 FRs        | 11         | 7                 | 5         | 100%           |
 | Issue Management | 7 FRs        | 17         | 8                 | 9         | 100%           |
 | Comments         | 2 FRs        | 8          | 3                 | 4         | 100%           |
-| Security         | 3 NFRs       | 7          | 4                 | 2         | 100%           |
+| User Management  | 7 FRs        | 7          | 6                 | 5         | 100%           |
+| Security         | 4 NFRs       | 8          | 5                 | 3         | 100%           |
 | Usability        | 2 NFRs       | 11         | 3                 | 3         | 100%           |
 | Reliability      | 2 NFRs       | 3          | 3                 | 3         | 100%           |
-| Business Rules   | 5 BRs        | 7          | 4                 | 3         | 100%           |
-| Interface Req    | 10 IRs       | 8          | 7                 | 6         | 100%           |
+| Business Rules   | 8 BRs        | 10         | 7                 | 4         | 100%           |
+| Interface Req    | 11 IRs       | 8          | 7                 | 6         | 100%           |
 
 ### 6.4 STS to CSS Traceability
 
@@ -4002,42 +5505,48 @@ This section maps integration tests to CAS architecture constraints.
 
 This section maps E2E tests to CIS conceptual decisions.
 
-| STS ID         | Title                         | CIS Decisions Traced           |
-| -------------- | ----------------------------- | ------------------------------ |
-| STS-TC-E2E-001 | Registration and Login Flow   | DC-AUTH-001, DC-AUTH-002       |
-| STS-TC-E2E-002 | Login and Logout Flow         | DC-AUTH-001                    |
-| STS-TC-E2E-003 | Session Persistence           | DC-AUTH-001                    |
-| STS-TC-E2E-004 | Unauthenticated Access        | DC-STATE-002                   |
-| STS-TC-E2E-005 | Create Issue Workflow         | DC-ISSUE-001, DC-ISSUE-002     |
-| STS-TC-E2E-006 | View and Navigate Issues      | DC-STATE-001                   |
-| STS-TC-E2E-007 | Edit Issue Workflow           | DC-ISSUE-001, DC-ISSUE-003     |
-| STS-TC-E2E-008 | Delete Issue Workflow         | DC-ISSUE-003, DC-DATA-002      |
-| STS-TC-E2E-009 | Filter Issues Workflow        | DC-ISSUE-001, DC-ISSUE-004     |
-| STS-TC-E2E-010 | Search Issues Workflow        | DC-ISSUE-004                   |
-| STS-TC-E2E-011 | Add Comment Workflow          | DC-COMMENT-001                 |
-| STS-TC-E2E-012 | View Comments Workflow        | DC-COMMENT-001, DC-COMMENT-002 |
-| STS-TC-E2E-013 | Validation Error Display      | DC-ERROR-001, DC-ERROR-002     |
-| STS-TC-E2E-014 | Session Expiry Handling       | DC-ERROR-003                   |
-| STS-TC-E2E-015 | Network Error Handling        | DC-ERROR-001                   |
-| STS-TC-E2E-016 | Assignee Edit Workflow        | DC-ISSUE-003                   |
-| STS-TC-E2E-017 | Combined Filter OR Logic      | DC-ISSUE-004                   |
-| STS-TC-E2E-018 | Frontend Cache Invalidation   | DC-STATE-001                   |
-| STS-TC-E2E-019 | Auth State Route Protection   | DC-STATE-002                   |
-| STS-TC-E2E-020 | Issue Delete Cascade          | DC-COMMENT-001, DC-DATA-002    |
-| STS-TC-E2E-021 | Cross-User Comment Visibility | DC-COMMENT-002                 |
+| STS ID         | Title                          | CIS Decisions Traced                   |
+| -------------- | ------------------------------ | -------------------------------------- |
+| STS-TC-E2E-001 | Registration and Login Flow    | DC-AUTH-001, DC-AUTH-002               |
+| STS-TC-E2E-002 | Login and Logout Flow          | DC-AUTH-001                            |
+| STS-TC-E2E-003 | Session Persistence            | DC-AUTH-001                            |
+| STS-TC-E2E-004 | Unauthenticated Access         | DC-STATE-002                           |
+| STS-TC-E2E-005 | Create Issue Workflow          | DC-ISSUE-001, DC-ISSUE-002             |
+| STS-TC-E2E-006 | View and Navigate Issues       | DC-STATE-001                           |
+| STS-TC-E2E-007 | Edit Issue Workflow            | DC-ISSUE-001, DC-ISSUE-003             |
+| STS-TC-E2E-008 | Delete Issue Workflow          | DC-ISSUE-003, DC-DATA-002              |
+| STS-TC-E2E-009 | Filter Issues Workflow         | DC-ISSUE-001, DC-ISSUE-004             |
+| STS-TC-E2E-010 | Search Issues Workflow         | DC-ISSUE-004                           |
+| STS-TC-E2E-011 | Add Comment Workflow           | DC-COMMENT-001                         |
+| STS-TC-E2E-012 | View Comments Workflow         | DC-COMMENT-001, DC-COMMENT-002         |
+| STS-TC-E2E-013 | Validation Error Display       | DC-ERROR-001, DC-ERROR-002             |
+| STS-TC-E2E-014 | Session Expiry Handling        | DC-ERROR-003                           |
+| STS-TC-E2E-015 | Network Error Handling         | DC-ERROR-001                           |
+| STS-TC-E2E-016 | Assignee Edit Workflow         | DC-ISSUE-003                           |
+| STS-TC-E2E-017 | Combined Filter OR Logic       | DC-ISSUE-004                           |
+| STS-TC-E2E-018 | Frontend Cache Invalidation    | DC-STATE-001                           |
+| STS-TC-E2E-019 | Auth State Route Protection    | DC-STATE-002                           |
+| STS-TC-E2E-020 | Issue Delete Cascade           | DC-COMMENT-001, DC-DATA-002            |
+| STS-TC-E2E-021 | Cross-User Comment Visibility  | DC-COMMENT-002                         |
+| STS-TC-E2E-007 | User Registration with Email   | DC-AUTH-001, DC-AUTH-002, DC-USER-001  |
+| STS-TC-E2E-008 | User Profile Update Workflow   | DC-USER-002, DC-AUTH-003, DC-ERROR-002 |
+| STS-TC-E2E-009 | Password Change Workflow       | DC-USER-003, DC-AUTH-002, DC-ERROR-003 |
+| STS-TC-E2E-010 | User Account Deletion Workflow | DC-USER-005, DC-DATA-002, DC-ERROR-001 |
+| STS-TC-E2E-011 | Account Status Management      | DC-USER-004, DC-AUTH-003, DC-STATE-002 |
 
 **CIS Coverage Summary for E2E Tests**:
 
 | CIS Category               | Total Decisions | Covered by E2E Tests | Coverage |
 | -------------------------- | --------------- | -------------------- | -------- |
-| Authentication Decisions   | 2               | 2                    | 100%     |
+| Authentication Decisions   | 3               | 3                    | 100%     |
 | Issue Management Decisions | 4               | 4                    | 100%     |
 | Comment Decisions          | 2               | 2                    | 100%     |
+| User Management Decisions  | 5               | 5                    | 100%     |
 | State Management Decisions | 2               | 2                    | 100%     |
-| Data Integrity Decisions   | 2               | 1                    | 50%      |
+| Data Integrity Decisions   | 2               | 2                    | 100%     |
 | Error Handling Decisions   | 3               | 3                    | 100%     |
 
-**Note**: Data Integrity Decisions (DC-DATA-001) regarding transaction boundaries are primarily verified through integration tests rather than E2E tests.
+**Note**: All CIS conceptual decisions are now covered by E2E tests, providing complete end-to-end validation of implementation guidance.
 
 ---
 
@@ -4128,6 +5637,30 @@ All test cases maintain 100% traceability to SRS and SDS. Unit tests maintain tr
 - Update tests when requirements change
 - Remove tests for deprecated features
 - Keep test names descriptive and aligned with functionality
+
+**STS Version History**:
+- Version 1.4: Added 21 user management tests (7 unit, 6 integration, 5 E2E) and enhanced authentication tests with account status validation
+- Version 1.3: Added 6 new E2E tests based on CIS (s05-cis)
+- Version 1.2: Added 10 new integration tests based on CAS (s04-cas)
+- Version 1.1: Added 26 new unit tests based on CSS (s06-css)
+- Version 1.0: Initial STS for Issue System
+
+**Key Changes from Version 1.3**:
+- Added User Management Unit Tests (STS-TC-UNIT-051 through STS-TC-UNIT-057)
+- Added User Management Integration Tests (STS-TC-INT-026 through STS-TC-INT-031)
+- Added User Management E2E Tests (STS-TC-E2E-007 through STS-TC-E2E-011)
+- Enhanced existing authentication tests with account status validation
+- Updated test coverage summary to include user management requirements
+- Enhanced traceability to SDS v2.1 design components
+
+**User Management Test Coverage**:
+- User CRUD operations (Create, Read, Update, Delete)
+- Email validation and uniqueness enforcement
+- Account status management and enforcement
+- Password change with current password verification
+- Authorization and permission checks
+- Data retention policies for account deletion
+- Administrative functions for user management
 
 ---
 

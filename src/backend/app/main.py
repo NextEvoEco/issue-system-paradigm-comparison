@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.exceptions import AppException
-from app.api import auth_router, issues_router, comments_router
+from app.api import auth_router, issues_router, comments_router, users_router
 from app.db.base import init_db
 
 
@@ -40,6 +40,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(issues_router)
 app.include_router(comments_router)
+app.include_router(users_router)
 
 
 # Global exception handler

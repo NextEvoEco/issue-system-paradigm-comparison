@@ -54,14 +54,14 @@ def register(
 
 @router.post(
     "/login",
-    response_model=UserResponse,
+    response_model=AuthResponse,
     summary="Login with credentials"
 )
 def login(
     login_data: LoginRequest,
     response: Response,
     db: Session = Depends(get_db)
-) -> UserResponse:
+) -> AuthResponse:
     """
     Login with username and password.
 
@@ -74,7 +74,7 @@ def login(
         auth_service: Auth service
 
     Returns:
-        UserResponse with authenticated user
+        AuthResponse with authenticated user and token
 
     Raises:
         401: If credentials are invalid
@@ -99,10 +99,17 @@ def login(
         max_age=86400  # 24 hours
     )
 
-    return UserResponse(
+    # Create UserResponse for the AuthResponse
+    user_response = UserResponse(
         id=user.id,
         username=user.username,
         created_at=user.created_at
+    )
+
+    return AuthResponse(
+        user=user_response,
+        token=session_token,
+        message="Login successful"
     )
 
 

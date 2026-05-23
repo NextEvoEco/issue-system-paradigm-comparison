@@ -1,11 +1,11 @@
 ---
 id: s01-srs
 document: Software Requirements Specification (SRS)
-version: 1.0
+version: 1.1
 status: Draft
 author: Spark Tsai
 created: 2026-05-17
-updated: 2026-05-17
+updated: 2026-05-23
 ---
 
 # Software Requirements Specification (SRS)
@@ -14,9 +14,10 @@ updated: 2026-05-17
 
 ## Change History
 
-| Version | Date       | Author     | Description                  |
-| ------- | ---------- | ---------- | ---------------------------- |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial SRS for Issue System |
+| Version | Date       | Author     | Description                               |
+| ------- | ---------- | ---------- | ----------------------------------------- |
+| 1.1     | 2026-05-23 | Spark Tsai | Added User Management module requirements |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial SRS for Issue System              |
 
 ---
 
@@ -24,15 +25,17 @@ updated: 2026-05-17
 
 ### 1.1 Purpose
 
-This Software Requirements Specification (SRS) document describes the requirements for the Issue Management System, a minimum viable product designed as a sample project for comparing different development paradigms. The system enables users to track, manage, and collaborate on issues through a web-based interface.
+This Software Requirements Specification (SRS) document describes the requirements for the Issue Management System, a minimum viable product designed as a sample project for comparing different development paradigms. The system enables users to track, manage, and collaborate on issues through a web-based interface, with comprehensive user account management capabilities.
 
 ### 1.2 Scope
 
 The Issue Management System includes:
 - Issue management capabilities (Create, Read, Update, Delete)
 - User authentication with session-based security
+- User profile management and administration
 - Comment system for issue collaboration
 - Issue listing with filtering and search functionality
+- User account lifecycle management
 
 The system follows a separated frontend/backend architecture with independent deployment capabilities.
 
@@ -53,6 +56,7 @@ The system follows a separated frontend/backend architecture with independent de
 | Document               | Location                           |
 | ---------------------- | ---------------------------------- |
 | Project Initialization | docs/01-init.md                    |
+| User Management        | docs/03-user.md                    |
 | Configuration          | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
@@ -84,15 +88,17 @@ The frontend and backend are designed for independent deployment and scaling.
 The system provides the following core functions:
 1. **Issue Management**: Full CRUD operations for issues
 2. **User Authentication**: Registration, login, session management, and logout
-3. **Comment System**: Add and view comments on issues
-4. **Issue Discovery**: List, filter, and search issues
+3. **User Management**: Profile management, user administration, and account lifecycle
+4. **Comment System**: Add and view comments on issues
+5. **Issue Discovery**: List, filter, and search issues
 
 ### 2.3 User Classes and Characteristics
 
-| User Class           | Description                    | Privileges                                       |
-| -------------------- | ------------------------------ | ------------------------------------------------ |
-| Unauthenticated User | Visitors without valid session | View login/register pages only                   |
-| Authenticated User   | Users with valid session       | Create/view/edit/delete own issues, add comments |
+| User Class           | Description                      | Privileges                                                           |
+| -------------------- | -------------------------------- | -------------------------------------------------------------------- |
+| Unauthenticated User | Visitors without valid session   | View login/register pages only                                       |
+| Authenticated User   | Users with valid session         | Create/view/edit/delete own issues, add comments, manage own profile |
+| Administrator        | Users with administrative rights | Full system access including user management                         |
 
 ### 2.4 Operating Environment
 
@@ -295,17 +301,18 @@ Users need to quickly locate specific issues by title.
 User Registration
 
 **DESCRIPTION**
-The system SHALL allow unauthenticated users to register a new account with a username and password.
+The system SHALL allow unauthenticated users to register a new account with username, password, and optional email. Each new account SHALL have a default status of "active".
 
 **RATIONALE**
-New users need to create accounts to access the system.
+New users need to create accounts to access the system with optional contact information.
 
 **ACCEPTANCE_CRITERIA**
 - Given an unauthenticated user
 - When the user navigates to the registration page
 - And provides a unique username (3-50 characters)
 - And provides a password (min 8 characters)
-- Then a new user account is created
+- And optionally provides an email address
+- Then a new user account is created with status "active"
 - And the user is automatically logged in
 - And redirected to the issue list
 
@@ -326,6 +333,7 @@ Registered users need to authenticate to access the system.
 - Given an unauthenticated user
 - When the user navigates to the login page
 - And provides valid username and password
+- And the account status is "active"
 - Then a session is created
 - And the user is authenticated
 - And redirected to the issue list
@@ -339,17 +347,19 @@ Registered users need to authenticate to access the system.
 Session Validation
 
 **DESCRIPTION**
-The system SHALL validate user sessions on each authenticated request and reject requests with invalid or expired sessions.
+The system SHALL validate user sessions on each authenticated request and reject requests with invalid, expired sessions, or from inactive accounts.
 
 **RATIONALE**
-Session validation ensures that only authenticated users can access protected resources.
+Session validation ensures that only authenticated users with active accounts can access protected resources.
 
 **ACCEPTANCE_CRITERIA**
 - Given a user with an active session
 - When the user makes an authenticated request
+- And the account status is "active"
 - Then the session is validated
 - And the request proceeds if valid
 - Or returns 401 Unauthorized if invalid/expired
+- Or returns 403 Forbidden if account is inactive
 
 ---
 
@@ -373,7 +383,159 @@ Users need the ability to securely end their session.
 
 ---
 
-### 3.3 Comment Module
+### 3.3 User Management Module
+
+#### FR-USER-001
+
+**TITLE**
+View User Profile
+
+**DESCRIPTION**
+The system SHALL allow authenticated users to view their own profile information including username, email, account status, and creation date.
+
+**RATIONALE**
+Users need to view and manage their account information.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user
+- When the user navigates to their profile page
+- Then all user profile fields are displayed
+- Including username, email, account status, and creation date
+- And profile modification options are available
+
+---
+
+#### FR-USER-002
+
+**TITLE**
+List All Users
+
+**DESCRIPTION**
+The system SHALL allow authenticated users to view a list of all registered users in the system.
+
+**RATIONALE**
+Users need to see the user population for issue assignment and collaboration purposes.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user
+- When the user navigates to the user list page
+- Then all registered users are displayed
+- With username, email (if provided), and account status visible
+- Paginated if more than 20 users
+
+---
+
+#### FR-USER-003
+
+**TITLE**
+Search Users
+
+**DESCRIPTION**
+The system SHALL allow users to search for other users by username or email using partial string matching.
+
+**RATIONALE**
+Users need to quickly locate specific users for collaboration and issue assignment.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user viewing the user list
+- When the user enters a search term
+- Then users with usernames or emails containing the search term are displayed
+- And the search is case-insensitive
+- And results update as the user types (debounced 300ms)
+
+---
+
+#### FR-USER-004
+
+**TITLE**
+Update User Profile
+
+**DESCRIPTION**
+The system SHALL allow authenticated users to update their own profile information including username and email address, with appropriate validation.
+
+**RATIONALE**
+Users need to maintain accurate and current profile information.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user
+- When the user updates their username
+- And the username is unique and 3-50 characters
+- Then the username is updated
+- When the user updates their email address
+- And provides email confirmation
+- Then the email is updated
+- And changes are reflected across the system
+
+---
+
+#### FR-USER-005
+
+**TITLE**
+Change Password
+
+**DESCRIPTION**
+The system SHALL allow authenticated users to change their password by providing the current password and new password with validation.
+
+**RATIONALE**
+Users need the ability to update their password for security purposes.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user
+- When the user navigates to password change
+- And provides correct current password
+- And provides new password (min 8 characters)
+- And confirms new password
+- Then the password is updated
+- And session remains valid
+- And success confirmation is displayed
+
+---
+
+#### FR-USER-006
+
+**TITLE**
+Manage User Account Status
+
+**DESCRIPTION**
+The system SHALL allow administrators to update user account status between active and inactive.
+
+**RATIONALE**
+Administrators need the ability to control user access to the system.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated administrator
+- When the administrator updates a user's account status
+- Then the status change is applied immediately
+- And inactive users cannot log in or create new sessions
+- And active sessions for inactive users are terminated
+- And the status change is logged
+
+---
+
+#### FR-USER-007
+
+**TITLE**
+Delete User Account
+
+**DESCRIPTION**
+The system SHALL allow users to delete their own account and administrators to delete user accounts, with options for soft delete to preserve data integrity.
+
+**RATIONALE**
+Users and administrators need the ability to remove accounts while maintaining data integrity through soft delete options.
+
+**ACCEPTANCE_CRITERIA**
+- Given an authenticated user or administrator
+- When the user initiates account deletion
+- And provides confirmation
+- Then the account is soft deleted (marked as deleted)
+- And associated issues and comments are retained according to data retention policy
+- Or hard deleted if explicitly chosen
+- And all personal data is removed per retention policy
+- And the account no longer appears in user listings
+
+---
+
+### 3.4 Comment Module
 
 #### FR-COMMENT-001
 
@@ -497,8 +659,24 @@ The system SHALL enforce authorization rules on all API endpoints, preventing un
 **ACCEPTANCE_CRITERIA**
 - Unauthenticated requests to protected endpoints return 401
 - Unauthorized actions return 403
-- Users can only edit/delete their own issues
+- Users can only edit/delete their own issues and profile
 - Session validation occurs on every protected request
+
+---
+
+#### NFR-SEC-004
+
+**TITLE**
+User Data Protection
+
+**DESCRIPTION**
+The system SHALL protect user personal information according to data protection standards with appropriate access controls.
+
+**ACCEPTANCE_CRITERIA**
+- User email and profile information accessible only to account owner and administrators
+- Soft delete preserves data integrity while removing access
+- Hard delete permanently removes personal data per retention policies
+- Account deletion handles associated data appropriately
 
 ---
 
@@ -532,6 +710,7 @@ The system SHALL maintain data integrity through database transactions and valid
 - Failed operations roll back completely
 - No orphaned records (e.g., comments without valid issue)
 - Referential integrity enforced
+- User account operations maintain referential integrity
 
 ---
 
@@ -606,6 +785,8 @@ The frontend and backend SHALL be deployable independently on different hosts/po
 
 ## 5. Business Rules
 
+### 5.1 Issue Business Rules
+
 #### BR-ISSUE-001
 
 **DESCRIPTION**
@@ -642,6 +823,8 @@ Issue priority levels are: Low, Medium, High. Medium is the default.
 
 ---
 
+### 5.2 Authentication Business Rules
+
 #### BR-AUTH-001
 
 **DESCRIPTION**
@@ -662,6 +845,60 @@ Passwords must be at least 8 characters long.
 **ACCEPTANCE_CRITERIA**
 - Registration fails if password < 8 characters
 - Error message indicates minimum length requirement
+
+---
+
+#### BR-AUTH-003
+
+**DESCRIPTION**
+User account status controls login access. Only active accounts can authenticate.
+
+**ACCEPTANCE_CRITERIA**
+- Inactive accounts cannot log in
+- Inactive accounts cannot create new sessions
+- Active sessions are terminated when status changes to inactive
+- Status changes are logged for audit purposes
+
+---
+
+### 5.3 User Management Business Rules
+
+#### BR-USER-001
+
+**DESCRIPTION**
+Email addresses must be unique when provided during registration or profile updates.
+
+**ACCEPTANCE_CRITERIA**
+- Registration with duplicate email fails with error
+- Profile update with duplicate email fails with error
+- Email field is optional
+- Email format validation is performed
+
+---
+
+#### BR-USER-002
+
+**DESCRIPTION**
+Users can only modify their own profile information. Administrators can modify any user profile.
+
+**ACCEPTANCE_CRITERIA**
+- Profile updates limited to account owner or administrators
+- Username changes require uniqueness validation
+- Email changes require confirmation
+- Password changes require current password verification
+
+---
+
+#### BR-USER-003
+
+**DESCRIPTION**
+User account deletion follows data retention policies. Soft delete preserves data integrity; hard delete permanently removes data.
+
+**ACCEPTANCE_CRITERIA**
+- Soft delete marks account as deleted but preserves data
+- Hard delete removes personal data permanently
+- Associated issues and comments handled per retention policy
+- Deletion action requires explicit confirmation
 
 ---
 
@@ -711,13 +948,42 @@ The login page provides username and password fields with a link to registration
 #### UI-AUTH-002
 
 **DESCRIPTION**
-The registration page provides username, password, and confirm password fields.
+The registration page provides username, password, confirm password, and optional email fields.
 
 **ACCEPTANCE_CRITERIA**
 - All required fields are present
+- Email field is optional
 - Password confirmation matching is validated
 - Submit button creates the account
 - Link to login page is visible
+
+---
+
+#### UI-USER-001
+
+**DESCRIPTION**
+The user profile page displays user information and provides edit capabilities.
+
+**ACCEPTANCE_CRITERIA**
+- Username, email, account status, and creation date are displayed
+- Edit button opens profile edit form
+- Password change option is available
+- Account deletion option is available with confirmation
+- All changes require appropriate validation
+
+---
+
+#### UI-USER-002
+
+**DESCRIPTION**
+The user list page displays all users with search and filtering capabilities.
+
+**ACCEPTANCE_CRITERIA**
+- Users displayed with username, email, and account status
+- Search by username or email available
+- Account status visually indicated (active/inactive)
+- Paginated for large user lists
+- Click to view user profile details
 
 ---
 
@@ -740,7 +1006,7 @@ JSON request/response bodies
 **ERROR_HANDLING**
 - 400 Bad Request for validation errors
 - 401 Unauthorized for invalid credentials
-- 409 Conflict for duplicate username
+- 409 Conflict for duplicate username or email
 
 ---
 
@@ -764,6 +1030,31 @@ JSON request/response bodies
 - 401 Unauthorized for missing/invalid session
 - 403 Forbidden for unauthorized operations
 - 404 Not Found for non-existent issue
+
+---
+
+#### API-USER-001
+
+**DESCRIPTION**
+User management endpoints for profile and user administration.
+
+**ENDPOINTS**
+- GET /api/users - List all users
+- GET /api/users/{id} - Get user profile
+- PUT /api/users/{id} - Update user profile
+- DELETE /api/users/{id} - Delete user account
+- POST /api/users/{id}/change-password - Change user password
+- PUT /api/users/{id}/status - Update user account status (admin only)
+
+**DATA_FORMAT**
+JSON request/response bodies
+
+**ERROR_HANDLING**
+- 400 Bad Request for validation errors
+- 401 Unauthorized for missing/invalid session
+- 403 Forbidden for unauthorized operations
+- 404 Not Found for non-existent user
+- 409 Conflict for duplicate username or email
 
 ---
 
@@ -823,8 +1114,12 @@ User data schema for authentication and ownership.
 {
   "id": "integer (auto-generated)",
   "username": "string (unique, 3-50 chars)",
+  "email": "string (optional, unique, valid email format)",
   "password_hash": "string (bcrypt hash)",
-  "created_at": "datetime (auto-generated)"
+  "status": "enum (active, inactive, default: active)",
+  "created_at": "datetime (auto-generated)",
+  "updated_at": "datetime (auto-updated)",
+  "deleted_at": "datetime (nullable, for soft delete)"
 }
 ```
 

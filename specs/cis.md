@@ -1,16 +1,16 @@
 ---
 id: r03-cis
 document: Conceptual Implementation Specification (CIS)
-version: 2.0
+version: 2.1
 status: Draft
 author: Spark Tsai
 created: 2026-05-22
-updated: 2026-05-22
-srs_version: 1.0
+updated: 2026-05-23
+srs_version: 1.1
 srs_id: s01-srs
-sds_version: 2.0
+sds_version: 2.1
 sds_id: s02-sds
-cas_version: 2.0
+cas_version: 2.1
 cas_id: r02-cas
 ---
 
@@ -28,7 +28,7 @@ cas_id: r02-cas
 >
 > **Relationship to Other Specifications:**
 > - **SDS** provides abstract design → CIS explains how to conceptually implement it
-> - **CAS** provides architectural framework → CIS guides implementation within that framework
+> - **CAS** provides architectural framework �� CIS guides implementation within that framework
 > - **CSS** provides detailed code structure → CIS informs the structural organization
 >
 > This document **does NOT define execution algorithms, detailed code logic, or specific implementation syntax**.
@@ -38,10 +38,11 @@ cas_id: r02-cas
 
 ## Change History
 
-| Version | Date       | Author     | Description                        |
-| ------- | ---------- | ---------- | ---------------------------------- |
-| 2.0     | 2026-05-22 | Spark Tsai | Refactored to v2.1 template format |
-| 1.0     | 2026-05-17 | Spark Tsai | Initial CIS for Issue System       |
+| Version | Date       | Author     | Description                                |
+| ------- | ---------- | ---------- | ------------------------------------------ |
+| 2.1     | 2026-05-23 | Spark Tsai | Added User Management conceptual decisions |
+| 2.0     | 2026-05-22 | Spark Tsai | Refactored to v2.1 template format         |
+| 1.0     | 2026-05-17 | Spark Tsai | Initial CIS for Issue System               |
 
 ---
 
@@ -81,9 +82,9 @@ The CIS excludes:
 
 | Document      | Location                           |
 | ------------- | ---------------------------------- |
-| SRS v1.0      | specs/srs.md                       |
-| SDS v2.0      | specs/sds.md                       |
-| CAS v2.0      | specs/cas.md                       |
+| SRS v1.1      | specs/srs.md                       |
+| SDS v2.1      | specs/sds.md                       |
+| CAS v2.1      | specs/cas.md                       |
 | Configuration | skills/contract-coding/config.yaml |
 
 ### 1.5 Document Overview
@@ -113,7 +114,7 @@ This separation enables independent development and scaling while maintaining cl
 The system interprets conditions through **declarative decision structures**:
 
 - **Authentication**: Session validity determines access permission
-- **Authorization**: Ownership relationships determine modification permission
+- **Authorization**: Ownership relationships and account status determine modification permission
 - **State**: Frontend state is a cached projection of backend state
 - **Integrity**: Database transactions ensure atomic state transitions
 
@@ -124,6 +125,8 @@ Each decision represents a conceptual rule that guides implementation without sp
 **Session Identity Pattern**: Session token uniquely identifies a user identity across requests
 
 **Ownership Pattern**: Resource ownership determines modification permission (reporter for issues, author for comments)
+
+**Authorization Independence Pattern**: Authorization decisions are independent of authentication state
 
 **Cache Invalidation Pattern**: Backend state changes invalidate corresponding frontend cache entries
 
@@ -144,13 +147,13 @@ Each decision represents a conceptual rule that guides implementation without sp
 Session-Based Authentication Implementation
 
 **DESCRIPTION**
-A user is considered authenticated when a valid session exists. A session is valid when the session token matches a stored session record, the session expiration timestamp is in the future, and the associated user account exists.
+A user is considered authenticated when a valid session exists. A session is valid when the session token matches a stored session record, the session expiration timestamp is in the future, and the associated user account exists and is active.
 
 **IMPLEMENTATION APPROACH**
 Session-based authentication provides server-controlled security with centralized invalidation capability. Sessions are created on successful login, validated on each protected request, and terminated on logout. The session token is transmitted via HTTP cookies for automatic inclusion with requests.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-DES-APP-001 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
 - SDS SDS-XCUT-SEC-001 (Security Cross-Cutting) → CAS-IC-002 (CORS Configuration), CAS-IC-003 (Axios Client Configuration)
 - CAS-DC-001 (Session-Based Authentication Design) defines the architectural pattern
 
@@ -179,7 +182,7 @@ Session-based authentication provides server-controlled security with centralize
 
 **TRACE**
 - SRS: FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004
-- SDS: SDS-DES-BE-005, SDS-XCUT-SEC-001
+- SDS: SDS-DES-APP-001, SDS-XCUT-SEC-001
 - CAS: CAS-DC-001, CAS-INT-API-001
 
 ---
@@ -229,6 +232,54 @@ Password hashing occurs before storage (registration) and before verification (l
 
 ---
 
+#### DC-AUTH-003
+
+**TITLE**
+Authorization Service Implementation
+
+**DESCRIPTION**
+Authorization determines what actions an authenticated user can perform on specific resources. Authorization is separated from authentication and considers account status, resource ownership, and administrative privileges. Authorization checks occur independently of session validity.
+
+**IMPLEMENTATION APPROACH**
+Authorization service provides centralized permission checking that evaluates three dimensions: account status (active/inactive), resource ownership (creator/assignee/admin), and operation type (read/write/delete). Authorization decisions return boolean allow/deny results with specific denial reasons. All protected operations route through authorization checks before business logic execution.
+
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-APP-006 (Authorization Manager Design) → CAS-MOD-APP-006 (Authorization Service Module)
+- CAS-DC-006 (Authorization/Authentication Separation) defines the separation constraint
+- CAS-TC-007 (Account Status Validation) defines status validation requirements
+
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Clear separation between authentication (who) and authorization (what)
+- Centralized authorization logic for consistency
+- Independent validation of account status from session validity
+- Single point for auditing permission decisions
+
+*Disadvantages*:
+- Additional service layer increases complexity
+- Authorization checks on every operation add overhead
+- Requires careful design of permission rules to avoid confusion
+
+*Alternatives Considered*:
+1. Combined AuthN/AuthZ: Single service for both (less separation of concerns)
+2. Middleware-Based: Authorization only at middleware level (less granular)
+3. Attribute-Based Access Control (ABAC): More flexible but more complex
+
+**INTEGRATION PATTERNS**
+- All service methods call authorization service before business logic
+- Authorization checks account status independently from session validity
+- Resource ownership validated by comparing user IDs (reporter, assignee)
+- Admin privileges bypass ownership checks but not status checks
+- Failed authorization returns 403 Forbidden with specific reason
+- Authorization state changes (account deactivated) terminate existing sessions
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-004, FR-USER-005, FR-USER-006, FR-USER-007, NFR-SEC-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007, CAS-INT-API-003
+
+---
+
 ### 3.2 Issue Management Implementation Guidance
 
 #### DC-ISSUE-001
@@ -243,7 +294,7 @@ Issue status is constrained to three valid values: Open, In Progress, Done. Stat
 Status is implemented as an enumerated type in both backend (Python Enum) and frontend (TypeScript enum). The three values provide sufficient granularity for MVP workflow without complexity. Free transitions allow flexibility without rigid workflow state machine.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- SDS SDS-DES-DATA-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
 - CAS-DC-004 (Schema-Based Validation) defines the validation constraint
 
 **TECHNICAL CONSIDERATIONS**
@@ -271,7 +322,7 @@ Status is implemented as an enumerated type in both backend (Python Enum) and fr
 
 **TRACE**
 - SRS: FR-ISSUE-001, FR-ISSUE-006, BR-ISSUE-001
-- SDS: SDS-DES-DB-001
+- SDS: SDS-DES-DATA-001
 - CAS: CAS-DC-004
 
 ---
@@ -288,7 +339,7 @@ Issue priority is constrained to three valid values: Low, Medium, High. Priority
 Priority is implemented as an enumerated type in both backend and frontend. The three levels provide sufficient categorization without overwhelming complexity. Default to Medium to avoid skewing toward extreme values (bikeshedding prevention).
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- SDS SDS-DES-DATA-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
 - CAS-DC-004 (Schema-Based Validation) defines the validation constraint
 
 **TECHNICAL CONSIDERATIONS**
@@ -316,7 +367,7 @@ Priority is implemented as an enumerated type in both backend and frontend. The 
 
 **TRACE**
 - SRS: FR-ISSUE-001, BR-ISSUE-003
-- SDS: SDS-DES-DB-001
+- SDS: SDS-DES-DATA-001
 - CAS: CAS-DC-004
 
 ---
@@ -333,8 +384,8 @@ An issue has two ownership roles: reporter (creator) and assignee (responsible p
 Ownership is enforced at the service layer before data modification. The reporter field is immutable after creation. Authorization checks compare the authenticated user's session against the reporter and assignee fields. Permission denial returns 403 Forbidden status.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
-- SDS SDS-DES-BE-003 (Issue Service) → CAS-MOD-APP-002 (Issue Service Module)
+- SDS SDS-DES-APP-001 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-DES-APP-002 (Issue Service) → CAS-MOD-APP-002 (Issue Service Module)
 - CAS-AC-003 (Stateless Backend Design) enables per-request authorization
 
 **TECHNICAL CONSIDERATIONS**
@@ -362,7 +413,7 @@ Ownership is enforced at the service layer before data modification. The reporte
 
 **TRACE**
 - SRS: FR-ISSUE-003, FR-ISSUE-004, BR-ISSUE-002
-- SDS: SDS-DES-BE-005
+- SDS: SDS-DES-APP-001
 - CAS: CAS-AC-003
 
 ---
@@ -379,7 +430,7 @@ When multiple filters are applied (status and search), issues matching ANY condi
 Filtering is implemented at the database query level for efficiency. Disjunctive filtering uses SQL OR operators. Substring search uses ILIKE for case-insensitive matching. Filter parameters are optional; absence returns all issues.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-BE-003 (Issue Service) → CAS-MOD-APP-002 (Issue Service Module)
+- SDS SDS-DES-APP-002 (Issue Service) → CAS-MOD-APP-002 (Issue Service Module)
 - CAS-IC-004 (Database Transaction Management) enables query optimization
 
 **TECHNICAL CONSIDERATIONS**
@@ -407,7 +458,7 @@ Filtering is implemented at the database query level for efficiency. Disjunctive
 
 **TRACE**
 - SRS: FR-ISSUE-006, FR-ISSUE-007
-- SDS: SDS-DES-BE-003
+- SDS: SDS-DES-APP-002
 - CAS: CAS-IC-004
 
 ---
@@ -426,7 +477,7 @@ A comment belongs to exactly one issue. When an issue is deleted, all associated
 Comment-issue relationship is implemented as a foreign key constraint with CASCADE deletion at the ORM level. Comment queries automatically filter by issue ID and order by creation timestamp. Cascade deletion prevents orphaned comments.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- SDS SDS-DES-DATA-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
 - CAS-IC-004 (Database Transaction Management) ensures cascade atomicity
 
 **TECHNICAL CONSIDERATIONS**
@@ -454,7 +505,7 @@ Comment-issue relationship is implemented as a foreign key constraint with CASCA
 
 **TRACE**
 - SRS: FR-COMMENT-001, FR-COMMENT-002
-- SDS: SDS-DES-DB-001
+- SDS: SDS-DES-DATA-001
 - CAS: CAS-IC-004
 
 ---
@@ -471,7 +522,7 @@ Any authenticated user can view comments on any issue. Comment visibility is not
 Comment retrieval endpoint requires valid session but does not check ownership. This promotes transparency and simplifies permission model. Comments are included in issue detail API response for efficient data loading.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-DES-APP-001 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
 - CAS-DC-001 (Session-Based Authentication Design) applies authentication check
 
 **TECHNICAL CONSIDERATIONS**
@@ -499,12 +550,252 @@ Comment retrieval endpoint requires valid session but does not check ownership. 
 
 **TRACE**
 - SRS: FR-COMMENT-002
-- SDS: SDS-DES-BE-005
+- SDS: SDS-DES-APP-001
 - CAS: CAS-DC-001
 
 ---
 
-### 3.4 State Management Implementation Guidance
+### 3.4 User Management Implementation Guidance
+
+#### DC-USER-001
+
+**TITLE**
+User Management Service Implementation
+
+**DESCRIPTION**
+User management service provides centralized business logic for user profile operations, user administration, and account lifecycle management. The service enforces user-related business rules, coordinates profile updates, and manages user account status transitions.
+
+**IMPLEMENTATION APPROACH**
+User management service encapsulates all user-related business logic separate from authentication and authorization services. The service provides operations for profile viewing/editing, password changes, user listing/searching, and account administration. Service methods coordinate with authorization service for permission checks and data access layer for persistence.
+
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-APP-005 (User Management Module Design) → CAS-MOD-APP-005 (User Management Service Module)
+- SDS SDS-DES-APP-006 (Authorization Manager Design) → CAS-MOD-APP-006 (Authorization Service Module)
+- CAS-IC-005 (User Management API Conventions) defines API patterns
+
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Clear separation between authentication, authorization, and user management
+- Centralized business logic for user operations
+- Consistent enforcement of user-related rules
+- Single responsibility for user data operations
+
+*Disadvantages*:
+- Additional service layer increases architectural complexity
+- Requires careful coordination with authorization service
+- Potential for business logic duplication if not well-designed
+
+*Alternatives Considered*:
+1. Combined Auth/User Service: Single service for both (less separation)
+2. Controller-Based Logic: Business logic in API controllers (less testable)
+3. User-Centric Design: User object contains all logic (less modular)
+
+**INTEGRATION PATTERNS**
+- All user operations flow through user management service
+- Profile updates require authorization check (self or admin)
+- Password changes require current password verification
+- Account status updates restricted to administrators
+- User listing supports pagination and search parameters
+- Service methods execute within database transaction boundaries
+- Email uniqueness enforced at service and database levels
+
+**TRACE**
+- SRS: FR-USER-001 through FR-USER-007, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-FLW-004, SDS-ERR-USER-001
+- CAS: CAS-MOD-APP-005, CAS-IC-005
+
+---
+
+#### DC-USER-002
+
+**TITLE**
+User Profile Self-Service Implementation
+
+**DESCRIPTION**
+Users can view and edit their own profiles through self-service operations. Profile viewing requires authentication or admin privilege. Profile editing requires authentication and ownership (user can only edit own profile) or admin privilege. Username and email changes must preserve uniqueness constraints.
+
+**IMPLEMENTATION APPROACH**
+Self-service profile operations are implemented as service methods that combine authentication verification with authorization checks. Profile viewing is permitted for authenticated users viewing their own profile or administrators viewing any profile. Profile editing is permitted for users editing their own profile or administrators. Username and email changes trigger uniqueness validation before persistence.
+
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-APP-005 (User Management Module Design) → CAS-MOD-APP-005 (User Management Service Module)
+- SDS SDS-DES-APP-006 (Authorization Manager Design) → CAS-MOD-APP-006 (Authorization Service Module)
+- CAS-INT-API-003 (User Management Authorization Contract) defines permission rules
+
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Empowers users to manage their own information
+- Reduces administrative overhead
+- Clear permission model for profile operations
+
+*Disadvantages*:
+- Users can make undesirable changes (username changes, etc.)
+- Uniqueness validation adds complexity
+- Email changes require confirmation flow
+
+*Alternatives Considered*:
+1. Read-Only Profiles: Only admins can edit profiles (more restrictive)
+2. Approval Workflow: Profile changes require admin approval (more complex)
+3. Limited Self-Service: Users can edit only some fields (less flexible)
+
+**INTEGRATION PATTERNS**
+- Profile GET endpoint requires authentication or admin role
+- Profile PUT/PATCH endpoint requires ownership or admin role
+- Username changes validated for uniqueness before persistence
+- Email changes validated for uniqueness and confirmed via token
+- Profile updates trigger cache invalidation for affected user data
+- Frontend provides validation feedback before submission
+
+**TRACE**
+- SRS: FR-USER-001, FR-USER-004, FR-USER-005, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-ERR-USER-001
+- CAS: CAS-INT-API-003
+
+---
+
+#### DC-USER-003
+
+**TITLE**
+Password Change Implementation
+
+**DESCRIPTION**
+Password changes require current password verification to prevent unauthorized modifications. Password changes are restricted to account owners only (not even administrators can change user passwords directly). New passwords are hashed using bcrypt before storage. Password changes invalidate all existing sessions for security.
+
+**IMPLEMENTATION APPROACH**
+Password change operation validates current password before accepting new password. Current password verification uses the same hashing algorithm as authentication (bcrypt). New password is hashed immediately after validation. All existing sessions for the user are terminated after successful password change to prevent session hijacking.
+
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-APP-005 (User Management Module Design) → CAS-MOD-APP-005 (User Management Service Module)
+- SDS SDS-XCUT-SEC-001 (Security Cross-Cutting) → CAS-DC-002 (Password Hashing Requirement)
+- CAS-IC-005 (User Management API Conventions) defines password change rules
+
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Prevents unauthorized password changes
+- Session invalidation prevents post-change access
+- Admins cannot change passwords (reduces abuse vector)
+
+*Disadvantages*:
+- Users who forget passwords must use reset flow
+- Session invalidation forces re-login on all devices
+- No admin override for locked accounts
+
+*Alternatives Considered*:
+1. Admin Password Reset: Admins can reset passwords (more flexible but less secure)
+2. Keep Sessions Active: Allow existing sessions after password change (less secure)
+3. No Current Password: Allow password changes without verification (less secure)
+
+**INTEGRATION PATTERNS**
+- Password change endpoint requires ownership authentication
+- Current password verified before processing change
+- New password hashed using bcrypt with automatic salt
+- All user sessions terminated after successful password change
+- Frontend forces re-login after password change completion
+- Password strength validation applied to new password
+
+**TRACE**
+- SRS: FR-USER-005, BR-USER-003, NFR-SEC-001, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-003, SDS-ERR-USER-001
+- CAS: CAS-DC-002, CAS-IC-005
+
+---
+
+#### DC-USER-004
+
+**TITLE**
+Account Status Validation Implementation
+
+**DESCRIPTION**
+Account status (active/inactive) is validated independently of session validity on all protected operations. Inactive accounts cannot access resources regardless of session validity. Account status changes to inactive terminate all existing sessions. This ensures that account deactivation immediately revokes access.
+
+**IMPLEMENTATION APPROACH**
+Account status validation occurs in the authorization service, independently from authentication session checks. Protected operations validate both session validity (authentication) and account status (authorization). Status change to inactive triggers immediate session termination for all user sessions. Status validation cannot be bypassed by valid session tokens.
+
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-APP-006 (Authorization Manager Design) → CAS-MOD-APP-006 (Authorization Service Module)
+- CAS-DC-006 (Authorization/Authentication Separation) defines independence requirement
+- CAS-TC-007 (Account Status Validation) defines validation constraints
+
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Immediate access revocation on account deactivation
+- Clear security boundary independent of session state
+- Prevents inactive accounts from accessing resources
+
+*Disadvantages*:
+- Additional database query on every protected request
+- Cannot be bypassed for convenience
+- Requires careful synchronization of status state
+
+*Alternatives Considered*:
+1. Session-Dependent Status: Status only checked on session creation (less secure)
+2. Cache Status: Cache status to reduce database load (potential staleness)
+3. Admin Override: Allow admins to bypass status checks (security risk)
+
+**INTEGRATION PATTERNS**
+- Authorization service validates account status on every protected request
+- Inactive status returns 403 Forbidden (not 401 Unauthorized)
+- Account deactivation cascades to terminate all user sessions
+- Status changes trigger immediate cache invalidation
+- Frontend redirects inactive users to account suspended page
+
+**TRACE**
+- SRS: FR-AUTH-003, FR-USER-006, BR-AUTH-003
+- SDS: SDS-DES-APP-004, SDS-DES-APP-006, SDS-ERR-AUTH-001
+- CAS: CAS-DC-006, CAS-TC-007
+
+---
+
+#### DC-USER-005
+
+**TITLE**
+User Administration Implementation
+
+**DESCRIPTION**
+Administrative user operations include viewing all users, searching users, deactivating/reactivating accounts, and deleting users. Administrative operations require admin role verification. User deletion supports soft delete to preserve data integrity and hard delete for complete removal.
+
+**IMPLEMENTATION APPROACH**
+Administrative operations are implemented as dedicated service methods with admin role verification. User listing and searching support pagination for large datasets. Account status changes (activate/deactivate) trigger session termination. User deletion supports soft delete (marks user as deleted, preserves data) and hard delete (removes user and cascades to related data).
+
+**DESIGN-TO-ARCHITECTURE MAPPING**
+- SDS SDS-DES-APP-005 (User Management Module Design) → CAS-MOD-APP-005 (User Management Service Module)
+- SDS SDS-DES-APP-006 (Authorization Manager Design) → CAS-MOD-APP-006 (Authorization Service Module)
+- SDS-FLW-004 (User Account Deletion Flow) → deletion operation patterns
+
+**TECHNICAL CONSIDERATIONS**
+*Advantages*:
+- Centralized administrative operations
+- Consistent permission checks for admin functions
+- Data preservation through soft delete option
+
+*Disadvantages*:
+- Requires role-based access control implementation
+- Admin operations need careful audit logging
+- Hard delete cascades can remove significant data
+
+*Alternatives Considered*:
+1. Controller-Based Admin: Admin logic in API controllers (less testable)
+2. Direct Database: Admin operations bypass service layer (less secure)
+3. Super User: Single superuser instead of role-based (less scalable)
+
+**INTEGRATION PATTERNS**
+- All admin operations require admin role verification
+- User listing supports pagination (page, page_size parameters)
+- User search supports username and email filtering
+- Account deactivation terminates all user sessions
+- User deletion requires explicit confirmation
+- Soft delete preserves user data with deleted flag
+- Hard delete cascades to sessions, issues, and comments
+- Admin operations logged for audit trail
+
+**TRACE**
+- SRS: FR-USER-006, FR-USER-007, NFR-SEC-003, NFR-SEC-004
+- SDS: SDS-DES-APP-005, SDS-FLW-004, SDS-ERR-USER-001
+- CAS: CAS-MOD-APP-005, CAS-IC-005, CAS-INT-API-003
+
+---
+
+### 3.5 State Management Implementation Guidance
 
 #### DC-STATE-001
 
@@ -518,7 +809,7 @@ Frontend maintains cached copies of issue lists and issue details. Cache is sync
 State management uses React Context with useReducer for predictable updates. Cache is stored as plain JavaScript objects. Mutations (create/update/delete) update local cache optimistically and re-sync with backend. Periodic refresh ensures consistency across multiple browser tabs.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-FE-003 (State Management) → CAS-MOD-PRES-002 (State Management Module)
+- SDS SDS-DES-PRES-004 (State Management) → CAS-MOD-PRES-002 (State Management Module)
 - CAS-DC-005 (Reducer Pattern for State Updates) defines the update mechanism
 
 **TECHNICAL CONSIDERATIONS**
@@ -546,7 +837,7 @@ State management uses React Context with useReducer for predictable updates. Cac
 
 **TRACE**
 - SRS: FR-ISSUE-005, FR-ISSUE-006, FR-ISSUE-007
-- SDS: SDS-DES-FE-003
+- SDS: SDS-DES-PRES-004
 - CAS: CAS-DC-005
 
 ---
@@ -563,8 +854,8 @@ Frontend maintains authentication state (isAuthenticated, user). Protected route
 Authentication state stored in React Context with localStorage persistence. Route guards check authentication state before rendering protected components. Auth state changes trigger route re-evaluation and automatic redirects.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-FE-004 (Authentication Component) → CAS-MOD-PRES-001 (Issue Management Module)
-- CAS-AC-005 (Stateless Backend Design) enables frontend-only auth routing
+- SDS SDS-DES-PRES-004 (Authentication Component) → CAS-MOD-PRES-001 (Issue Management Module)
+- CAS-AC-003 (Stateless Backend Design) enables frontend-only auth routing
 
 **TECHNICAL CONSIDERATIONS**
 *Advantages*:
@@ -591,12 +882,12 @@ Authentication state stored in React Context with localStorage persistence. Rout
 
 **TRACE**
 - SRS: FR-AUTH-003, FR-AUTH-004
-- SDS: SDS-DES-FE-004
-- CAS: CAS-AC-005
+- SDS: SDS-DES-PRES-004
+- CAS: CAS-AC-003
 
 ---
 
-### 3.5 Data Integrity Implementation Guidance
+### 3.6 Data Integrity Implementation Guidance
 
 #### DC-DATA-001
 
@@ -610,7 +901,7 @@ Each service method that modifies data executes within a database transaction. S
 Database transactions managed via SQLAlchemy session. Each service method accepts a database session parameter. Transaction begins on session creation. Successful operations commit explicitly; exceptions trigger automatic rollback. Service layer defines transaction boundaries.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-BE-004 (Service Layer) → CAS-MOD-APP-001, CAS-MOD-APP-002, CAS-MOD-APP-003 (Service Modules)
+- SDS SDS-DES-APP-001, SDS-DES-APP-002, SDS-DES-APP-003 (Service Layer) → CAS-MOD-APP-001 through CAS-MOD-APP-003 (Service Modules)
 - CAS-IC-004 (Database Transaction Management) defines the transaction pattern
 
 **TECHNICAL CONSIDERATIONS**
@@ -638,7 +929,7 @@ Database transactions managed via SQLAlchemy session. Each service method accept
 
 **TRACE**
 - SRS: NFR-REL-002
-- SDS: SDS-DES-BE-004, SDS-ERR-DB-001
+- SDS: SDS-DES-APP-001, SDS-DES-APP-002, SDS-DES-APP-003, SDS-ERR-DATA-001
 - CAS: CAS-IC-004
 
 ---
@@ -655,7 +946,7 @@ When an entity is deleted, related entities are automatically deleted. Comments 
 Cascade behavior defined in SQLAlchemy relationship definitions using cascade="all, delete-orphan". Database-level foreign key constraints with ON DELETE CASCADE provide additional safety. Application explicitly accounts for cascading data in delete operations.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-DB-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
+- SDS SDS-DES-DATA-001 (Data Models) → CAS-INT-DATA-001 (ORM Model Definition)
 - CAS-IC-004 (Database Transaction Management) ensures cascade atomicity
 
 **TECHNICAL CONSIDERATIONS**
@@ -683,12 +974,12 @@ Cascade behavior defined in SQLAlchemy relationship definitions using cascade="a
 
 **TRACE**
 - SRS: FR-ISSUE-004, NFR-REL-002
-- SDS: SDS-DES-DB-001
+- SDS: SDS-DES-DATA-001
 - CAS: CAS-IC-004
 
 ---
 
-### 3.6 Error Handling Implementation Guidance
+### 3.7 Error Handling Implementation Guidance
 
 #### DC-ERROR-001
 
@@ -702,7 +993,7 @@ All error responses follow a consistent structure with error code, human-readabl
 Error handling uses FastAPI exception handlers. Standardized error structure defined in response schema. HTTP status codes map to error categories (400: client error, 401: auth, 403: forbidden, 404: not found, 500: server error). Error messages sanitized to exclude internal details.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-ERR-BE-001 (Backend Error Handling) → CAS-DC-003 (Exception-Based Error Handling)
+- SDS SDS-ERR-APP-001 (Backend Error Handling) → CAS-DC-003 (Exception-Based Error Handling)
 - SDS SDS-INT-API-001 (API Interface) → CAS-INT-API-001 (Standardized Response Format)
 
 **TECHNICAL CONSIDERATIONS**
@@ -730,7 +1021,7 @@ Error handling uses FastAPI exception handlers. Standardized error structure def
 
 **TRACE**
 - SRS: NFR-USB-001, NFR-REL-001
-- SDS: SDS-ERR-BE-001, SDS-INT-API-001
+- SDS: SDS-ERR-APP-001, SDS-INT-API-001
 - CAS: CAS-DC-003, CAS-INT-API-001
 
 ---
@@ -792,8 +1083,8 @@ Requests with expired sessions return 401 Unauthorized. Frontend responds to 401
 Session expiration checked on each request. Expired sessions trigger 401 response. Frontend axios interceptor catches 401 responses. Interceptor clears auth state and redirects to login. User must provide credentials again.
 
 **DESIGN-TO-ARCHITECTURE MAPPING**
-- SDS SDS-DES-BE-005 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
-- SDS SDS-ERR-FE-001 (Frontend Error Handling) → CAS-IC-003 (Axios Client Configuration)
+- SDS SDS-DES-APP-001 (Authentication Service) → CAS-MOD-APP-001 (Authentication Service Module)
+- SDS SDS-ERR-PRES-001 (Frontend Error Handling) → CAS-IC-003 (Axios Client Configuration)
 
 **TECHNICAL CONSIDERATIONS**
 *Advantages*:
@@ -820,7 +1111,7 @@ Session expiration checked on each request. Expired sessions trigger 401 respons
 
 **TRACE**
 - SRS: FR-AUTH-003, FR-AUTH-004, NFR-SEC-002
-- SDS: SDS-DES-BE-005, SDS-ERR-FE-001
+- SDS: SDS-DES-APP-001, SDS-ERR-PRES-001
 - CAS: CAS-IC-003
 
 ---

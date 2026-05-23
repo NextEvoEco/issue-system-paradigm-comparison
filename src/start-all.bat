@@ -27,13 +27,13 @@ if not exist "backend" (
 )
 
 echo [1/2] Starting Backend Service...
-start "Issue System Backend" cmd /k "cd /d "%SCRIPT_DIR%backend" && echo Backend Service Running... && echo API: http://localhost:8000 && echo Docs: http://localhost:8000/api/docs && echo. && python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
+start "Issue System Backend" cmd /k "cd /d "%SCRIPT_DIR%backend" && start.bat"
 
 REM Wait a moment for backend to initialize
-timeout /t 2 /nobreak >nul
+timeout /t 3 /nobreak >nul
 
 echo [2/2] Starting Frontend Service...
-start "Issue System Frontend" cmd /k "cd /d "%SCRIPT_DIR%frontend" && echo Frontend Service Running... && echo URL: http://localhost:5173 && echo. && npm run dev"
+start "Issue System Frontend" cmd /k "cd /d "%SCRIPT_DIR%frontend" && start.bat"
 
 echo.
 echo ===================================

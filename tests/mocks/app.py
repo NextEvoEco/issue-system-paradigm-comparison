@@ -369,7 +369,7 @@ class MockFastAPI:
         request.path_params = path_params or {}
 
         # CORS middleware
-        cors_response = self.cors_middleware.process_request(request)
+        cors_response = await self.cors_middleware.process_request(request)
         if cors_response:
             return cors_response
 
@@ -393,7 +393,7 @@ class MockFastAPI:
         response = await handler(request)
 
         # CORS headers
-        response = self.cors_middleware.process_response(request, response)
+        response = await self.cors_middleware.process_response(request, response)
 
         return response
 
@@ -414,3 +414,6 @@ def reset_mock_app():
     """Reset the mock app to clean state"""
     global _mock_app
     _mock_app = None
+    # Also clear the database to ensure data isolation between tests
+    db = get_mock_db()
+    db.clear_all()
