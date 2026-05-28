@@ -30,7 +30,7 @@ export default function LoginPage() {
       <div style={{ width: '100%', maxWidth: '400px', padding: '2rem', backgroundColor: '#0a0a0a', border: '1px solid #333', borderRadius: '4px' }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: '600', marginBottom: '1.5rem', color: '#ededed' }}>Login</h1>
         {error && (
-          <div style={{ padding: '0.75rem', marginBottom: '1rem', backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid #7f1d1d', borderRadius: '4px', color: #fca5a5, fontSize: '0.875rem' }}>
+          <div style={{ padding: '0.75rem', marginBottom: '1rem', backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid #7f1d1d', borderRadius: '4px', color: '#fca5a5', fontSize: '0.875rem' }}>
             {error}
           </div>
         )}

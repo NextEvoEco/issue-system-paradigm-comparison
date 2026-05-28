@@ -1,3 +1,9 @@
+import sys
+import os
+
+# Add parent directory to Python path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from database import engine, Base, SessionLocal
 from models import User
 from utils.auth import hash_password
@@ -20,13 +26,13 @@ def init_database():
             )
             db.add(admin)
             db.commit()
-            print("✓ Default admin user created (username: admin, password: passwd)")
+            print("[OK] Default admin user created (username: admin, password: passwd)")
         else:
-            print("✓ Admin user already exists")
+            print("[OK] Admin user already exists")
     finally:
         db.close()
 
-    print("✓ Database initialized successfully")
+    print("[OK] Database initialized successfully")
 
 if __name__ == "__main__":
     init_database()
