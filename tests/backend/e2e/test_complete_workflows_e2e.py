@@ -37,18 +37,7 @@ async def test_complete_registration_login_workflow(mock_app):
         'password': 'SecurePass123'
     }
 
-    # Mock password verification
-    from tests.backend.mocks.services import MockAuthService
-    original_hash = MockAuthService.hash_password
-
-    def mock_hash(self, password):
-        return 'hashed_' + password
-
-    MockAuthService.hash_password = mock_hash
-
     login_response = await mock_app.call_route("/api/auth/login", "POST", login_request)
-
-    MockAuthService.hash_password = original_hash
 
     assert login_response.status_code == 200
     assert 'token' in login_response.content
@@ -208,7 +197,7 @@ async def test_complete_issue_management_workflow(mock_app, mock_services):
 
 # TEST-BE-E2E-003: Comment System Workflow (STS-TC-E2E-003)
 @pytest.mark.e2e
-async def test_complete_comment_system_workflow(mock_app, mock_services):
+async def test_complete_comment_system_workflow(mock_app, mock_services, mock_db):
     """Test complete comment system workflow"""
 
     # Step 1: Setup - Create users and issue
@@ -218,7 +207,7 @@ async def test_complete_comment_system_workflow(mock_app, mock_services):
     author_session = mock_services['auth'].create_session(author['id'])
     commenter_session = mock_services['auth'].create_session(commenter['id'])
 
-    issue = mock_services['services']['issue'].db.add('issues', {
+    issue = mock_db.add('issues', {
         'title': 'Feature Request',
         'description': 'Add dark mode support',
         'status': 'open',

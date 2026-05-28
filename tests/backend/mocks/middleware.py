@@ -40,7 +40,7 @@ class MockAuthenticationMiddleware:
 
     def __init__(self, auth_service):
         self.auth_service = auth_service
-        self.public_paths = {"/api/auth/login", "/api/auth/register", "/api/health", "/docs"}
+        self.public_paths = {"/api/auth/login", "/api/auth/register", "/api/auth/validate", "/api/health", "/docs"}
 
     def is_public_path(self, path: str) -> bool:
         """Check if path is public (doesn't require authentication)"""

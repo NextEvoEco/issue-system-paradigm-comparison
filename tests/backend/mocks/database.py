@@ -16,6 +16,7 @@ class MockDatabase:
             'users': [],
             'issues': [],
             'comments': [],
+            'issue_comments': [],
             'sessions': []
         }
         self._lock = threading.Lock()
@@ -23,6 +24,7 @@ class MockDatabase:
             'users': 1,
             'issues': 1,
             'comments': 1,
+            'issue_comments': 1,
             'sessions': 1
         }
 

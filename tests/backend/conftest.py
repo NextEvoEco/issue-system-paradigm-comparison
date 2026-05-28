@@ -29,10 +29,14 @@ def mock_services(mock_db):
 
 
 @pytest.fixture(scope="function")
-def mock_app():
-    """Fixture providing fresh mock app for each test"""
+def mock_app(mock_services):
+    """Fixture providing fresh mock app for each test with consistent services"""
     reset_mock_app()
-    return get_mock_app()
+    app = get_mock_app()
+    # Use the same services instance to ensure session consistency
+    app.services = mock_services
+    app.auth_middleware.auth_service = mock_services['auth']
+    return app
 
 
 @pytest.fixture(scope="function")

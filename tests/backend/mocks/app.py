@@ -62,11 +62,53 @@ class MockFastAPI:
 
     async def call_route(self, path: str, method: str, request: MockRequest) -> MockResponse:
         """Call a route handler"""
+        # Try exact match first
         if path not in self.routes:
-            return MockResponse({'error': 'Not found'}, 404)
+            # Try pattern match for routes with path parameters
+            matched_route = None
+            path_params = {}
+
+            for route_path in self.routes.keys():
+                if '{' in route_path:
+                    # Split both paths into segments
+                    route_segments = route_path.split('/')
+                    path_segments = path.split('/')
+
+                    if len(route_segments) != len(path_segments):
+                        continue
+
+                    # Match segments and extract parameters
+                    match = True
+                    for route_seg, path_seg in zip(route_segments, path_segments):
+                        if route_seg.startswith('{') and route_seg.endswith('}'):
+                            param_name = route_seg[1:-1]
+                            # Try to convert to int if it's numeric
+                            try:
+                                path_params[param_name] = int(path_seg)
+                            except ValueError:
+                                path_params[param_name] = path_seg
+                        elif route_seg != path_seg:
+                            match = False
+                            break
+
+                    if match:
+                        matched_route = route_path
+                        break
+
+            if not matched_route:
+                return MockResponse({'error': 'Not found'}, 404)
+
+            # Use matched route and extract path params
+            path = matched_route
+            request.path_params = path_params
 
         if method not in self.routes[path]:
             return MockResponse({'error': 'Method not allowed'}, 405)
+
+        # Process authentication middleware
+        is_authenticated, auth_error = await self.auth_middleware.process_request(request)
+        if not is_authenticated:
+            return MockResponse(auth_error, auth_error['status_code'])
 
         handler = self.routes[path][method]
 
@@ -189,11 +231,22 @@ class MockFastAPI:
         if not session:
             return MockResponse({'error': 'Authentication required'}, 401)
 
+        # Validate input
+        if not data.get('title') or not isinstance(data.get('title'), str):
+            return MockResponse({'error': 'Title is required and must be a string'}, 400)
+
+        if not data.get('description') or not isinstance(data.get('description'), str):
+            return MockResponse({'error': 'Description is required and must be a string'}, 400)
+
+        status = data.get('status', 'open')
+        if status not in ['open', 'in_progress', 'resolved', 'closed']:
+            return MockResponse({'error': 'Invalid status value'}, 400)
+
         # Create issue
         issue_data = {
             'title': data.get('title'),
             'description': data.get('description'),
-            'status': data.get('status', 'open'),
+            'status': status,
             'created_by': session['user_id']
         }
 
