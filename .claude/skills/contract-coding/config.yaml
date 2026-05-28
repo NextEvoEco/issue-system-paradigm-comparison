@@ -1,0 +1,143 @@
+# Contract Coding Skill Configuration
+# Full documentation: config.example.yaml
+
+version: "2.0.0"
+
+# ========================================
+# Project Configuration
+# ========================================
+project:
+  mode:
+    type: "fullstack"
+    single:
+      source:
+        path: "src"
+        language: "typescript"
+      tests:
+        path: "tests"
+        language: "vitest"
+    # frontend:
+    #   source:
+    #     path: "src/frontend"
+    #     language: "typescript"
+    #   tests:
+    #     path: "tests/frontend"
+    #     language: "vitest"
+    # backend:
+    #   source:
+    #     path: "src/backend"
+    #     language: "python"
+    #   tests:
+    #     path: "tests/backend"
+    #     language: "pytest"
+
+  task:
+    path: "tasks/{task-id}"
+    filename:
+      task: "task.md"
+      boundary: "boundary.md"
+      report: "{report_name}_report.md"
+    id_format: "{git_hash8}"
+
+# ========================================
+# Specification Configuration
+# ========================================
+specs:
+  path: "specs"
+  language: "en"
+
+# ========================================
+# Quality Thresholds
+# ========================================
+quality:
+  thresholds:
+    source_coverage:
+      pass: 80
+      warning: 60
+    test_coverage:
+      pass: 90
+      warning: 70
+    test_pass_rate:
+      pass: 95
+      warning: 85
+    traceability:
+      pass: 95
+      warning: 80
+
+# ========================================
+# Mock Structure Configuration
+# ========================================
+mock:
+  single:
+    directory: "tests/mocks"
+    files:
+      database: "database.*"
+      services: "services.*"
+      middleware: "middleware.*"
+      api: "api.*"
+      router: "router.*"
+      app: "app.*"
+  # frontend:
+  #   directory: "tests/frontend/mocks"
+  #   files:
+  #     api: "api.*"
+  #     router: "router.*"
+  #     state: "state.*"
+  #     app: "app.*"
+  # backend:
+  #   directory: "tests/backend/mocks"
+  #   files:
+  #     database: "database.*"
+  #     services: "services.*"
+  #     middleware: "middleware.*"
+  #     app: "app.*"
+
+# ========================================
+# Test Configuration
+# ========================================
+test:
+  execution_mode: "hybrid"
+  levels:
+    unit: true
+    integration: true
+    e2e: true
+  retry:
+    enabled: true
+    max_retries: 3
+    retry_on_failure: true
+    retry_delay: 1000
+    exponential_backoff: false
+  # Real E2E Configuration (only used when execution_mode is "real" or "hybrid")
+  # real_e2e:
+  #   frontend:
+  #     framework: "playwright"
+  #     base_url: "http://localhost:5173"
+  #     browser: "chromium"
+  #     headless: true
+  #     timeout: 30000
+  #     viewport: { "width": 1280, "height": 720 }
+  #     screenshot: "only-on-failure"
+  #     video: "retain-on-failure"
+  #   backend:
+  #     base_url: "http://localhost:8000"
+  #     health_check_path: "/api/health"
+  #     startup_timeout: 10000
+  #     connection_timeout: 5000
+  #     max_retries: 3
+  #     retry_delay: 1000
+    # Service management
+    # services:
+    #   auto_start: true
+    #   shutdown_after: true
+    #   docker_compose: "docker-compose.yml"
+    #   environment: "development"
+    # Database configuration (for backend E2E tests)
+    # database:
+    #   type: "postgresql"
+    #   connection_url: "postgresql://localhost:5432/test_db"
+    #   cleanup: true
+    #   migrations: true
+    # API authentication (optional)
+    # authentication:
+    #   type: "bearer"
+    #   token: "${TEST_TOKEN}"
