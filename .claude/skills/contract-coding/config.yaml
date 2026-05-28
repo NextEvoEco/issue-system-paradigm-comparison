@@ -32,7 +32,7 @@ project:
         language: "pytest"
 
   task:
-    path: "docs/tasks/01-init"
+    path: "docs/tasks/t001-init"
     filename:
       task: "{task-id}_task.md"
       boundary: "{task-id}_boundary.md"
