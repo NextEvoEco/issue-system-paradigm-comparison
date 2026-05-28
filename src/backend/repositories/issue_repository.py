@@ -6,6 +6,9 @@ from repositories.base import BaseRepository
 # CL-BE-010: Issue Repository Class
 # Responsibility: Handle issue data access operations with filtering and search capabilities
 class IssueRepository(BaseRepository[Issue]):
+    def __init__(self):
+        super().__init__(Issue)
+
     def get_by_status(self, db: Session, status: str) -> List[Issue]:
         """Get issues filtered by status"""
         return db.query(Issue).filter(Issue.status == status).all()

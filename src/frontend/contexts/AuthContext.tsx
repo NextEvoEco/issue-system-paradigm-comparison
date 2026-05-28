@@ -44,7 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(userData)
         }
       } catch (error) {
-        console.error('Auth check failed:', error)
+        console.log('User not authenticated')
       } finally {
         setLoading(false)
       }

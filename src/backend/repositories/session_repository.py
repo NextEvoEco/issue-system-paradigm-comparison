@@ -6,6 +6,9 @@ from repositories.base import BaseRepository
 # CL-BE-012: Session Repository Class
 # Responsibility: Handle session data access operations for authentication management
 class SessionRepository(BaseRepository[SessionModel]):
+    def __init__(self):
+        super().__init__(SessionModel)
+
     def create_session(self, db: Session, user_id: int, token: str) -> SessionModel:
         """Create new session token for user"""
         expires_at = datetime.utcnow() + timedelta(days=7)
